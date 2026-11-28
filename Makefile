@@ -24,7 +24,7 @@ POKEMONH:=pokemon.h
 COREHEADERS:=pgotypes.h $(POKEMONH)
 
 CUPSBIN:=$(shell pwd)/cups # requires running makefile from source directory FIXME
-CSS:=pgotables.css
+CSS:=pgosearch.css
 
 # we sometimes parameterize based on type
 TYPES:=bug dark dragon electric fairy fire fighting flying ghost grass ground \
@@ -233,7 +233,7 @@ $(WEB)/select-options.html: $(OUT)/navbar
 	@mkdir -p $(@D)
 	$< -s > $@
 
-$(WEB)/mon/index.html: $(OUT)/wspec $(SVGS)
+$(WEB)/mon/index.html: $(OUT)/wspec #$(SVGS)
 	@mkdir -p $(@D)
 	$(<) $(@D)
 
