@@ -58,7 +58,7 @@ void write_header(std::ostream &fp, const std::string &title, const std::string 
   fp << "<link rel=\"icon\" type=\"image/x-icon\" href=\"";
   emit_pstring(fp, "favicon.ico\">", pdir);
   fp << "<link rel=\"stylesheet\" type=\"text/css\" href=\"";
-  emit_pstring(fp, "pgotables.css\">", pdir);
+  emit_pstring(fp, "pgosearch.css\">", pdir);
   fp << "<title>" << title << "</title>";
   fp << headcheese;
   fp << "</head>" << std::endl;
@@ -1289,12 +1289,13 @@ static void
 write_species_league_toprank(std::ostream &fp, unsigned hlevel, const stats *s,
                              unsigned ivcount, unsigned r, const char *league,
                              bool purified){
+  // highlight the entry if it's within 1.5% of the maximum stat product
   constexpr auto BOLD_THRESHOLD = 98.5;
   fp << std::fixed << std::setprecision(2);
   const auto spmax = s[ivcount - 1].statprod();
   const stats &st = s[ivcount - r];
   const auto sppct = st.statprod() * 100 / spmax;
-  if(sppct > BOLD_THRESHOLD){
+  if(sppct >= BOLD_THRESHOLD){
     fp << "<tr style=\"font-weight: bold;\">";
   }else{
     fp << "<tr>";

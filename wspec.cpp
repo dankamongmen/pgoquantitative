@@ -339,16 +339,54 @@ calcarass3x3(std::vector<typeset> &tsets, const species &s){
   }
 }
 
+void link_pacing_chart(std::ostream &fp, const attack &f, const attack &c1, const attack &c2){
+  fp << "<img class=\"pacingchart\" src=\"graphs/";
+  std::string fs;
+  encode_name(f.name, fs);
+  fp << fs << "-";
+  std::string c1s;
+  encode_name(c1.name, c1s);
+  std::string c2s;
+  encode_name(c2.name, c2s);
+  if(c1s < c2s){
+    fp << c1s << "-" << c2s;
+  }else{
+    fp << c2s << "-" << c1s;
+  }
+  fp << ".png\"/>";
+}
+
+void write_pacing_charts(std::ostream &fp, const species &s){
+  fp << "<div id=\"pacing\">";
+  fp << "<h2>pacing</h2>" << std::endl;
+  for(const auto *fa : s.attacks){
+    if(!fast_attack_p(*fa)){
+      continue;
+    }
+    for(const auto *c1 : s.attacks){
+      if(!charged_attack_p(*c1)){
+        continue;
+      }
+      for(auto c2 = s.attacks.rbegin() ; *c2 != c1 ; ++c2){
+        if(!charged_attack_p(**c2)){
+          continue;
+        }
+        link_pacing_chart(fp, *fa, *c1, **c2);
+      }
+    }
+  }
+  fp << "</div>" << std::endl;
+}
+
 // show, for each pair of charged attacks, the ARA and possible type effectiveness
-static void
-write_mon_apairs(std::ofstream &fp, const species &s){
+void write_mon_apairs(std::ostream &fp, const species &s){
   fp << "<div id=\"asets\">";
   fp << "<h2>charged attack set effectiveness</h2>" << std::endl;
   std::vector<typeset> tsets;
   calcarass3x3(tsets, s);
   std::sort(tsets.begin(), tsets.end(), std::greater<typeset>());
   fp << "<table class=\"evenshade apairs\">" << std::endl;
-  fp << "<tr><th/>";
+  fp << "<tr><th>Set</th>";
   for(int i = -3 ; i < 3 ; ++i){
     fp << "<th>E<sub>" << i << "</sub></th>";
   }
@@ -356,11 +394,10 @@ write_mon_apairs(std::ofstream &fp, const species &s){
   for(const auto &t : tsets){
     t.emit(fp, true);
   }
-  fp << "</table>" << std::endl;
-  fp << "</div>" << std::endl;
+  fp << "</table></div>" << std::endl;
 }
 
-static void emit_row_nx1(std::ofstream &fp, const timetofirst &t){
+static void emit_row_nx1(std::ostream &fp, const timetofirst &t){
   fp << "<tr>";
   fp << "<td>";
   fp << (t.turns - 1) / t.fa->animdur << "x ";
@@ -964,6 +1001,9 @@ write_mon_page(const species &s){
     write_iv_tables(fp, s);
   }
   write_counters(fp, s);
+  if(!pvp_banned_p(s)){
+    write_pacing_charts(fp, s);
+  }
   write_footer_and_close(fp, true);
   for(const auto &m : s.mforms){
     species smeg{&s, m};

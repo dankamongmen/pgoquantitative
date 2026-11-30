@@ -32,6 +32,7 @@ nav {
   justify-content: space-between;
   margin: 0;
   padding: 0;
+  min-width: 100%;
   background-color: #333333;
 }
 
@@ -284,6 +285,12 @@ div.mlivs { /* mon page */
   overflow: hidden;
 }
 
+div#pacing { /* mon page */
+  padding: 0 1em 0 1em;
+}
+
+img.pacingchart { max-width: 100%; height: auto; margin: 0 auto 0 auto; display: block; }
+
 table.monivs, table.monleaguestats {
   background-color: white;
 }
@@ -501,7 +508,7 @@ table#evolworse tr>:nth-child(5) { /* relationship */
 }
 
 /* family-iv pages (result of iv search on mon page) */
-table.speciesivs { margin: 2px 0 2px 1em; }
+table.speciesivs { margin: 3em 0 3em 1em; }
 table.speciesivs tr>:nth-child(2n+3) { padding: 0 0 0 1em; text-align: left; }
 table.speciesivs tr>:nth-child(even) { padding: 0 0 0 1em; text-align: right; }
 .famsummary { margin: 0 1em 2em 1em; }
