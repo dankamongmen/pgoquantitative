@@ -8,7 +8,7 @@ struct sstat {
 static void
 check_good_hundo(int cpbound, int cpcutoff, std::vector<sstat> &rows, const species &s){
     unsigned vcount;
-    auto stats = order_ivs(s, cpbound, statscmp_sprod, &vcount, false);
+    auto stats = order_ivs(s, cpbound, 0, statscmp_sprod, &vcount, false);
     const auto &best = stats[vcount - 1];
     auto bestbp = best.effa * best.effd * best.mhp;
     float cutoff = bestbp * 97 / 100;
