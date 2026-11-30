@@ -1026,7 +1026,16 @@ const std::vector<std::string> &battle_forms(const species &s){
   static const std::vector<std::string> cramorant_forms{ "Cramorant Gulping", "Cramorant Gorging" };
   static const std::vector<std::string> aegislash_forms{ "Aegislash Sword" };
   static const std::vector<std::string> morpeko_forms{ "Morpeko Hangry" };
-  static const std::vector<std::string> minior_forms{ "Minior Core" };
+  static const std::vector<std::string> mimikyu_forms{ "Mimikyu Busted" };
+  static const std::vector<std::string> minior_forms{
+    "Minior Core Green",
+    "Minior Core Yellow",
+    "Minior Core Orange",
+    "Minior Core Red",
+    "Minior Core Blue",
+    "Minior Core Indigo",
+    "Minior Core Violet",
+  };
 
   if(s.name == "Cramorant"){
     return cramorant_forms;
@@ -1036,7 +1045,9 @@ const std::vector<std::string> &battle_forms(const species &s){
     return morpeko_forms;
   }else if(s.name == "Minior"){
     return minior_forms;
-  } // FIXME there are others
+  }else if(s.name == "Mimikyu"){
+    return mimikyu_forms;
+  }
   return empty_forms;
 }
 
