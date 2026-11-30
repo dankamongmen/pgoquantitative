@@ -308,17 +308,17 @@ $(OUT)/atkML.html: $(OUT)/bounded
 	@mkdir -p $(@D)
 	$(<) k 0 html > $@
 
-$(OUT)/gmeanGL.dat.html: $(OUT)/bounded
+$(OUT)/gmeanGL.dat.html: $(OUT)/allconfigs
 	@mkdir -p $(@D)
-	$(<) gs 1500 html > $@
+	$(<) 0 1500 > $@
 
-$(OUT)/gmeanUL.dat.html: $(OUT)/bounded
+$(OUT)/gmeanUL.dat.html: $(OUT)/allconfigs
 	@mkdir -p $(@D)
-	$(<) gs 2500 html > $@
+	$(<) 1500 2500 > $@
 
-$(OUT)/gmeanML.dat.html: $(OUT)/bounded
+$(OUT)/gmeanML.dat.html: $(OUT)/allconfigs
 	@mkdir -p $(@D)
-	$(<) gs 0 html > $@
+	$(<) 2500 0 > $@
 
 $(OUT)/gmeanGL.html: $(OUT)/bounded
 	@mkdir -p $(@D)
