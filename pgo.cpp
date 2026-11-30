@@ -898,7 +898,7 @@ int purification_cost(const species &s){
   throw std::exception();
 }
 
-void generate_ivs_maxlevel(const species &s, int cpceil, stats *svec, bool shadow){
+void generate_ivs_maxlevel(const species &s, int cpceil, int cpfloor, stats *svec, bool shadow){
   unsigned idx = 0;
   for(int iva = 0 ; iva < 16 ; ++iva){
     for(int ivd = 0 ; ivd < 16 ; ++ivd){
@@ -907,7 +907,7 @@ void generate_ivs_maxlevel(const species &s, int cpceil, stats *svec, bool shado
         const unsigned moda = s.atk + iva;
         const unsigned modd = s.def + ivd;
         const unsigned mods = s.sta + ivs;
-        auto hlevel = maxlevel_cp_bounded(s, moda, modd, mods, cpceil, 0, &st.cp);
+        auto hlevel = maxlevel_cp_bounded(s, moda, modd, mods, cpceil, cpfloor, &st.cp);
         if(hlevel){
           st.init(&s, hlevel, iva, ivd, ivs, shadow);
         }
@@ -917,16 +917,17 @@ void generate_ivs_maxlevel(const species &s, int cpceil, stats *svec, bool shado
   }
 }
 
-stats *order_ivs(const species &s, int cpceil, int(*cmpfxn)(const void*, const void*),
+stats *order_ivs(const species &s, int cpceil, int cpfloor,
+                 int(*cmpfxn)(const void*, const void*),
                  unsigned *vcount, bool doshadows){
   *vcount = IVLEVVEC;
   if(doshadows && s.shadow){
     *vcount *= 2;
   }
   stats *svec = new stats[*vcount];
-  generate_ivs_maxlevel(s, cpceil, svec, false);
+  generate_ivs_maxlevel(s, cpceil, cpfloor, svec, false);
   if(doshadows && s.shadow){
-    generate_ivs_maxlevel(s, cpceil, svec + IVLEVVEC, true);
+    generate_ivs_maxlevel(s, cpceil, cpfloor, svec + IVLEVVEC, true);
   }
   qsort(svec, *vcount, sizeof(*svec), cmpfxn);
   return svec;

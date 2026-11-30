@@ -484,15 +484,17 @@ calc_pok_bulk(const stats *s){
 static constexpr unsigned IVLEVVEC =
   (MAXIVELEM + 1) * (MAXIVELEM + 1) * (MAXIVELEM + 1);
 
-// generate stats for each possible IV at its maximum level (subject to cpceil)
-// the resulting vector is ordered with ivs changing most rapidly, then ivd.
-void generate_ivs_maxlevel(const species &s, int cpceil, stats *svec, bool shadow);
+// generate stats for each possible IV at its maximum level (subject to cpceil
+// and cpfloor). the resulting vector is ordered with ivs changing most
+// rapidly, then ivd, then iva.
+void generate_ivs_maxlevel(const species &s, int cpceil, int cpfloor,
+                           stats *svec, bool shadow);
 
 // generate the stats for each possible IV at its maximum level subject to the
-// cpceiling (-1 for no ceiling), ordered according to fitfxn.
+// cpceiling and cpfloor (0 for don't cares), ordered according to fitfxn.
 // if doshadows is true AND s->shadow is true, sets will also be created for
 // the shadow form.
-stats *order_ivs(const species &s, int cpceil,
+stats *order_ivs(const species &s, int cpceil, int cpfloor,
                  int(*cmpfxn)(const void*, const void*),
                  unsigned *vcount, bool doshadows);
 
@@ -514,7 +516,7 @@ calc_fitfxn(double(*fitfxn)(const stats *), const species &s,
 // optimize on comparable fitness function subject to floor
 static int
 update_optset(stats** osets, const species &s, unsigned ia, unsigned id,
-              unsigned is, unsigned hl, double floor, double* minfit,
+              unsigned is, unsigned hl, double* minfit,
               bool isshadow, double(*fitfxn)(const stats *)){
   stats **prev = osets;
   stats *cur;
@@ -527,9 +529,6 @@ update_optset(stats** osets, const species &s, unsigned ia, unsigned id,
   unsigned mhp = calc_mhp(mods, hl);
   if(m < *minfit || *minfit <= 0){
     *minfit = m;
-  }
-  if(m < floor){
-    return 0;
   }
   while( (cur = *prev) ){
     if(hl < cur->hlevel){
@@ -561,10 +560,9 @@ update_optset(stats** osets, const species &s, unsigned ia, unsigned id,
 }
 
 // returns the optimal levels+ivs (using provided comparable fitness function)
-// with a CP less than or equal to cpceil and fitness function greater than or
-// equal to floor.
+// with a CP less than or equal to cpceil and greater than or equal to cpfloor.
 static stats *
-find_optimal_set(const species &s, int cpceil, int cpfloor, double floor, bool isshadow, double(*fitfxn)(const stats *)){
+find_optimal_set(const species &s, int cpceil, int cpfloor, bool isshadow, double(*fitfxn)(const stats *)){
   stats* optsets = nullptr;
   double minfit = -1;
   for(int iva = 0 ; iva < 16 ; ++iva){
@@ -575,7 +573,7 @@ find_optimal_set(const species &s, int cpceil, int cpfloor, double floor, bool i
         if(hl == 0){
           continue;
         }
-        if(update_optset(&optsets, s, iva, ivd, ivs, hl, floor, &minfit, isshadow, fitfxn) < 0){
+        if(update_optset(&optsets, s, iva, ivd, ivs, hl, &minfit, isshadow, fitfxn) < 0){
           return nullptr;
         }
       }
@@ -1106,7 +1104,7 @@ lex_ivlevel(const char* ivl, stats* s, const species &sp, bool shadow){
     ++ivl;
   }
   if((r = sscanf(ivl, "opt%u", &cp)) == 1){
-    stats *st = find_optimal_set(sp, cp, 0, 0, shadow, calc_pok_gmean);
+    stats *st = find_optimal_set(sp, cp, 0, shadow, calc_pok_gmean);
     if(!st){
       fprintf(stderr, "couldn't find optimal config for cp %u\n", cp);
       return -1;

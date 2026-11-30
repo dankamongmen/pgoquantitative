@@ -98,7 +98,7 @@ calctimespecies(const species &s, std::vector<ttfs> &ttfs, int lbound, int uboun
   stats maxstat(&s, MAX_HALFLEVEL_BASIC, MAXIVELEM, MAXIVELEM, MAXIVELEM, false);
   stats *st;
   if(lbound > 0 || ubound > 0){
-    st = find_optimal_set(s, ubound, lbound, 0, false, calc_pok_sprod);
+    st = find_optimal_set(s, ubound, lbound, false, calc_pok_sprod);
     if(!st){
       std::cerr << "couldn't find optimal config for " << s.name << " with " << lbound << " lbound, " << ubound << " ubound" << std::endl;
       return;
