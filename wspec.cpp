@@ -74,19 +74,32 @@ write_iv_summary(std::ostream &fp, const struct stats *sets, unsigned ivcount){
   fp << "</table>" << std::endl;
 }
 
-// returns true if we ought bother emitting the next highest table, false otherwise
-// (we return true if any cp in the solution set equals the cpbound).
-static bool
-write_iv_table(std::ostream &fp, const species &s, const char *league,
-               const char *leagueshort, int cpbound){
+void write_iv_table(std::ostream &fp, const species &s, const char *div,
+                    const char *league, const char *leagueshort,
+                    int cpbound, int cpfloor){
   unsigned ivcount;
-  auto sets = order_ivs(s, cpbound, statscmp_sprod, &ivcount, false);
+  // do *not* supply cpfloor to order_ivs(), or it'll leave some configurations
+  // out when they're below the floor. we want to show those here, unless
+  // *none* of them meet the floor. those ivs which can't play (i.e. those that
+  // always exceed the bound) are *not* shown, however.
+  auto sets = order_ivs(s, cpbound, 0, statscmp_sprod, &ivcount, false);
+  bool found = false;
+  for(unsigned idx = 0 ; idx < ivcount ; ++idx){
+    if(sets[idx].cp < cpfloor){
+      continue;
+    }
+    if(sets[idx].hlevel){
+      found = true;
+      break;
+    }
+  }
+  if(!found){
+    return;
+  }
   auto bpmax = sets[ivcount - 1].statprod();
   unsigned idx = ivcount - 1;
   int sprank = 1;
-  if(bpmax == 0){
-    return true;
-  }
+  fp << "<div class=\"" << div << "\">";
   fp << "<h2>" << league << "</h2>" << std::endl;
   write_iv_graphrefs(fp, s, leagueshort);
   fp << "<h3>IVs ordered by geometric mean</h3>" << std::endl;
@@ -100,11 +113,9 @@ write_iv_table(std::ostream &fp, const species &s, const char *league,
   fp << "<th>Gmean</th>";
   fp << "<th>%</th>";
   fp << "</tr>";
-  bool ret = false;
   do{
     const stats &st = sets[idx];
     if(st.hlevel == 0){
-      ret = true;
       if(idx-- == 0){
         break;
       }
@@ -141,9 +152,6 @@ write_iv_table(std::ostream &fp, const species &s, const char *league,
       fp << stt.cp << "<br/>";
     }
     fp << "</td>";
-    if(st.cp == cpbound){
-      ret = true;
-    }
     fp << "<td>";
     for(unsigned i = 0 ; i < tieorder ; ++i){
       const stats &stt = sets[idx - i];
@@ -173,24 +181,14 @@ write_iv_table(std::ostream &fp, const species &s, const char *league,
   fp << "</table></details>" << std::endl;
   delete[] sets;
   //fp << "<img class=\"cmpgraph\" type=\"image/svg+xml\" width=\"100\" heigh=\"800\" src=\"graphs/cmp" << leagueshort << ".svg\"/>";
-  return ret;
+  fp << "</div>" << std::endl;
 }
 
 static void
 write_iv_tables(std::ostream &fp, const species &s){
-  fp << "<div class=\"glivs\">";
-  bool donext = write_iv_table(fp, s, "great league", "GL", GLCPCAP);
-  fp << "</div>" << std::endl;
-  if(donext){
-    fp << "<div class=\"ulivs\">";
-    donext = write_iv_table(fp, s, "ultra league", "UL", ULCPCAP);
-    fp << "</div>" << std::endl;
-  }
-  if(donext){
-    fp << "<div class=\"mlivs\">";
-    donext = write_iv_table(fp, s, "master league", "ML", 0);
-    fp << "</div>" << std::endl;
-  }
+  write_iv_table(fp, s, "glivs", "great league", "GL", GLCPCAP, 0);
+  write_iv_table(fp, s, "ulivs", "ultra league", "UL", ULCPCAP, GLCPCAP);
+  write_iv_table(fp, s, "mlivs", "master league", "ML", 0, ULCPCAP);
 }
 
 static void
