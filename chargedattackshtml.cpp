@@ -79,9 +79,9 @@ void print_table(const std::vector<const attack*>& as, bool raid){
     }
     std::cout << "<td>";
     if(attack_named_p(a, "Frustration")){
-      std::cout << "All <a href=\"shadows.html\">Shadow Pokémon</a> (" << shadows << ")";
+      std::cout << "<a href=\"shadows.html\">Shadow Pokémon</a> (" << shadows << ")";
     }else if(attack_named_p(a, "Return")){
-      std::cout << "All <a href=\"shadows.html\">Purified Pokémon</a> (" << shadows << ")";
+      std::cout << "<a href=\"shadows.html\">Purified Pokémon</a> (" << shadows << ")";
     }else{
       unsigned popstab;
       auto pop = learner_count(a, &popstab);

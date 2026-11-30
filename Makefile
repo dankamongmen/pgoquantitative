@@ -314,11 +314,11 @@ $(OUT)/gmeanGL.dat.html: $(OUT)/allconfigs
 
 $(OUT)/gmeanUL.dat.html: $(OUT)/allconfigs
 	@mkdir -p $(@D)
-	$(<) 1500 2500 > $@
+	$(<) 0 2500 > $@
 
 $(OUT)/gmeanML.dat.html: $(OUT)/allconfigs
 	@mkdir -p $(@D)
-	$(<) 2500 0 > $@
+	$(<) 0 0 > $@
 
 $(OUT)/gmeanGL.html: $(OUT)/bounded
 	@mkdir -p $(@D)

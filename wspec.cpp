@@ -338,7 +338,7 @@ calcarass3x3(std::vector<typeset> &tsets, const species &s){
 }
 
 void link_pacing_chart(std::ostream &fp, const attack &f, const attack &c1, const attack &c2){
-  fp << "<figure><img class=\"pacingchart\" src=\"graphs/";
+  fp << "<figure class=\"pacingchart\"><img class=\"pacingchart\" src=\"graphs/";
   std::string fs;
   encode_name(f.name, fs);
   fp << fs << "-";
