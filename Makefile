@@ -1,5 +1,5 @@
 .DELETE_ON_ERROR:
-.PHONY: all extra preview testsimul clean test testdb testsimullong testweb web graphs upload testlowmem
+.PHONY: all preview testsimul clean test testdb testsimullong testweb web graphs upload testlowmem
 .DEFAULT_GOAL:=web
 
 CPP:=clang++
@@ -141,11 +141,6 @@ SCARDEXAMPLETEX:=$(OUT)/scardexample.tex
 LATEXOBJ:=$(OUT)/latex.o
 HTMLOBJ:=$(OUT)/html.o
 PGOOBJ:=$(OUT)/pgo.o $(OUT)/pokemon.o
-OPTSTATSDAT:=$(OUT)/optstats.r
-OPTSTATSR:=optstats.R
-OPTSTATSPDF:=$(OUT)/optstats.pdf
-OPTSTATSRADARDAT:=$(OUT)/optstatsradar.r
-OPTSTATSRADARR:=optstatsradar.R
 GENTEX:=$(DUALTYPESTEX) $(SPECIESTEX) $(MEGATEX) \
 	$(FATTACKTEX) $(CATTACKTEX) $(HETEROCOSTTEX) $(HETEROTYPETEX) $(TRELSTEX) \
 	$(ATKTYPESTEX) $(WEATHERTEX) $(REGIONSTEX) \
@@ -179,8 +174,6 @@ all: $(TEAMBUILDER) $(CALCULATOR) \
 	$(MOSTPOWER) $(PDF) $(SIMUL) $(NOSHINY) $(NOSHADOW) \
 	testdb testsimul $(COVERSETS) $(DYNATYPES) $(WEBPAGES) test
 
-extra: all $(OPTSTATSPDF) $(OPTSTATSRADARPDF)
-
 $(OUT)/dynas-%.html: $(DYNAS)
 	@mkdir -p $(@D)
 	$< $* > $@
@@ -198,10 +191,6 @@ $(FHUNDOULTEX): $(FUNCTIONALHUNDO)
 	$< 2500 > $@
 
 $(FHUNDOMLTEX): $(FUNCTIONALHUNDO)
-	@mkdir -p $(@D)
-	$< > $@
-
-$(OPTSTATSRADARDAT): $(OUT)/optstatsradar
 	@mkdir -p $(@D)
 	$< > $@
 
@@ -243,7 +232,7 @@ $(WEB)/essay-%.html: $(WEBSRC)/essay-%.html $(OUT)/navbar.html $(OUT)/footer.htm
 		-e '/^HEAD$$/ {' -e 'r $(WEBSRC)/head.html' -e 'd' -e '}' \
 		-e '/^FOOTER$$/ {' -e 'r $(OUT)/footer.html' -e 'd' -e '}' $< > $@
 
-graphs: $(OUT)/makegraphs $(OPTSTATSRADARDAT) $(PACING) $(addsuffix .dat.html, $(addprefix $(OUT)/gmean, ML UL GL))
+graphs: $(OUT)/makegraphs $(PACING) $(addsuffix .dat.html, $(addprefix $(OUT)/gmean, ML UL GL))
 	@mkdir -p $(WEB)/mon/graphs
 	$(<) $(WEB)/mon
 
