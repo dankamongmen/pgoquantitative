@@ -1068,7 +1068,7 @@ write_family_ivpages(const species &base){
   std::string encname;
   encode_name(base.name, encname); // not a URI -- filesystem path
   std::string dir = encname + "-family/";
-  if(mkdir(dir.c_str(), 0722) < 0 && errno != EEXIST){
+  if(mkdir(dir.c_str(), 0755) < 0 && errno != EEXIST){
     std::cerr << "mkdir failed for " << dir << std::endl;
     return -1;
   }
