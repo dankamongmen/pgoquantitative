@@ -295,7 +295,7 @@ print_bounded_table(int bound, int lbound, double(*fitfxn)(const stats *), char 
     std::cout << "<div class=\"tablecontainer\">" << std::endl;
     lstats.table(std::cout);
     std::cout << "<table class=\"evenshade bounded\">" << std::endl;
-    std::cout << "<tr><th>T</th><th>Form</th>";
+    std::cout << "<tr><th/><th>Form</th>";
     if(bound){
       std::cout << "<th>IVxL</th>";
     }
