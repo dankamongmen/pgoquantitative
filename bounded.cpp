@@ -327,13 +327,13 @@ print_bounded_table(int bound, int lbound, double(*fitfxn)(const stats *), char 
 }
 
 [[noreturn]] static void usage(const char *argv0){
-  fprintf(stderr, "usage: %s a|b|d|g|h|k highcp [ lowbound | \"html\" ]\n", argv0);
+  fprintf(stderr, "usage: %s method highcp [ lowbound | \"html\" ]\n", argv0);
+  fprintf(stderr, "method is one of:\n");
   fprintf(stderr, "\ta: arithemetic mean\n");
   fprintf(stderr, "\tb: bulk\n");
   fprintf(stderr, "\tc: cp\n");
   fprintf(stderr, "\td: effective def\n");
   fprintf(stderr, "\tg: geometric mean\n");
-  fprintf(stderr, "\tgs: geometric mean with shadows\n");
   fprintf(stderr, "\th: mhp\n");
   fprintf(stderr, "\tk: effective atk\n");
   exit(EXIT_FAILURE);
@@ -370,11 +370,6 @@ int main(int argc, char** argv){
     cmpfxn = statscmp_sprod;
     tiefxn = statscmp_amean;
     noshadows = true;
-    fitchar = 'g';
-  }else if(strcmp(argv[1], "gs") == 0){
-    fitfxn = calc_pok_sprod;
-    cmpfxn = statscmp_sprod;
-    tiefxn = statscmp_amean;
     fitchar = 'g';
   }else if(strcmp(argv[1], "a") == 0){
     fitfxn = calc_pok_amean;
