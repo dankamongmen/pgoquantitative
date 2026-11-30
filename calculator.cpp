@@ -94,7 +94,7 @@ void print_summary(const std::string& league, int cpbound, const species* s, uns
   std::cout << "\thp: " << mhp;
   auto gmean = calc_gmean(effa, effd, mhp);
   auto sprod = calc_sprod(effa, effd, mhp);
-  stats* st = find_optimal_set(*s, cpbound, 0, 0, shadow, calc_pok_sprod);
+  stats* st = find_optimal_set(*s, cpbound, 0, shadow, calc_pok_sprod);
   if(!st){
     std::cout << "\tgmean: " << gmean << std::endl;
     return;
@@ -198,10 +198,10 @@ err:
 }
 
 static void
-summarize_fxn(const species *s, int cpceil, const char *str,
+summarize_fxn(const species *s, int cpceil, int cpfloor, const char *str,
               int(*cmpfxn)(const void*, const void*), int items){
   unsigned vcount;
-  auto opts = order_ivs(*s, cpceil, cmpfxn, &vcount, true);
+  auto opts = order_ivs(*s, cpceil, cpfloor, cmpfxn, &vcount, true);
   std::cout << str << std::endl;
   for(int i = 0 ; i < items ; ++i){
     const stats &st = opts[vcount - i - 1];
@@ -209,7 +209,7 @@ summarize_fxn(const species *s, int cpceil, const char *str,
   }
   std::cout << "..." << std::endl;
   for(int i = 0 ; i < items ; ++i){
-    const stats &st = opts[items - i];
+    const stats &st = opts[items - i - 1];
     summarize_stat(st);
   }
   std::cout << std::endl;
@@ -218,14 +218,14 @@ summarize_fxn(const species *s, int cpceil, const char *str,
 
 // top n + bottom n for various fitness functions
 static void
-summarize(const species *s, int cpceil){
+summarize(const species *s, int cpceil, int cpfloor){
   constexpr int items = 4;
-  summarize_fxn(s, cpceil, "Geometric mean", statscmp_gmean, items);
-  summarize_fxn(s, cpceil, "Arithmetic mean", statscmp_amean, items);
-  summarize_fxn(s, cpceil, "Attack", statscmp_atk, items);
-  summarize_fxn(s, cpceil, "Defense", statscmp_def, items);
-  summarize_fxn(s, cpceil, "MHP", statscmp_mhp, items);
-  summarize_fxn(s, cpceil, "Bulk", statscmp_bulk, items);
+  summarize_fxn(s, cpceil, cpfloor, "Geometric mean", statscmp_gmean, items);
+  summarize_fxn(s, cpceil, cpfloor, "Arithmetic mean", statscmp_amean, items);
+  summarize_fxn(s, cpceil, cpfloor, "Attack", statscmp_atk, items);
+  summarize_fxn(s, cpceil, cpfloor, "Defense", statscmp_def, items);
+  summarize_fxn(s, cpceil, cpfloor, "MHP", statscmp_mhp, items);
+  summarize_fxn(s, cpceil, cpfloor, "Bulk", statscmp_bulk, items);
 }
 
 static const char *
@@ -280,8 +280,8 @@ int main(int argc, const char **argv){
   if(argc == 2){
     // we were only given a species name. print summary tables for each
     // statistic at the 1500 and 2500 bounds.
-    summarize(s, 1500);
-    summarize(s, 2500);
+    summarize(s, GLCPCAP, 0);
+    summarize(s, ULCPCAP, GLCPCAP);
     return EXIT_SUCCESS;
   }else if(argc == 3){
     // extract the iv or cp
