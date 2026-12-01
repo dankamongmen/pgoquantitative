@@ -51,7 +51,10 @@ print_table(const std::vector<const attack*>& as, bool raidvalues, bool html){
     }else{
       std::cout << "<th>T</th><th>P</th><th>E</th><th>EPT</th><th>PPT</th>";
     }
-    std::cout << "<th>6⁄5</th><th style=\"width: 70%\">Pop</th>";
+    if(!html){
+      std::cout << "<th>6⁄5</th>";
+    }
+    std::cout << "<th>Pop</th>";
     std::cout << "</tr>";
   }else{
     printf("\\begin{center}\n");
@@ -87,8 +90,8 @@ print_table(const std::vector<const attack*>& as, bool raidvalues, bool html){
       link_to_attack(std::cout, a->name, true);
       std::cout << "</td><td>" << t << "</td><td>" << power << "</td>";
       std::cout << "<td>" << energy << "</td><td>" << ept;
-      std::cout << "</td><td>" << ppt << "</td><td>" << (power * 6.0) / (t * 5.0);
-      std::cout << "</td><td>";
+      std::cout << "</td><td>" << ppt << "</td>";
+      std::cout << "<td>";
       bool printed = false;
       for(auto s = species_begin() ; s != species_end() ; ++s){
         for(const auto &ass : s->attacks){

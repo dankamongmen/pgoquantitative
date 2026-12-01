@@ -65,9 +65,9 @@ void print_table(const std::vector<const attack*>& as, bool raid){
   std::cout << "<tr>";
   std::cout << "<th>Attack</th>";
   if(raid){
-    std::cout << "<th>T</th><th>E</th><th>P</th><th>PPE</th><th>PPT</th><th style=\"width: 70%\">Pop</th>";
+    std::cout << "<th>T</th><th>E</th><th>P</th><th>PPE</th><th>PPT</th><th>Pop</th>";
   }else{
-    std::cout << "<th>E</th><th>P</th><th>PPE</th><th>Buff</th><th style=\"width: 70%\">Pop</th>";
+    std::cout << "<th>E</th><th>P</th><th>PPE</th><th>Buff</th><th>Pop</th>";
   }
   std::cout << "</tr>" << std::endl;
   unsigned shadnormals; // number of shadows with normal type
