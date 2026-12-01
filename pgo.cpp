@@ -648,6 +648,10 @@ bool plus_attack_p(const attack &a){
   if(a.name.back() == '+'){
     return true;
   }
+  // FIXME check prior character and ensure it's a '+'?
+  if(isdigit(a.name.back())){
+    return true;
+  }
   return false;
 }
 
