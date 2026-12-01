@@ -20,8 +20,11 @@ write_iv_graph(const species &s, const char *leagueshort){
 
 static int
 write_pacing(const attack *fa, const attack *c1, const attack *c2){
-  std::string pacing = "cd graphs && ../../../out/pacing \"" +
-    fa->name + "\" \"" + c1->name + "\" \"" + c2->name + "\"";
+  std::string pacing = "cd graphs && ../../../out/pacing \"" + fa->name + "\" \"" + c1->name;
+  if(c2){
+    pacing += "\" \"" + c2->name;
+  }
+  pacing += "\"";
   std::cout << pacing << std::endl;
   if(system(pacing.c_str())){
     std::cerr << "pacing failed for \"" << pacing << "\"" << std::endl;
@@ -45,9 +48,14 @@ write_iv_graphs(const species &s){
       continue;
     }
     auto chash = pacinghash.try_emplace(a);
+    const attack *solecatk = nullptr;
+    bool foundsndatk = false;
     for(const auto *ca : s.attacks){
       if(!charged_attack_p(*ca)){
         continue;
+      }
+      if(!foundsndatk){
+        solecatk = ca;
       }
       auto cset = chash.first->second.try_emplace(ca);
       for(const auto *ca2 : s.attacks){
@@ -57,12 +65,18 @@ write_iv_graphs(const species &s){
         if(!charged_attack_p(*ca2)){
           continue;
         }
+        foundsndatk = true;
         auto c2res = cset.first->second.emplace(ca2);
         if(c2res.second){
           if(write_pacing(a, ca, ca2)){
             throw std::exception();
           }
         }
+      }
+    }
+    if(!foundsndatk){
+      if(write_pacing(a, solecatk, nullptr)){
+        throw std::exception();
       }
     }
   }
