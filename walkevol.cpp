@@ -30,18 +30,21 @@ emit_special_evol(const species &s){
     std::cout << "</td>";
     std::cout << "<td>";
     if(s.evolkm){
-      std::cout << "Walk " << s.evolkm << " km<br/>";
+      std::cout << "Walk " << s.evolkm << " km";
     }
     const char *evolstr = s.evolitemstr();
     if(strcmp(evolstr, "")){
-      std::cout << evolstr << "<br/>";
+      if(s.evolkm){
+        std::cout << ", ";
+      }
+      std::cout << evolstr;
     }
     std::cout << "</td>";
     std::cout << "<td>";
-    link_to_name(std::cout, s.name, true);
+    html_types(s.t1, s.t2, false);
     std::cout << "</td>";
     std::cout << "<td>";
-    html_types(s.t1, s.t2, false);
+    link_to_name(std::cout, s.name, true);
     std::cout << "</td>";
     std::cout << "</tr>" << std::endl;
   }
@@ -50,7 +53,7 @@ emit_special_evol(const species &s){
 // generate a table of all evolutions requiring special resources/conditions
 int main(void){
   std::cout << "<table class=\"evenshade\" id=\"evolcond\">" << std::endl;
-  std::cout << "<tr><th>T</th><th>Base</th><th>Requirement(s)</th><th>Evolution</th><th>T</th></tr>" << std::endl;
+  std::cout << "<tr><th/><th>Base</th><th>Requirement(s)</th><th/><th>Evolution</th></tr>" << std::endl;
   std::vector<species> megas;
   for(auto s = species_begin() ; s != species_end() ; ++s){
     emit_special_evol(*s);
