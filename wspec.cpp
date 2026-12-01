@@ -655,16 +655,16 @@ write_stats(std::ostream &fp, const species &s){
   }else{
     fp << "n/a<br/>";
   }
-  if(s.shadow){
-    fp << "Purification cost: " << purification_cost(s) << " kSD<br/>";
-  }else{
-    fp << "Shadow <i>not</i> available<br/>";
-  }
   const auto *rstr = s.regionstr();
   if(!rstr){
     rstr = "Worldwide";
   }
   fp << "Availability: " << rstr << "<br/>";
+  if(s.shadow){
+    fp << "Purification cost: " << purification_cost(s) << " kSD<br/>";
+  }else{
+    fp << "Shadow <i>not</i> available<br/>";
+  }
   if(s.shiny){
     fp << "Shiny available<br/>";
   }else{
@@ -1000,7 +1000,7 @@ write_mon_page(const species &s){
     const auto encfam = encfamss.str();
     script = ivsearchscript(&encfam);
   }
-  write_header(fp, s.name + " in Pokémon GO", script, true);
+  write_header(fp, s.name + " in Pokémon GO", script, 1, s.name);
   fp << "<div id=\"monheader\">";
   std::ostringstream encuri;
   encode_name_uri(encuri, encname);
@@ -1114,7 +1114,7 @@ write_index(bool dofamilyivs){
     "#allforms tr>:nth-child(3) { text-align: left; font-size: large; }"
     "#allforms tr>:nth-child(7) { font-size: large; }" // so all header text is the same size
     "</style>";
-  write_header(fp, "Pokémon GO forms", style, true);
+  write_header(fp, "Pokémon GO forms", style, 1, "");
   fp << "<p class=\"intro\">The following forms are available in Pokémon GO. ";
   fp << "Functionally equivalent forms are not distinguished. ";
   fp << "Battle-only forms are not listed.</p>" << std::endl;

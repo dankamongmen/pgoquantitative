@@ -22,7 +22,7 @@ void write_navbar_selectopts(std::ostream &fp){
   }
 }
 
-void write_navbar(std::ostream &fp, int pdir){
+void write_navbar(std::ostream &fp, int pdir, const std::string &searchdefault){
   fp << "<nav><ul>" << std::endl;
   fp << "<li><a href=\"";
   for(int i = 0 ; i < pdir ; ++i){
@@ -36,8 +36,11 @@ void write_navbar(std::ostream &fp, int pdir){
   fp << "mon/index.html\">forms</a></li>" << std::endl;
   fp << "<li class=\"inputgroup\">";
   fp << "<select id=\"formselect\" autofocus>";
-  // we populate the select box with javascript to avoid writing/sending
-  // the relevant 40k with every page
+  // we populate the majority of select box options with javascript to avoid
+  // writing/sending the relevant 40k with every page
+  fp << "<option value=\"";
+  encode_name_uri(fp, searchdefault);
+  fp << "\">" << searchdefault << "</option>";
   fp << "</select>" << std::endl;
   // implemented by javascript following the footer. we also listen for enter there.
   fp << "<button type=\"button\" onclick=\"handlesearch()\">go</button></li>";
@@ -52,7 +55,8 @@ emit_pstring(std::ostream &fp, const std::string &s, int pdir){
   fp << s;
 }
 
-void write_header(std::ostream &fp, const std::string &title, const std::string &headcheese, int pdir){
+void write_header(std::ostream &fp, const std::string &title, const std::string &headcheese, int pdir,
+                  const std::string &searchdefault){
   // FIXME get this from webpage-src/head.html
   fp << "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">";
   fp << "<link rel=\"icon\" type=\"image/x-icon\" href=\"";
@@ -63,7 +67,7 @@ void write_header(std::ostream &fp, const std::string &title, const std::string 
   fp << headcheese;
   fp << "</head>" << std::endl;
   fp << "<body>" << std::endl;
-  write_navbar(fp, pdir);
+  write_navbar(fp, pdir, searchdefault);
 }
 
 static void
@@ -1415,7 +1419,7 @@ int write_family_iv_pages(const species &base, const std::string &prefix){
           return -1;
         }
         std::string title = base.name + " at " + std::to_string(iva) + "-" + std::to_string(ivd) + "-" + std::to_string(ivs);
-        write_header(fp, title, ivsearchscript(nullptr), 2);
+        write_header(fp, title, ivsearchscript(nullptr), 2, base.name);
         if(write_family_iv_page(fp, base, iva, ivd, ivs, fstats)){
           return -1;
         }

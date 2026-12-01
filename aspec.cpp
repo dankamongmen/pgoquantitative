@@ -479,7 +479,7 @@ write_max_atk_page(const std::string &name, pgo_types_e atype){
     return -1;
   }
   fp << std::setprecision(4);
-  write_header(fp, name, "", true);
+  write_header(fp, name, "", 1, "");
   fp << "<h1>";
   html_type(fp, atype, true);
   fp << " " << name << " (" << tname_capitalized(atype) << " Max attack)</h1>" << std::endl;
@@ -500,7 +500,7 @@ write_gmax_atk_page(const gmaxattack *gm){
     return -1;
   }
   fp << std::setprecision(4);
-  write_header(fp, gm->name, "", true);
+  write_header(fp, gm->name, "", 1, "");
   fp << "<h1>";
   html_type(fp, gm->type, true);
   fp << gm->name << " (" << tname_capitalized(gm->type) << " G-Max attack)</h1>" << std::endl;
@@ -546,7 +546,7 @@ write_atk_page(const attack &a){
     return -1;
   }
   fp << std::setprecision(4);
-  write_header(fp, a.name, "", true);
+  write_header(fp, a.name, "", 1, "");
   fp << "<h1>";
   if(a.type != TYPECOUNT){
     html_type(fp, a.type, true);
@@ -632,7 +632,7 @@ write_index(){
     ".allattacks tr>:nth-child(2) { text-align: left; }" \
     ".allattacks tr>:nth-child(3) { text-align: left; padding: 0 0 0 1em; }"
     "</style>";
-  write_header(fp, "Pokémon GO attacks", style, true);
+  write_header(fp, "Pokémon GO attacks", style, 1, "");
   fp << "<p class=\"intro\">The following attacks are available in Pokémon GO.</p>" << std::endl;
   std::forward_list<attack> synthed;
   std::vector<const attack *> atktypes[TYPECOUNT + 1];

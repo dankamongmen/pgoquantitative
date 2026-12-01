@@ -16,6 +16,6 @@ int main(int argc, const char **argv){
     return EXIT_SUCCESS;
   }
   std::cout << "<body>" << std::endl;
-  write_navbar(std::cout);
+  write_navbar(std::cout, 0, "");
   return EXIT_SUCCESS;
 }

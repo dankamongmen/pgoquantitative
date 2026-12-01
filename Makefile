@@ -65,6 +65,7 @@ DUALTYPES:=$(OUT)/dualtypes
 SPECIES:=$(OUT)/species
 FORMS:=$(OUT)/forms
 HETERO:=$(OUT)/hetero
+HETEROHTML:=$(OUT)/heterohtml
 TRELS:=$(OUT)/typerels
 TIMETOFIRST:=$(OUT)/timetofirst
 DUALCHARGED:=$(OUT)/dualcharged
@@ -240,9 +241,9 @@ $(WEB)/attacks/index.html: $(OUT)/aspec
 	@mkdir -p $(@D)
 	$(<) $(@D)
 
-$(OUT)/evolhetero.html: $(HETERO)
+$(OUT)/evolhetero.html: $(HETEROHTML)
 	@mkdir -p $(@D)
-	$(<) typehtml > $@
+	$(<) type > $@
 
 $(OUT)/coversets.html: $(CUPSBIN) $(OUT)/coversets
 	@mkdir -p $(@D)
