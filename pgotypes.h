@@ -690,6 +690,15 @@ print_types_big(pgo_types_e t1, pgo_types_e t2){
   return 1;
 }
 
+// case-insensitive check of attack name
+static inline bool
+attack_named_p(const attack *a, const std::string &name){
+  return std::ranges::equal(a->name, name, {},
+      [](const auto& c){ return tolower(c); },
+      [](const auto& c){ return tolower(c); }
+      );
+}
+
 // how many species can learn this attack? we don't count mega/primal forms.
 // number that have STAB written to *stab.
 static inline unsigned
@@ -698,12 +707,23 @@ learner_count(const attack* as, unsigned* stab){
   unsigned count = 0;
   for(auto s = species_begin() ; s != species_end() ; ++s){
     for(const auto &a : s->attacks){
-      if(a->name == as->name){
+      if(attack_named_p(as, a->name)){
         if(has_stab_p(*s, as)){
           ++*stab;
         }
         ++count;
         break;
+      }
+    }
+    for(const auto &m : s->mforms){
+      if(m.plusatk){
+        if(attack_named_p(as, m.plusatk->name)){
+          if(has_stab_p({&*s, m}, as)){
+            ++*stab;
+          }
+          ++count;
+          break;
+        }
       }
     }
   }
@@ -1053,15 +1073,6 @@ get_evolution_count(const species &s, std::vector<const species*>& vec){
     ret += get_evolution_count(*e, vec);
   }
   return ret;
-}
-
-// case-insensitive check of attack name
-static inline bool
-attack_named_p(const attack *a, const std::string &name){
-  return std::ranges::equal(a->name, name, {},
-      [](const auto& c){ return tolower(c); },
-      [](const auto& c){ return tolower(c); }
-      );
 }
 
 // return the named charged attack iff s can learn it

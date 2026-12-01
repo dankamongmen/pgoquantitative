@@ -37,15 +37,37 @@ static bool cmpatk3x3(const attack* a1, const attack* a2){
   return false;
 }
 
+void emit_learner(std::ostream &fp, const species &s, const attack *a, bool &printed){
+  if(printed){
+    fp << ", ";
+  }
+  printed = true;
+  bool stab = has_stab_p(s, a);
+  bool excl = exclusive_attack_p(s, a);
+  if(!stab){
+    fp << "<i>";
+  }
+  if(excl){
+    fp << "<b>";
+  }
+  link_to_name(fp, s.name, true);
+  if(excl){
+    fp << "</b>";
+  }
+  if(!stab){
+    fp << "</i>";
+  }
+}
+
 void print_table(const std::vector<const attack*>& as, bool raid){
   std::cout << std::setprecision(3);
   std::cout << "<table class=\"evenshade\" id=\"allcharged\">" << std::endl;
   std::cout << "<tr>";
   std::cout << "<th>Attack</th>";
   if(raid){
-    std::cout << "<th>T</th><th>E</th><th>P</th><th>PPE</th><th>PPT</th><th>6⁄5</th><th style=\"width: 70%\">Pop</th>";
+    std::cout << "<th>T</th><th>E</th><th>P</th><th>PPE</th><th>PPT</th><th style=\"width: 70%\">Pop</th>";
   }else{
-    std::cout << "<th>E</th><th>P</th><th>PPE</th><th>6⁄5</th><th>Buff</th><th style=\"width: 70%\">Pop</th>";
+    std::cout << "<th>E</th><th>P</th><th>PPE</th><th>Buff</th><th style=\"width: 70%\">Pop</th>";
   }
   std::cout << "</tr>" << std::endl;
   unsigned shadnormals; // number of shadows with normal type
@@ -65,12 +87,10 @@ void print_table(const std::vector<const attack*>& as, bool raid){
     std::cout << "<td>" << e << "</td>";
     std::cout << "<td>" << p << "</td>";
     if(raid){
-      std::cout << "<td>" << ((p * 6) / (e * 5)) << "</td>";
+      std::cout << "<td>" << (p / e) << "</td>";
       std::cout << "<td>" << (p / a->animdur) << "</td>";
-      std::cout << "<td>" << ((p * 6) / (a->animdur * 5)) << "</td>";
     }else{
       std::cout << "<td>" << (p / e) << "</td>";
-      std::cout << "<td>" << ((p * 6) / (e * 5)) << "</td>";
     }
     if(!raid){
       std::cout << "<td>";
@@ -83,32 +103,23 @@ void print_table(const std::vector<const attack*>& as, bool raid){
     }else if(attack_named_p(a, "Return")){
       std::cout << "<a href=\"shadows.html\">Purified Pokémon</a> (" << shadows << ")";
     }else{
-      unsigned popstab;
-      auto pop = learner_count(a, &popstab);
+      unsigned pop = 0;
       bool printed = false;
       for(auto s = species_begin() ; s != species_end() ; ++s){
         for(const auto &ass : s->attacks){
           if(attack_named_p(a, ass->name)){
-            if(printed){
-              std::cout << ", ";
-            }
-            printed = true;
-            bool stab = has_stab_p(*s, a);
-            bool excl = exclusive_attack_p(*s, a);
-            if(!stab){
-              std::cout << "<i>";
-            }
-            if(excl){
-              std::cout << "<b>";
-            }
-            link_to_name(std::cout, s->name, true);
-            if(excl){
-              std::cout << "</b>";
-            }
-            if(!stab){
-              std::cout << "</i>";
-            }
+            emit_learner(std::cout, *s, a, printed);
+            ++pop;
             break;
+          }
+        }
+        for(const auto &m : s->mforms){
+          if(m.plusatk){
+            if(attack_named_p(a, m.plusatk->name)){
+              emit_learner(std::cout, {&*s, m}, m.plusatk, printed);
+              ++pop;
+              break;
+            }
           }
         }
       }
@@ -160,6 +171,13 @@ int main(int argc, const char **argv){
     const attack* a = *it;
     if(a->energytrain < 0){
       charged.push_back(a);
+    }
+  }
+  for(auto s = species_begin() ; s != species_end() ; ++s){
+    for(const auto &m : s->mforms){
+      if(m.plusatk){
+        charged.push_back(m.plusatk);
+      }
     }
   }
   std::sort(charged.begin(), charged.end(), sorter);
