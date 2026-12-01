@@ -337,22 +337,29 @@ calcarass3x3(std::vector<typeset> &tsets, const species &s){
   }
 }
 
-void link_pacing_chart(std::ostream &fp, const attack &f, const attack &c1, const attack &c2){
+void link_pacing_chart(std::ostream &fp, const attack &f, const attack &c1, const attack *c2){
   fp << "<figure class=\"pacingchart\"><img class=\"pacingchart\" src=\"graphs/";
   std::string fs;
   encode_name(f.name, fs);
   fp << fs << "-";
   std::string c1s;
   encode_name(c1.name, c1s);
-  std::string c2s;
-  encode_name(c2.name, c2s);
-  if(c1s < c2s){
-    fp << c1s << "-" << c2s;
+  if(c2){
+    std::string c2s;
+    encode_name(c2->name, c2s);
+    if(c1s < c2s){
+      fp << c1s << "-" << c2s;
+    }else{
+      fp << c2s << "-" << c1s;
+    }
   }else{
-    fp << c2s << "-" << c1s;
+    fp << c1s;
   }
-  fp << ".png\"/><figcaption>";
-  fp << f.name << ", " << c1.name << ", " << c2.name;
+  fp << ".svg\"/><figcaption>";
+  fp << f.name << ", " << c1.name;
+  if(c2){
+    fp << ", " << c2->name;
+  }
   fp << "</figcaption></figure>";
 }
 
@@ -363,16 +370,33 @@ void write_pacing_charts(std::ostream &fp, const species &s){
     if(!fast_attack_p(*fa)){
       continue;
     }
+    bool soleatk = true;
+    const attack *onlyc1;
     for(const auto *c1 : s.attacks){
       if(!charged_attack_p(*c1)){
         continue;
       }
+      if(plus_attack_p(*c1)){
+        if(isdigit(c1->name.back())){
+          continue;
+        }
+      }
+      onlyc1 = c1;
       for(auto c2 = s.attacks.rbegin() ; *c2 != c1 ; ++c2){
         if(!charged_attack_p(**c2)){
           continue;
         }
-        link_pacing_chart(fp, *fa, *c1, **c2);
+        if(plus_attack_p(**c2)){
+          if(isdigit((*c2)->name.back())){
+            continue;
+          }
+        }
+        link_pacing_chart(fp, *fa, *c1, *c2);
+        soleatk = false;
       }
+    }
+    if(soleatk){
+      link_pacing_chart(fp, *fa, *onlyc1, nullptr);
     }
   }
   fp << "</div>" << std::endl;
