@@ -395,7 +395,11 @@ static const attack ATK_Acrobatics{ "Acrobatics", TYPE_FLYING, 110, -55, 0, 125,
 static const attack ATK_Aerial_Ace{ "Aerial Ace", TYPE_FLYING, 60, -45, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	55, 33, 5, false, };
 static const attack ATK_Aeroblast{ "Aeroblast", TYPE_FLYING, 170, -75, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	180, 100, 7, false, };
+static const attack ATK_Aeroblast_Plus{ "Aeroblast+", TYPE_FLYING, 170, -75, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	200, 100, 7, false, };
+static const attack ATK_Aeroblast_Plus_Plus{ "Aeroblast++", TYPE_FLYING, 170, -75, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	225, 100, 7, false, };
 static const attack ATK_Air_Cutter{ "Air Cutter", TYPE_FLYING, 60, -40, 0, 125, 0, 0, 0, 1, 0, 0, 0,
 	55, 50, 5, false, };
 static const attack ATK_Ancient_Power{ "Ancient Power", TYPE_ROCK, 60, -45, 0, 100, 100, 0, 0, 1, 1, 0, 0,
@@ -750,6 +754,10 @@ static const attack ATK_Rock_Wrecker{ "Rock Wrecker", TYPE_ROCK, 110, -50, 0, 0,
 	110, 50, 7, false, };
 static const attack ATK_Sacred_Fire{ "Sacred Fire", TYPE_FIRE, 130, -65, 0, 0, 0, 500, 0, 0, 0, -1, 0,
 	120, 100, 5, false, };
+static const attack ATK_Sacred_Fire_Plus{ "Sacred Fire+", TYPE_FIRE, 130, -65, 0, 0, 0, 500, 0, 0, 0, -1, 0,
+	135, 100, 5, false, };
+static const attack ATK_Sacred_Fire_Plus_Plus{ "Sacred Fire++", TYPE_FIRE, 130, -65, 0, 0, 0, 500, 0, 0, 0, -1, 0,
+	155, 100, 5, false, };
 static const attack ATK_Sacred_Sword{ "Sacred Sword", TYPE_FIGHTING, 60, -35, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	50, 33, 2, false, };
 static const attack ATK_Sand_Tomb{ "Sand Tomb", TYPE_GROUND, 55, -45, 0, 0, 0, 0, 1000, 0, 0, 0, -1,
