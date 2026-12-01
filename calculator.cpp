@@ -281,7 +281,8 @@ int main(int argc, const char **argv){
     // we were only given a species name. print summary tables for each
     // statistic at the 1500 and 2500 bounds.
     summarize(s, GLCPCAP, 0);
-    summarize(s, ULCPCAP, GLCPCAP);
+    summarize(s, ULCPCAP, 0);
+    summarize(s, 0, 0);
     return EXIT_SUCCESS;
   }else if(argc == 3){
     // extract the iv or cp
