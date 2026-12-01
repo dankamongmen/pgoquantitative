@@ -619,7 +619,7 @@ write_atk_effectiveness(std::ostream &fp, const species &s){
       }
     }
     if(printed == 0){
-      fp << "🛇";
+      fp << "X";
     }
     fp << "</td>";
   }
