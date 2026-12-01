@@ -334,7 +334,7 @@ static const attack ATK_Razor_Leaf{ "Razor Leaf", TYPE_GRASS, 9, 4, 2, 0, 0, 0, 
 	13, 7, 2, false, };
 static const attack ATK_Rock_Smash{ "Rock Smash", TYPE_FIGHTING, 9, 7, 3, 0, 0, 0, 0, 0, 0, 0, 0,
 	17, 12, 3, false, };
-static const attack ATK_Rock_Throw{ "Rock Throw", TYPE_ROCK, 8, 5, 2, 0, 0, 0, 0, 0, 0, 0, 0,
+static const attack ATK_Rock_Throw{ "Rock Throw", TYPE_ROCK, 8, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0,
 	13, 8, 2, false, };
 static const attack ATK_Rollout{ "Rollout", TYPE_ROCK, 7, 13, 3, 0, 0, 0, 0, 0, 0, 0, 0,
 	15, 19, 3, false, };
@@ -484,7 +484,7 @@ static const attack ATK_Dark_Pulse_Plus{ "Dark Pulse+", TYPE_DARK, 60, -40, 0, 0
 	150, 100, 6, false, };
 static const attack ATK_Dazzling_Gleam{ "Dazzling Gleam", TYPE_FAIRY, 90, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   100, 50, 7, false, };
-static const attack ATK_Dig{ "Dig", TYPE_GROUND, 70, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+static const attack ATK_Dig{ "Dig", TYPE_GROUND, 70, -45, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	100, 50, 9, false, };
 static const attack ATK_Disarming_Voice{ "Disarming Voice", TYPE_FAIRY, 70, -45, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	70, 33, 8, false, };
@@ -664,7 +664,7 @@ static const attack ATK_Moonblast_Plus{ "Moonblast+", TYPE_FAIRY, 80, -50, 0, 0,
 	160, 100, 8, false, };
 static const attack ATK_Moongeist_Beam{ "Moongeist Beam", TYPE_GHOST, 135, -65, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	230, 100, 6, true, };
-static const attack ATK_Mud_Bomb{ "Mud Bomb", TYPE_GROUND, 65, -45, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+static const attack ATK_Mud_Bomb{ "Mud Bomb", TYPE_GROUND, 75, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	60, 33, 5, false, };
 static const attack ATK_Muddy_Water{ "Muddy Water", TYPE_WATER, 35, -35, 0, 0, 0, 300, 0, 0, 0, -1, 0,
 	45, 33, 4, false, };
@@ -732,7 +732,7 @@ static const attack ATK_Psycho_Boost{ "Psycho Boost", TYPE_PSYCHIC, 85, -35, 0, 
 	130, 33, 8, false, };
 static const attack ATK_Psyshock{ "Psyshock", TYPE_PSYCHIC, 70, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	60, 33, 5, false, };
-static const attack ATK_Psystrike{ "Psystrike", TYPE_PSYCHIC, 90, -45, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+static const attack ATK_Psystrike{ "Psystrike", TYPE_PSYCHIC, 90, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	95, 50, 5, false, };
 static const attack ATK_Pyro_Ball{ "Pyro Ball", TYPE_FIRE, 75, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	150, 100, 4, false, };
@@ -746,7 +746,7 @@ static const attack ATK_Roar_of_Time{ "Roar of Time", TYPE_DRAGON, 150, -65, 0, 
 	160, 100, 4, true, };
 static const attack ATK_Rock_Blast{ "Rock Blast", TYPE_ROCK, 50, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	50, 33, 4, false, };
-static const attack ATK_Rock_Slide{ "Rock Slide", TYPE_ROCK, 75, -45, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+static const attack ATK_Rock_Slide{ "Rock Slide", TYPE_ROCK, 70, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	75, 50, 5, false, };
 static const attack ATK_Rock_Tomb{ "Rock Tomb", TYPE_ROCK, 75, -50, 0, 0, 0, 1000, 0, 0, 0, -1, 0,
 	65, 50, 6, false, };
@@ -829,7 +829,7 @@ static const attack ATK_Surf_Plus{ "Surf+", TYPE_WATER, 55, -35, 0, 0, 0, 0, 0, 
 	130, 100, 3, false, };
 static const attack ATK_Swift{ "Swift", TYPE_NORMAL, 55, -35, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	65, 50, 6, false, };
-static const attack ATK_Synchronoise{ "Synchronoise", TYPE_PSYCHIC, 80, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+static const attack ATK_Synchronoise{ "Synchronoise", TYPE_PSYCHIC, 65, -35, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	80, 50, 5, false, };
 static const attack ATK_Techno_Blast_Electric{ "Techno Blast ⚡", TYPE_ELECTRIC, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	120, 100, 4, false, };
