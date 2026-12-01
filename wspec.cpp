@@ -664,7 +664,7 @@ write_stats(std::ostream &fp, const species &s){
   if(!rstr){
     rstr = "Worldwide";
   }
-  fp << "Region: " << rstr << "<br/>";
+  fp << "Availability: " << rstr << "<br/>";
   if(s.shiny){
     fp << "Shiny available<br/>";
   }else{
