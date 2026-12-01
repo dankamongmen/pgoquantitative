@@ -853,7 +853,7 @@ static const attack ATK_Trailblaze{ "Trailblaze", TYPE_GRASS, 65, -45, 0, 1000, 
 	65, 50, 4, false, };
 static const attack ATK_Tri_Attack{ "Tri Attack", TYPE_NORMAL, 65, -50, 0, 0, 0, 500, 500, 0, 0, -1, -1,
 	75, 50, 5, false, };
-static const attack ATK_Triple_Axel{ "Triple Axel", TYPE_ICE, 60, -45, 0, 1000, 0, 0, 0, 1, 0, 0, 0,
+static const attack ATK_Triple_Axel{ "Triple Axel", TYPE_ICE, 60, -40, 0, 1000, 0, 0, 0, 1, 0, 0, 0,
 	60, 33, 4, false, };
 static const attack ATK_Twister{ "Twister", TYPE_DRAGON, 70, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	50, 33, 6, false, };
