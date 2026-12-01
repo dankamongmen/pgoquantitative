@@ -22,8 +22,11 @@ open_sim_output(const attack *fa, const attack *c1, const attack *c2,
   std::string faname, c1name, c2name;
   encode_name(fa->name, faname);
   encode_name(c1->name, c1name);
-  encode_name(c2->name, c2name);
-  fname = faname + "-" + c1name + "-" + c2name;
+  fname = faname + "-" + c1name;
+  if(c2){
+    encode_name(c2->name, c2name);
+    fname += "-" + c2name;
+  }
   fout.open(fname, std::ofstream::out);
   if(fout.rdstate() & std::ofstream::failbit){
     std::cerr << "error opening " << fname << std::endl;
@@ -32,7 +35,6 @@ open_sim_output(const attack *fa, const attack *c1, const attack *c2,
   return 0;
 }
 
-// FIXME broken (in places) for nullptr as c2
 static void
 dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
          const attack *c1, const attack *c2){
@@ -49,15 +51,20 @@ dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
     fp << " ]" << std::endl;
     auto fn = fast_attacks_req(i, fa, c1);
     int mod1 = i + fn * fa->energytrain + c1->energytrain;
-    fn = fast_attacks_req(i, fa, c2);
-    int mod2 = i + fn * fa->energytrain + c2->energytrain;
-    if(mod1 != mod2){
-      fp << "node" << i << " -> node" << mod1 << " [ color=\"";
-      fp << "green";
-      fp << "\" label=\"" << fn << "/" << c1->name << "\" ] " << std::endl;
-      fp << "node" << i << " -> node" << mod2 << " [ color=\"";
-      fp << "purple";
-      fp << "\" label=\"" << fn << "/" << c2->name << "\" ] " << std::endl;
+    if(c2){
+      fn = fast_attacks_req(i, fa, c2);
+      int mod2 = i + fn * fa->energytrain + c2->energytrain;
+      if(mod1 != mod2){
+        fp << "node" << i << " -> node" << mod1 << " [ color=\"";
+        fp << "green";
+        fp << "\" label=\"" << fn << "/" << c1->name << "\" ] " << std::endl;
+        fp << "node" << i << " -> node" << mod2 << " [ color=\"";
+        fp << "purple";
+        fp << "\" label=\"" << fn << "/" << c2->name << "\" ] " << std::endl;
+      }else{
+        fp << "node" << i << " -> node" << mod1 << " [ color=\"black\" ";
+        fp << "label=\"" << fn << "/*\" ] " << std::endl;
+      }
     }else{
       fp << "node" << i << " -> node" << mod1 << " [ color=\"black\" ";
       fp << "label=\"" << fn << "/*\" ] " << std::endl;
@@ -80,13 +87,15 @@ sim_pacing(std::vector<int> &mods, const attack *a, const attack *c1,const attac
     mods.push_back(energy);
     sim_pacing(mods, a, c1, c2);
   }
-  energy = incoming;
-  cf = fast_attacks_req(energy, a, c2);
-  energy += cf * a->energytrain;
-  energy += c2->energytrain;
-  if(!std::ranges::contains(mods, energy)){
-    mods.push_back(energy);
-    sim_pacing(mods, a, c1, c2);
+  if(c2){
+    energy = incoming;
+    cf = fast_attacks_req(energy, a, c2);
+    energy += cf * a->energytrain;
+    energy += c2->energytrain;
+    if(!std::ranges::contains(mods, energy)){
+      mods.push_back(energy);
+      sim_pacing(mods, a, c1, c2);
+    }
   }
 }
 
@@ -105,8 +114,8 @@ pacing(const attack *a, const attack *c1, const attack *c2){
     std::cerr << "error closing sim output" << std::endl;
     throw std::exception();
   }
-  std::string fname2 = fname + ".png";
-  std::string gv = "dot -Tpng " + fname + " > " + fname2;
+  std::string fname2 = fname + ".svg";
+  std::string gv = "dot -Tsvg " + fname + " > " + fname2;
   if(system(gv.c_str())){
     std::cerr << "neato failed for " << fname << std::endl;
     throw std::exception();
