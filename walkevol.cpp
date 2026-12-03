@@ -30,7 +30,7 @@ emit_special_evol(const species &s){
     std::cout << "</td>";
     std::cout << "<td>";
     if(s.evolkm){
-      std::cout << "Walk " << s.evolkm << " km";
+      std::cout << "walk " << s.evolkm << " km";
     }
     const char *evolstr = s.evolitemstr();
     if(strcmp(evolstr, "")){

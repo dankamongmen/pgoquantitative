@@ -793,6 +793,9 @@ emit_evol_cost(std::ostream &fp, const evolpoint &ep, int cols, bool &first){
     if(strlen(needs)){
       fp << ", " << needs;
     }
+    if(ep.s->evolkm){
+      fp << ", walk " << ep.s->evolkm << " km";
+    }
     fp << "</td></tr>" << std::endl;
   }
 }
