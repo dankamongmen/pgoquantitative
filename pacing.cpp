@@ -18,14 +18,18 @@ fast_attacks_req(int energy, const attack *a, const attack *ca){
 
 static int
 open_sim_output(const attack *fa, const attack *c1, const attack *c2,
-                std::ofstream &fout, std::string &fname){
-  std::string faname, c1name, c2name;
+                const attack *c3, std::ofstream &fout, std::string &fname){
+  std::string faname, c1name, c2name, c3name;
   encode_name(fa->name, faname);
   encode_name(c1->name, c1name);
   fname = faname + "-" + c1name;
   if(c2){
     encode_name(c2->name, c2name);
     fname += "-" + c2name;
+    if(c3){
+      encode_name(c3->name, c3name);
+      fname += "-" + c3name;
+    }
   }
   fout.open(fname, std::ofstream::out);
   if(fout.rdstate() & std::ofstream::failbit){
@@ -35,9 +39,10 @@ open_sim_output(const attack *fa, const attack *c1, const attack *c2,
   return 0;
 }
 
+// FIXME add support for c3
 static void
 dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
-         const attack *c1, const attack *c2){
+         const attack *c1, const attack *c2, const attack *c3){
   fp << "digraph {" << std::endl;
   fp << "rankdir=LR" << std::endl;
   // node and edge defaults
@@ -77,7 +82,8 @@ dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
 // considered a different node, and we can build to either charged move from
 // any node.
 static void
-sim_pacing(std::vector<int> &mods, const attack *a, const attack *c1,const attack *c2){
+sim_pacing(std::vector<int> &mods, const attack *a, const attack *c1,
+           const attack *c2, const attack *c3){
   const int incoming = mods.back();
   int energy = incoming;
   auto cf = fast_attacks_req(energy, a, c1);
@@ -85,7 +91,7 @@ sim_pacing(std::vector<int> &mods, const attack *a, const attack *c1,const attac
   energy += c1->energytrain;
   if(!std::ranges::contains(mods, energy)){
     mods.push_back(energy);
-    sim_pacing(mods, a, c1, c2);
+    sim_pacing(mods, a, c1, c2, c3);
   }
   if(c2){
     energy = incoming;
@@ -94,21 +100,31 @@ sim_pacing(std::vector<int> &mods, const attack *a, const attack *c1,const attac
     energy += c2->energytrain;
     if(!std::ranges::contains(mods, energy)){
       mods.push_back(energy);
-      sim_pacing(mods, a, c1, c2);
+      sim_pacing(mods, a, c1, c2, c3);
+    }
+    if(c3){
+      energy = incoming;
+      cf = fast_attacks_req(energy, a, c3);
+      energy += cf * a->energytrain;
+      energy += c3->energytrain;
+      if(!std::ranges::contains(mods, energy)){
+        mods.push_back(energy);
+        sim_pacing(mods, a, c1, c2, c3);
+      }
     }
   }
 }
 
 static void
-pacing(const attack *a, const attack *c1, const attack *c2){
+pacing(const attack *a, const attack *c1, const attack *c2, const attack *c3){
   std::vector<int> mods{0};
-  sim_pacing(mods, a, c1, c2);
+  sim_pacing(mods, a, c1, c2, c3);
   std::ofstream fout;
   std::string fname; // should probably use tmpfile
-  if(open_sim_output(a, c1, c2, fout, fname)){
+  if(open_sim_output(a, c1, c2, c3, fout, fname)){
     throw std::exception();
   }
-  dump_sim(fout, a, mods, c1, c2);
+  dump_sim(fout, a, mods, c1, c2, c3);
   fout.close();
   if(fout.rdstate() & std::ofstream::failbit){
     std::cerr << "error closing sim output" << std::endl;
@@ -134,7 +150,7 @@ usage(const char *argv0){
 
 // dump dot files showing pacing for an attack duo or trio
 int main(int argc, const char **argv){
-  if(argc < 3 || argc > 4){
+  if(argc < 3 || argc > 5){
     usage(argv[0]);
   }
   const auto *fa = lookup_attack(argv[1]);
@@ -147,16 +163,22 @@ int main(int argc, const char **argv){
     std::cerr << "invalid charged attack: " << argv[2] << std::endl;
     usage(argv[0]);
   }
-  const attack *ca2;
+  const attack *ca2 = nullptr;
+  const attack *ca3 = nullptr;
   if(argv[3]){
     ca2 = lookup_attack(argv[3]);
     if(!ca2 || !charged_attack_p(*ca2)){
       std::cerr << "invalid charged attack: " << argv[3] << std::endl;
       usage(argv[0]);
     }
-  }else{
-    ca2 = nullptr;
+    if(argv[4]){
+      ca3 = lookup_attack(argv[4]);
+      if(!ca3 || !charged_attack_p(*ca3)){
+        std::cerr << "invalid charged attack: " << argv[4] << std::endl;
+        usage(argv[0]);
+      }
+    }
   }
-  pacing(fa, ca1, ca2);
+  pacing(fa, ca1, ca2, ca3);
   return EXIT_SUCCESS;
 }
