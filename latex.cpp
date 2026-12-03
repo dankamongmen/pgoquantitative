@@ -1,4 +1,4 @@
-#include "pgotypes.h"
+#include "html.h"
 
 // s must not be null
 static int
@@ -64,18 +64,6 @@ print_previous_species(const species &s){
   label_string(s.name.c_str());
   printf("}) → ");
   return ret;
-}
-
-static int
-escape_filename(const char *s){
-  for(const char* curs = s ; *curs ; ++curs){
-    if(*curs != '\'' && *curs != '%' && *curs != ' ' && *curs != '-' && *curs != '.'){
-      if(printf("%c", *curs) < 0){
-        return -1;
-      }
-    } // simply drop apostrophes and percents?
-  }
-  return 0;
 }
 
 static int
@@ -304,9 +292,10 @@ void print_species_latex(const species &s, bool overzoom, bool bg, bool mainform
   }
   double avg = calc_amean(s.atk, s.def, s.sta);
   printf("\\hfill%u %u %u %.1f %.1f}", s.atk, s.def, s.sta, avg, calc_gmean(s.atk, s.def, s.sta));
+  std::string encoded;
+  encode_name(s.name, encoded);
   // background image is zoomed and flipped at low opacity
-  printf(",interior style={fill overzoom image=images/mon/");
-  escape_filename(s.name.c_str());
+  printf(",interior style={fill overzoom image=images/mon/%s", encoded.c_str());
   printf(",fill image opacity=0.2}");
   printf("]{\\footnotesize");
 
@@ -319,12 +308,8 @@ void print_species_latex(const species &s, bool overzoom, bool bg, bool mainform
   if(gmax){ // get the gmax image
     printf("Gmax");
   }
-  for(const char* curs = s.name.c_str() ; *curs ; ++curs){
-    if(*curs != '%' && *curs != '\'' && *curs != ' ' && *curs != '-' && *curs != '.'){
-      printf("%c", *curs);
-    }
-  }
-  printf(".png}} &\\begingroup\\setlength{\\tabcolsep}{4pt}\\begin{tabular}{lrrrrr}\n");
+  printf("%s.png}} &\\begingroup\\setlength{\\tabcolsep}{4pt}\\begin{tabular}{lrrrrr}\n",
+          encoded.c_str());
   std::vector<const attack*> sortedatks;
   if(!gmax && s.shadow){
     sortedatks.emplace_back(&ATK_Return);

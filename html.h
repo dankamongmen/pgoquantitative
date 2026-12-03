@@ -4,7 +4,7 @@
 #include "pgotypes.h"
 #include "fstream"
 
-// use only for generating URIs, not filesystem paths nor display
+// 7-bit clean. use only for generating URIs, not filesystem paths nor display.
 static inline void
 encode_name_uri(std::ostream &fp, const std::string &s){
   for(unsigned char c : s){ // handle utf8
@@ -16,6 +16,7 @@ encode_name_uri(std::ostream &fp, const std::string &s){
   }
 }
 
+// use for generating file names, which may contain UTF-8
 static inline void
 encode_name(const std::string &s, std::string &encname){
   for(char c : s){
