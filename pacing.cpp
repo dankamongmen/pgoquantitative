@@ -49,28 +49,30 @@ dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
   fp << "node [shape=box,fontname=\"sans-serif\"]" << std::endl;
   fp << "edge [fontname=\"sans-serif\"]" << std::endl;
   for(auto i : mods){
+    // i is outstanding energy. 0 is starting node.
     fp << "node" << i << " [ label=<" << i << " energy>";
     if(i == 0){
       fp << ", peripheries=2";
     }
     fp << " ]" << std::endl;
-    auto fn = fast_attacks_req(i, fa, c1);
+    // from each node, we need one or two/three edges.
+    auto fn1 = fast_attacks_req(i, fa, c1);
     int mod1 = i + fn * fa->energytrain + c1->energytrain;
     if(c2){
-      fn = fast_attacks_req(i, fa, c2);
+      fn2 = fast_attacks_req(i, fa, c2);
       int mod2 = i + fn * fa->energytrain + c2->energytrain;
-      if(mod1 != mod2){
+      if(mod1 != mod2 || fn1 != fn2){ // we're going to different places
         fp << "node" << i << " -> node" << mod1 << " [ color=\"";
         fp << "green";
-        fp << "\" label=\"" << fn << "/" << c1->name << "\" ] " << std::endl;
+        fp << "\" label=\"" << fn1 << "/" << c1->name << "\" ] " << std::endl;
         fp << "node" << i << " -> node" << mod2 << " [ color=\"";
         fp << "purple";
-        fp << "\" label=\"" << fn << "/" << c2->name << "\" ] " << std::endl;
-      }else{
+        fp << "\" label=\"" << fn2 << "/" << c2->name << "\" ] " << std::endl;
+      }else{ // we're going to the same place, with the same number of fast moves
         fp << "node" << i << " -> node" << mod1 << " [ color=\"black\" ";
-        fp << "label=\"" << fn << "/*\" ] " << std::endl;
+        fp << "label=\"" << fn1 << "/*\" ] " << std::endl;
       }
-    }else{
+    }else{ // we only have one charged attack
       fp << "node" << i << " -> node" << mod1 << " [ color=\"black\" ";
       fp << "label=\"" << fn << "/*\" ] " << std::endl;
     }
