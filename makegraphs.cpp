@@ -10,6 +10,7 @@ write_iv_graph(const species &s, const char *leagueshort){
   bool graph = !s.name.contains("G-Max"); // FIXME
   if(graph){
     std::string cmd = "Rscript ../../gmean.R \"" + s.name + "\" " + leagueshort;
+    std::cout << cmd << std::endl;
     if(system(cmd.c_str())){ // ugh
       std::cerr << "Rscript gmean failed for " << s.name << leagueshort << std::endl;
       return -1;
