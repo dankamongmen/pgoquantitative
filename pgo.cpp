@@ -398,7 +398,7 @@ const std::vector<const attack*> attacks = {
   &ATK_Moongeist_Beam,
   &ATK_Mud_Bomb,
   &ATK_Muddy_Water,
-  &ATK_Multi_Attack,
+  &ATK_Multi_Attack_Normal,
   &ATK_Mystical_Fire,
   &ATK_Natures_Madness,
   &ATK_Night_Shade,
@@ -905,18 +905,19 @@ int purification_cost(const species &s){
 
 void generate_ivs_maxlevel(const species &s, int cpceil, int cpfloor, stats *svec, bool shadow){
   unsigned idx = 0;
-  for(int iva = 0 ; iva < 16 ; ++iva){
-    for(int ivd = 0 ; ivd < 16 ; ++ivd){
-      for(int ivs = 0 ; ivs < 16 ; ++ivs){
-        auto &st = svec[idx];
-        const unsigned moda = s.atk + iva;
-        const unsigned modd = s.def + ivd;
-        const unsigned mods = s.sta + ivs;
-        auto hlevel = maxlevel_cp_bounded(s, moda, modd, mods, cpceil, cpfloor, &st.cp);
-        if(hlevel){
-          st.init(&s, hlevel, iva, ivd, ivs, shadow);
+  for(unsigned iva = 0 ; iva <= MAXIVELEM ; ++iva){
+    for(unsigned ivd = 0 ; ivd <= MAXIVELEM ; ++ivd){
+      for(unsigned ivs = 0 ; ivs <= MAXIVELEM ; ++ivs){
+        auto &st = svec[idx++];
+        if(iva >= s.category_min_iv() && ivd >= s.category_min_iv() && ivs >= s.category_min_iv()){
+          const unsigned moda = s.atk + iva;
+          const unsigned modd = s.def + ivd;
+          const unsigned mods = s.sta + ivs;
+          auto hlevel = maxlevel_cp_bounded(s, moda, modd, mods, cpceil, cpfloor, &st.cp);
+          if(hlevel){
+            st.init(&s, hlevel, iva, ivd, ivs, shadow);
+          }
         }
-        ++idx;
       }
     }
   }
@@ -1083,10 +1084,49 @@ unsigned species::category_min_level(void) const {
   }
 }
 
+unsigned species::category_min_iv(void) const {
+  switch(category){
+    case CAT_MYTHICAL:
+      if(name.contains("Meltan") || name.contains("Melmetal")){
+        return 0;
+      }
+      if(name.contains("Genesect")){
+        return 0;
+      }
+      if(name.contains("Deoxys")){
+        return 0;
+      }
+      return 10;
+    case CAT_LEGENDARY:
+      if(name.contains("Eternatus")){
+        return 10;
+      }
+      return 0;
+    default:
+      return 0;
+  }
+}
+
+unsigned maxlevel_cp_bounded(const species &s, unsigned atk, unsigned def, unsigned sta,
+                             int cpceil, int cpfloor, int *cp){
+  unsigned lastgood = 0;
+  *cp = 0;
+  for(unsigned hl = s.category_min_level() ; hl <= MAX_HALFLEVEL_BASIC ; ++hl){
+    int tmpc = calccp(atk, def, sta, hl);
+    if((tmpc <= cpceil || cpceil <= 0) && (tmpc >= cpfloor)){
+      lastgood = hl;
+      *cp = tmpc;
+    }else if(tmpc > cpceil && cpceil > 0){
+      break;
+    }
+  }
+  return lastgood;
+}
+
 bool usable_in_league(const species &s, int min, int max){
-  for(int iva = 0 ; iva <= MAXIVELEM ; ++iva){
-    for(int ivd = 0 ; ivd <= MAXIVELEM ; ++ivd){
-      for(int ivs = 0 ; ivs <= MAXIVELEM ; ++ivs){
+  for(auto iva = s.category_min_iv() ; iva <= MAXIVELEM ; ++iva){
+    for(auto ivd = s.category_min_iv() ; ivd <= MAXIVELEM ; ++ivd){
+      for(auto ivs = s.category_min_iv() ; ivs <= MAXIVELEM ; ++ivs){
         int cp;
         auto hl = maxlevel_cp_bounded(s, s.atk + iva, s.def + ivd, s.sta + ivs, max, min, &cp);
         if(hl){

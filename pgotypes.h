@@ -18,8 +18,8 @@
 #include "pokemon.h"
 
 constexpr unsigned TEAMSIZE = 3;
-constexpr int MAXIVELEM = 15;
 constexpr int MAXCHARGEDBUFF = 4;
+constexpr unsigned MAXIVELEM = 15;
 constexpr unsigned ENERGY_MAX = 100;
 // one can reach the 99th halflevel (50) through powering up.
 // past that, one can get two temporary half-levels through active
@@ -423,23 +423,8 @@ calc_eff_power_nx1(const species &s, const attack* a){
   return power;
 }
 
-// FIXME binary search on it
-static unsigned
-maxlevel_cp_bounded(const species &s, unsigned atk, unsigned def, unsigned sta,
-                    int cpceil, int cpfloor, int *cp){
-  unsigned lastgood = 0;
-  *cp = 0;
-  for(unsigned hl = s.category_min_level() ; hl <= MAX_HALFLEVEL_BASIC ; ++hl){
-    int tmpc = calccp(atk, def, sta, hl);
-    if((tmpc <= cpceil || cpceil <= 0) && (tmpc >= cpfloor)){
-      lastgood = hl;
-      *cp = tmpc;
-    }else if(tmpc > cpceil && cpceil > 0){
-      break;
-    }
-  }
-  return lastgood;
-}
+unsigned maxlevel_cp_bounded(const species &s, unsigned atk, unsigned def, unsigned sta,
+                             int cpceil, int cpfloor, int *cp);
 
 static inline double
 calc_pok_sprod(const stats *s){
@@ -565,9 +550,9 @@ static stats *
 find_optimal_set(const species &s, int cpceil, int cpfloor, bool isshadow, double(*fitfxn)(const stats *)){
   stats* optsets = nullptr;
   double minfit = -1;
-  for(int iva = 0 ; iva < 16 ; ++iva){
-    for(int ivd = 0 ; ivd < 16 ; ++ivd){
-      for(int ivs = 0 ; ivs < 16 ; ++ivs){
+  for(auto iva = s.category_min_iv() ; iva <= MAXIVELEM ; ++iva){
+    for(auto ivd = s.category_min_iv() ; ivd <= MAXIVELEM ; ++ivd){
+      for(auto ivs = s.category_min_iv() ; ivs <= MAXIVELEM ; ++ivs){
         int cp;
         unsigned hl = maxlevel_cp_bounded(s, s.atk + iva, s.def + ivd, s.sta + ivs, cpceil, cpfloor, &cp);
         if(hl == 0){

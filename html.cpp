@@ -1381,8 +1381,9 @@ write_species_iv_summary(std::ostream &fp, int iva, int ivd, int ivs,
 //  - CP at each level for each species
 //
 // call with the base member of the family. we'll handle all upwards transitions.
-int write_family_iv_page(std::ostream &fp, const species &base, int iva, int ivd, int ivs,
-                          const std::vector<famstats> &fstats){
+int write_family_iv_page(std::ostream &fp, const species &base,
+                         unsigned iva, unsigned ivd, unsigned ivs,
+                         const std::vector<famstats> &fstats){
   const auto piva = iva > MAXIVELEM - 2 ? MAXIVELEM : iva + 2;
   const auto pivd = ivd > MAXIVELEM - 2 ? MAXIVELEM : ivd + 2;
   const auto pivs = ivs > MAXIVELEM - 2 ? MAXIVELEM : ivs + 2;
@@ -1479,9 +1480,9 @@ int write_family_iv_pages(const species &base, const std::string &prefix){
   for(const auto s : family){
     fstats.emplace_back(s);
   }
-  for(int iva = 0 ; iva <= MAXIVELEM ; ++iva){
-    for(int ivd = 0 ; ivd <= MAXIVELEM ; ++ivd){
-      for(int ivs = 0 ; ivs <= MAXIVELEM ; ++ivs){
+  for(auto iva = base.category_min_iv() ; iva <= MAXIVELEM ; ++iva){
+    for(auto ivd = base.category_min_iv() ; ivd <= MAXIVELEM ; ++ivd){
+      for(auto ivs = base.category_min_iv() ; ivs <= MAXIVELEM ; ++ivs){
         std::string fname = prefix + std::to_string(iva) + "-" + std::to_string(ivd) + "-" + std::to_string(ivs) + ".html";
         std::ofstream fp(fname);
         if(!fp.is_open()){
