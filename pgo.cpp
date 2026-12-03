@@ -398,6 +398,7 @@ const std::vector<const attack*> attacks = {
   &ATK_Moongeist_Beam,
   &ATK_Mud_Bomb,
   &ATK_Muddy_Water,
+  &ATK_Multi_Attack,
   &ATK_Mystical_Fire,
   &ATK_Natures_Madness,
   &ATK_Night_Shade,
