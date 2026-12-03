@@ -643,9 +643,14 @@ float calc_ara(pgo_types_e t0, pgo_types_e t1, pgo_types_e plustype, int totals[
   memset(totals, 0, sizeof(*totals) * TEFFECTRANGE);
   for(int tt0 = 0 ; tt0 < TYPECOUNT ; ++tt0){
     for(int tt1 = tt0 ; tt1 < TYPECOUNT ; ++tt1){
-      int e0 = typing_relation(t0, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1));
-      int e1 = typing_relation(t1, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1));
-      int e = e0 > e1 ? e0 : e1;
+      auto e0 = typing_relation(t0, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1));
+      auto e = e0;
+      if(t1 != TYPECOUNT){
+        auto e1 = typing_relation(t1, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1));
+        if(e1 > e){
+          e = e1;
+        }
+      }
       if(plustype != TYPECOUNT){
         int e2 = typing_relation(plustype, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1));
         if(e2 > e){
@@ -669,17 +674,22 @@ float typeset::sARA(const species &s) const {
   int stots[TEFFECTRANGE * 2]{};
   for(int tt0 = 0 ; tt0 < TYPECOUNT ; ++tt0){
     for(int tt1 = tt0 ; tt1 < TYPECOUNT ; ++tt1){
-      int e0 = 2 * (3 + typing_relation(t0, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1)));
-      int e1 = 2 * (3 + typing_relation(t1, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1)));
+      auto e0 = 2 * (3 + typing_relation(t0, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1)));
       if(has_stab_raw_p(s, t0)){
         ++e0;
       }
-      if(has_stab_raw_p(s, t1)){
-        ++e1;
+      auto e = e0;
+      if(t1 != TYPECOUNT){
+        auto e1 = 2 * (3 + typing_relation(t1, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1)));
+        if(has_stab_raw_p(s, t1)){
+          ++e1;
+        }
+        if(e1 > e0){
+          e = e1;
+        }
       }
-      int e = e0 > e1 ? e0 : e1;
       if(plustype != TYPECOUNT){
-        int e2 = 2 * (3 + typing_relation(plustype, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1)));
+        auto e2 = 2 * (3 + typing_relation(plustype, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1)));
         if(has_stab_raw_p(s, plustype)){
           ++e2;
         }

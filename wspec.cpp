@@ -291,6 +291,9 @@ write_mon_ttf_3x3(std::ofstream &fp, const species &s){
 
 static void
 add_tset_if_new(std::vector<typeset> &tsets, pgo_types_e t0, pgo_types_e t1, pgo_types_e plust){
+  if(t0 == plust || t1 == plust){
+    return;
+  }
   for(const auto &t : tsets){
     if((t.t0 == t0 && t.t1 == t1) || (t.t1 == t0 && t.t0 == t1)){
       if(t.plustype == plust){
@@ -333,7 +336,7 @@ calcarass3x3(std::vector<typeset> &tsets, const species &s){
       }
       add_tset_if_new(tsets, c1->type, c2->type, plusatk);
     }
-    add_tset_if_new(tsets, c1->type, c1->type, plusatk);
+    add_tset_if_new(tsets, c1->type, TYPECOUNT, plusatk);
   }
 }
 
@@ -414,6 +417,10 @@ void write_mon_apairs(std::ostream &fp, const species &s){
       if(lsara > rsara){
         return true;
       }else if(rsara > lsara){
+        return false;
+      }else if(lhs.ara > rhs.ara){
+        return true;
+      }else if(rhs.ara > lhs.ara){
         return false;
       }
       return false;
@@ -996,7 +1003,7 @@ write_unique_mechanics(std::ostream &fp, const species &s){
 
 static int
 write_mon_page(const species &s){
-  std::cerr << "Writing " << s.name << "..." << std::endl;
+  std::cerr << "Writing #" << s.idx << " " << s.name << "..." << std::endl;
   std::string encname;
   encode_name(s.name, encname); // do *not* use URI encoding
   std::ofstream fp(encname + ".html");
