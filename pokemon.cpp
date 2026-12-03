@@ -3252,7 +3252,7 @@ static const std::vector<species> sdex = {
 		false, false, 0, { }, species::CAT_LEGENDARY, 100, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   // the synthetic
   {  773, "Silvally", TYPE_NORMAL, TYPECOUNT, 198, 198, 216, "Type: Null",
-		{ &ATK_Tackle, &ATK_Take_Down, &ATK_Bite, &ATK_Aerial_Ace, &ATK_Iron_Head, &ATK_Tri_Attack, &ATK_X_Scissor, &ATK_Multi_Attack, },
+		{ &ATK_Tackle, &ATK_Take_Down, &ATK_Bite, &ATK_Aerial_Ace, &ATK_Iron_Head, &ATK_Tri_Attack, &ATK_X_Scissor, &ATK_Multi_Attack_Normal, }, // FIXME 17 other types
 		false, false, 0, { }, species::CAT_LEGENDARY, 100, species::EVOL_BUDDYHEARTS20, species::REGION_ALL, 0, {}, },
   // the meteor
   {  774, "Minior", TYPE_ROCK, TYPE_FLYING, 218, 131, 155, "", // look like these are core form? 116, 194, 155

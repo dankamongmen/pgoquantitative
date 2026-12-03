@@ -664,7 +664,41 @@ static const attack ATK_Moonblast_Plus{ "Moonblast+", TYPE_FAIRY, 80, -50, 0, 0,
 	160, 100, 8, false, };
 static const attack ATK_Moongeist_Beam{ "Moongeist Beam", TYPE_GHOST, 135, -65, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	230, 100, 6, true, };
-static const attack ATK_Multi_Attack{ "Multi-Attack", TYPE_NORMAL, 75, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+static const attack ATK_Multi_Attack_Bug{ "Multi-Attack 🪲", TYPE_BUG, 75, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  125, 33, 6, false, };
+static const attack ATK_Multi_Attack_Dark{ "Multi-Attack 🌑", TYPE_DARK, 75, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  125, 33, 6, false, };
+static const attack ATK_Multi_Attack_Dragon{ "Multi-Attack 🐲", TYPE_DRAGON, 75, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  125, 33, 6, false, };
+static const attack ATK_Multi_Attack_Electric{ "Multi-Attack ⚡", TYPE_ELECTRIC, 75, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  125, 33, 6, false, };
+static const attack ATK_Multi_Attack_Fairy{ "Multi-Attack 🧚", TYPE_FAIRY, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	120, 100, 4, false, };
+static const attack ATK_Multi_Attack_Fighting{ "Multi-Attack ✊", TYPE_FIGHTING, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	120, 100, 4, false, };
+static const attack ATK_Multi_Attack_Fire{ "Multi-Attack 🔥", TYPE_FIRE, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	120, 100, 4, false, };
+static const attack ATK_Multi_Attack_Flying{ "Multi-Attack 🪽", TYPE_FLYING, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	120, 100, 4, false, };
+static const attack ATK_Multi_Attack_Ghost{ "Multi-Attack 👻", TYPE_GHOST, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	120, 100, 4, false, };
+static const attack ATK_Multi_Attack_Grass{ "Multi-Attack 🌿", TYPE_GRASS, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	120, 100, 4, false, };
+static const attack ATK_Multi_Attack_Ground{ "Multi-Attack 🌎", TYPE_GROUND, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	120, 100, 4, false, };
+static const attack ATK_Multi_Attack_Ice{ "Multi-Attack 🧊", TYPE_ICE, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	120, 100, 4, false, };
+static const attack ATK_Multi_Attack_Normal{ "Multi-Attack", TYPE_NORMAL, 75, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  125, 33, 6, false, };
+static const attack ATK_Multi_Attack_Poison{ "Multi-Attack 💀", TYPE_POISON, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  125, 33, 6, false, };
+static const attack ATK_Multi_Attack_Psychic{ "Multi-Attack 🧠", TYPE_PSYCHIC, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  125, 33, 6, false, };
+static const attack ATK_Multi_Attack_Rock{ "Multi-Attack 🪨", TYPE_ROCK, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  125, 33, 6, false, };
+static const attack ATK_Multi_Attack_Steel{ "Multi-Attack ⚙", TYPE_STEEL, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  125, 33, 6, false, };
+static const attack ATK_Multi_Attack_Water{ "Multi-Attack 🌊", TYPE_WATER, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   125, 33, 6, false, };
 static const attack ATK_Mud_Bomb{ "Mud Bomb", TYPE_GROUND, 75, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	60, 33, 5, false, };
@@ -1147,6 +1181,9 @@ struct species {
 
   // some categories can only be caught at some minimum level
   unsigned category_min_level(void) const;
+
+  // some categories can only be caught with some minimum IVs, and can't be traded
+  unsigned category_min_iv(void) const;
 
   // return LaTeX-ready string corresponding to region in which this form
   // spawns, or nullptr if it spawns worldwide (or not at all)
