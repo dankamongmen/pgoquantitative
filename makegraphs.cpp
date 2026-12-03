@@ -91,13 +91,13 @@ write_iv_graphs(const species &s){
     if(write_iv_graph(s, "UL")){
       throw std::exception();
     }
-    std::cout << "Drew " << s.name << " #" << s.idx " UL" << std::endl;
+    std::cout << "Drew " << s.name << " #" << s.idx << " UL" << std::endl;
   }
   if(usable_in_ml(s)){
     if(write_iv_graph(s, "ML")){
       throw std::exception();
     }
-    std::cout << "Drew " << s.name << " #" << s.idx " ML" << std::endl;
+    std::cout << "Drew " << s.name << " #" << s.idx << " ML" << std::endl;
   }
 }
 
