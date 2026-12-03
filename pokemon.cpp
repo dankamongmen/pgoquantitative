@@ -3217,7 +3217,7 @@ static const std::vector<species> sdex = {
   // the posy picker
   {  764, "Comfey", TYPE_FAIRY, TYPECOUNT, 165, 215, 139, "",
 		{ &ATK_Vine_Whip, &ATK_Hidden_Power, &ATK_Petal_Blizzard, &ATK_Draining_Kiss, &ATK_Grass_Knot, },
-		false, false, 0, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_HAWAII, 0, {}, },
+		true, false, 0, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_HAWAII, 0, {}, },
   // the sage
   {  765, "Oranguru", TYPE_NORMAL, TYPE_PSYCHIC, 168, 192, 207, "",
 		{ &ATK_Zen_Headbutt, &ATK_Confusion, &ATK_Yawn, &ATK_Psychic, &ATK_Future_Sight, &ATK_Foul_Play, &ATK_Brutal_Swing, &ATK_Trailblaze, },
