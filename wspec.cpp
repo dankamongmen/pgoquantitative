@@ -301,9 +301,6 @@ add_tset_if_new(std::vector<typeset> &tsets, pgo_types_e t0, pgo_types_e t1, pgo
       }
     }
   }
-  if(plust != TYPECOUNT){
-    tsets.emplace_back(t0, t1, TYPECOUNT);
-  }
   tsets.emplace_back(t0, t1, plust);
 }
 
@@ -336,7 +333,7 @@ calcarass3x3(std::vector<typeset> &tsets, const species &s){
       }
       add_tset_if_new(tsets, c1->type, c2->type, plusatk);
     }
-    add_tset_if_new(tsets, c1->type, TYPECOUNT, plusatk);
+    add_tset_if_new(tsets, c1->type, c1->type, plusatk);
   }
 }
 
