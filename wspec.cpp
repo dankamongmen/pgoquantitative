@@ -408,7 +408,16 @@ void write_mon_apairs(std::ostream &fp, const species &s){
   fp << "<h2>charged attack set effectiveness</h2>" << std::endl;
   std::vector<typeset> tsets;
   calcarass3x3(tsets, s);
-  std::sort(tsets.begin(), tsets.end(), std::greater<typeset>());
+  std::sort(tsets.begin(), tsets.end(), [=](const typeset &lhs, const typeset &rhs){
+      auto lsara = lhs.sARA(s);
+      auto rsara = rhs.sARA(s);
+      if(lsara > rsara){
+        return true;
+      }else if(rsara > lsara){
+        return false;
+      }
+      return false;
+    });
   fp << "<table class=\"evenshade apairs\">" << std::endl;
   fp << "<tr><th>Set</th>";
   for(int i = -3 ; i < 3 ; ++i){
