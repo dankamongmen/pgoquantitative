@@ -44,7 +44,7 @@ std::unordered_map<const attack *, catkhash> pacinghash;
 
 static void
 write_iv_graphs(const species &s){
-  for(const auto *a : s.attacks){
+  /*for(const auto *a : s.attacks){
     if(!fast_attack_p(*a)){
       continue;
     }
@@ -80,24 +80,24 @@ write_iv_graphs(const species &s){
         throw std::exception();
       }
     }
-  }
+  }*/
   if(usable_in_gl(s)){
     if(write_iv_graph(s, "GL")){
       throw std::exception();
     }
-    std::cout << "Drew " << s.name << " GL" << std::endl;
+    std::cout << "Drew " << s.name << " #" << s.idx << " GL" << std::endl;
   }
   if(usable_in_ul(s)){
     if(write_iv_graph(s, "UL")){
       throw std::exception();
     }
-    std::cout << "Drew " << s.name << " UL" << std::endl;
+    std::cout << "Drew " << s.name << " #" << s.idx " UL" << std::endl;
   }
   if(usable_in_ml(s)){
     if(write_iv_graph(s, "ML")){
       throw std::exception();
     }
-    std::cout << "Drew " << s.name << " ML" << std::endl;
+    std::cout << "Drew " << s.name << " #" << s.idx " ML" << std::endl;
   }
 }
 

@@ -1270,30 +1270,7 @@ species_can_throw_p(const species *s, pgo_types_e t0, pgo_types_e t1){
   return aset_can_throw_p(s->attacks, t0, t1);
 }
 
-static inline float
-calc_ara(pgo_types_e t0, pgo_types_e t1, pgo_types_e plustype, int totals[TEFFECTRANGE]){
-  memset(totals, 0, sizeof(*totals) * TEFFECTRANGE);
-  for(int tt0 = 0 ; tt0 < TYPECOUNT ; ++tt0){
-    for(int tt1 = tt0 ; tt1 < TYPECOUNT ; ++tt1){
-      int e0 = typing_relation(t0, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1));
-      int e1 = typing_relation(t1, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1));
-      int e = e0 > e1 ? e0 : e1;
-      if(plustype != TYPECOUNT){
-        int e2 = typing_relation(plustype, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1));
-        if(e2 > e){
-          e = e2;
-        }
-      }
-      ++totals[e + 3];
-    }
-  }
-  float ara = 0;
-  for(unsigned i = 0 ; i < TEFFECTRANGE ; ++i){
-    ara += type_effectiveness_mult(static_cast<int>(i) - 3) * totals[i];
-  }
-  ara /= TYPINGCOUNT;
-  return ara;
-}
+float calc_ara(pgo_types_e t0, pgo_types_e t1, pgo_types_e plustype, int totals[TEFFECTRANGE]);
 
 struct typeset {
   pgo_types_e t0;
@@ -1341,7 +1318,10 @@ struct typeset {
   void emit_with_pop(std::ostream &fp, bool subdir, bool pdir) const;
 
   // always emits, and leaves out population info
-  void emit(std::ostream &fp, bool pdir) const;
+  void emit(std::ostream &fp, const species &s, bool pdir) const;
+
+  // calculate sARA for the given species
+  float sARA(const species &s) const;
 
   friend bool operator<(const typeset &l, const typeset &r) {
     if(l.ara < r.ara){

@@ -402,7 +402,7 @@ void write_pacing_charts(std::ostream &fp, const species &s){
   fp << "</div>" << std::endl;
 }
 
-// show, for each pair of charged attacks, the ARA and possible type effectiveness
+// show, for each set of charged attack types, the [s]ARA and possible type effectiveness
 void write_mon_apairs(std::ostream &fp, const species &s){
   fp << "<div id=\"asets\">";
   fp << "<h2>charged attack set effectiveness</h2>" << std::endl;
@@ -414,9 +414,9 @@ void write_mon_apairs(std::ostream &fp, const species &s){
   for(int i = -3 ; i < 3 ; ++i){
     fp << "<th>E<sub>" << i << "</sub></th>";
   }
-  fp << "<th>ARA</th></tr>" << std::endl;
+  fp << "<th>ARA</th><th>sARA</th></tr>" << std::endl;
   for(const auto &t : tsets){
-    t.emit(fp, true);
+    t.emit(fp, s, true);
   }
   fp << "</table></div>" << std::endl;
 }
