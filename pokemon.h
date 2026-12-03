@@ -664,6 +664,8 @@ static const attack ATK_Moonblast_Plus{ "Moonblast+", TYPE_FAIRY, 80, -50, 0, 0,
 	160, 100, 8, false, };
 static const attack ATK_Moongeist_Beam{ "Moongeist Beam", TYPE_GHOST, 135, -65, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	230, 100, 6, true, };
+static const attack ATK_Multi_Attack{ "Multi-Attack", TYPE_NORMAL, 120, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  120, 100, 4, false, };
 static const attack ATK_Mud_Bomb{ "Mud Bomb", TYPE_GROUND, 75, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	60, 33, 5, false, };
 static const attack ATK_Muddy_Water{ "Muddy Water", TYPE_WATER, 35, -35, 0, 0, 0, 300, 0, 0, 0, -1, 0,
