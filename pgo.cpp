@@ -953,7 +953,7 @@ static gmaxattack GMaxAttacks[] = {
   { "Garbodor", "G-Max Malodor", TYPE_POISON, true, },
   { "Rillaboom", "G-Max Drum Solo", TYPE_GRASS, true, },
   { "Cinderace", "G-Max Fireball", TYPE_FIRE, true, },
-  { "Inteleon", "G-Max Hydrosnipe", TYPE_WATER, false, },
+  { "Inteleon", "G-Max Hydrosnipe", TYPE_WATER, true, },
   { "Toxtricity", "G-Max Stun Shock", TYPE_ELECTRIC, true, },
   { "Duraludon", "G-Max Depletion", TYPE_DRAGON, true, },
   { "Grimmsnarl", "G-Max Snooze", TYPE_DARK, true, },
