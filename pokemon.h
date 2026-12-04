@@ -419,7 +419,7 @@ static const attack ATK_Aurora_Beam{ "Aurora Beam", TYPE_ICE, 80, -60, 0, 0, 0, 
 static const attack ATK_Avalanche{ "Avalanche", TYPE_ICE, 90, -45, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	85, 50, 5, false, };
 static const attack ATK_Beak_Blast{ "Beak Blast", TYPE_FLYING, 110, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-	100, 50, 1, true, };
+	125, 50, 5, true, };
 static const attack ATK_Behemoth_Bash{ "Behemoth Bash", TYPE_STEEL, 80, -45, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	125, 50, 3, true, };
 static const attack ATK_Behemoth_Blade{ "Behemoth Blade", TYPE_STEEL, 100, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
