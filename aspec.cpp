@@ -2,13 +2,17 @@
 #include <fstream>
 #include <unistd.h>
 
+// used in opposition to positive ✓
+// android doesn't seem to have 🛇 by default =[
+constexpr auto NO_GLYPH = "X";
+
 static void
 write_atk_3x3_row(std::ostream &fp, const attack &a, bool stab, int buff, float plusmult){
   fp << "<tr><td>";
   if(stab){
     fp << "✓";
   }else{
-    fp << "🛇";
+    fp << NO_GLYPH;
   }
   fp << "</td><td>";
   if(buff){
@@ -112,7 +116,7 @@ emit_option(std::ostream &fp, bool op){
   if(op){
     fp << "✓";
   }else{
-    fp << "🛇";
+    fp << NO_GLYPH;
   }
   fp << "</td>";
 }
@@ -153,19 +157,19 @@ write_atk_Nx1_row(std::ostream &fp, const attack &a, float megabonus, bool stab,
   if(stab){
     fp << "✓";
   }else{
-    fp << "🛇";
+    fp << NO_GLYPH;
   }
   fp << "</td><td>";
   if(wboost){
     fp << "✓";
   }else{
-    fp << "🛇";
+    fp << NO_GLYPH;
   }
   fp << "</td><td>";
   if(megabonus){
     fp << (megabonus * 100) << '%';
   }else{
-    fp << "🛇";
+    fp << NO_GLYPH;
   }
   fp << "</td>";
   float energy = a.energyraid;
@@ -268,13 +272,13 @@ write_atk_max(std::ostream &fp, const std::string &name, const unsigned *power, 
   }else{
     fp << "various"; // hidden power strikes again
   }
-  fp << " weather.<br/>";
+  fp << " weather.";
   if(dcannonapplies){
-    fp << " The <a href=\"DynamaxCannon.html\">Dynamax Cannon</a> Adventure Effect boosts Max Level by one.<br/>";
+    fp << " The <a href=\"DynamaxCannon.html\">Dynamax Cannon</a> Adventure Effect boosts Max Level by one.";
   }
-  fp << " The <a href=\"BehemothBlade.html\">Behemoth Blade</a> Adventure Effect boosts power in Max Battles by 5%.<br/>";
+  fp << " The <a href=\"BehemothBlade.html\">Behemoth Blade</a> Adventure Effect boosts power in Max Battles by 5%.";
   if(dcannonapplies){
-    fp << " Only one Adventure Effect can be active at a time.<br/>";
+    fp << " Only one Adventure Effect can be active at a time.";
   }
   fp << "</p>";
   fp << "<table class=\"mattackNx1\">" << std::endl;
@@ -563,7 +567,14 @@ write_atk_page(const attack &a){
     if(plus_attack_p(a)){
       fp << " super mega";
     }
-    fp << " charged attack)";
+    // FIXME dynamax cannon/bethemoth *
+    if(a.name.contains("Behemoth")){
+      fp << " charged/Max attack)";
+    }else if(a.name.contains("Dynamax")){
+      fp << " charged/G-Max attack)";
+    }else{
+      fp << " charged attack)";
+    }
   }
   fp << "</h1>" << std::endl;
   write_atk_effects(fp, a);

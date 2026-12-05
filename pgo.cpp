@@ -715,7 +715,7 @@ const char* WNames[WEATHERCOUNT] = {
   "Partly Cloudy",
   "Cloudy",
   "Windy",
-  "Snow",
+  "Snowy",
   "Fog",
   "Extreme"
 };

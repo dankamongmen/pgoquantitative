@@ -476,6 +476,7 @@ table.coverset {
 
 .atktext { /* generic text on attack pages */
   padding: 0 1em 0 1em;
+  max-width: min(40em, 100%);
 }
 
 .atkusertext { /* user section on attack pages */
