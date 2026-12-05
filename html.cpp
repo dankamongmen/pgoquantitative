@@ -1467,6 +1467,11 @@ std::string ivsearchscript(const std::string *encfam){
   return r;
 }
 
+void write_family_invalid_iv_page(std::ostream &fp, const species &base,
+                                  unsigned iva, unsigned ivd, unsigned ivs){
+  fp << "<h1>" << base.name << " cannot be caught at " << iva << "-" << ivd << "-" << ivs << "!</h1>" << std::endl;
+}
+
 // we only want to build up the iv tables once per league per form, so they
 // must be shared across all the contexts. our files are per iv, though. so
 // we first get all the family members, then calculate all the ivsets, then
@@ -1480,9 +1485,9 @@ int write_family_iv_pages(const species &base, const std::string &prefix){
   for(const auto s : family){
     fstats.emplace_back(s);
   }
-  for(auto iva = base.category_min_iv() ; iva <= MAXIVELEM ; ++iva){
-    for(auto ivd = base.category_min_iv() ; ivd <= MAXIVELEM ; ++ivd){
-      for(auto ivs = base.category_min_iv() ; ivs <= MAXIVELEM ; ++ivs){
+  for(unsigned iva = 0 ; iva <= MAXIVELEM ; ++iva){
+    for(unsigned ivd = 0 ; ivd <= MAXIVELEM ; ++ivd){
+      for(unsigned ivs = 0 ; ivs <= MAXIVELEM ; ++ivs){
         std::string fname = prefix + std::to_string(iva) + "-" + std::to_string(ivd) + "-" + std::to_string(ivs) + ".html";
         std::ofstream fp(fname);
         if(!fp.is_open()){
@@ -1491,8 +1496,12 @@ int write_family_iv_pages(const species &base, const std::string &prefix){
         }
         std::string title = base.name + " at " + std::to_string(iva) + "-" + std::to_string(ivd) + "-" + std::to_string(ivs);
         write_header(fp, title, ivsearchscript(nullptr), 2, base.name);
-        if(write_family_iv_page(fp, base, iva, ivd, ivs, fstats)){
-          return -1;
+        if(iva < base.category_min_iv() || ivd < base.category_min_iv() || ivs < base.category_min_iv()){
+          write_family_invalid_iv_page(fp, base, iva, ivd, ivs);
+        }else{
+          if(write_family_iv_page(fp, base, iva, ivd, ivs, fstats)){
+            return -1;
+          }
         }
         write_footer_and_close(fp, 2);
       }
