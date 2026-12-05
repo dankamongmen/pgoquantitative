@@ -61,16 +61,35 @@ dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
     if(c2){
       auto fn2 = fast_attacks_req(i, fa, c2);
       int mod2 = i + fn2 * fa->energytrain + c2->energytrain;
-      if(mod1 != mod2 || fn1 != fn2){ // we're going to different places
-        fp << "node" << i << " -> node" << mod1 << " [ color=\"";
-        fp << "green";
-        fp << "\" fontcolor=\"green\" label=\"" << fn1 << "/" << c1->name << "\" ] " << std::endl;
-        fp << "node" << i << " -> node" << mod2 << " [ color=\"";
-        fp << "purple";
-        fp << "\" fontcolor=\"purple\" label=\"" << fn2 << "/" << c2->name << "\" ] " << std::endl;
-      }else{ // we're going to the same place, with the same number of fast moves
-        fp << "node" << i << " -> node" << mod1 << " [ color=\"black\" ";
-        fp << "label=\"" << fn1 << "/*\" ] " << std::endl;
+      if(c3){
+        auto fn3 = fast_attacks_req(i, fa, c3);
+        int mod3 = i + fn3 * fa->energytrain + c3->energytrain;
+        if(mod1 != mod2 || fn1 != fn2 || mod1 != mod3 || fn1 != fn3){
+          fp << "node" << i << " -> node" << mod1 << " [ color=\"";
+          fp << "green";
+          fp << "\" fontcolor=\"green\" label=\"" << fn1 << "/" << c1->name << "\" ] " << std::endl;
+          fp << "node" << i << " -> node" << mod2 << " [ color=\"";
+          fp << "purple";
+          fp << "\" fontcolor=\"purple\" label=\"" << fn2 << "/" << c2->name << "\" ] " << std::endl;
+          fp << "node" << i << " -> node" << mod3 << " [ color=\"";
+          fp << "crimson";
+          fp << "\" fontcolor=\"crimson\" label=\"" << fn3 << "/" << c3->name << "\" ] " << std::endl;
+        }else{ // we're all going to the same place, with the same number of fast moves
+          fp << "node" << i << " -> node" << mod1 << " [ color=\"black\" ";
+          fp << "label=\"" << fn1 << "/*\" ] " << std::endl;
+        }
+      }else{ // two charged moves
+        if(mod1 != mod2 || fn1 != fn2){ // we're going to different places
+          fp << "node" << i << " -> node" << mod1 << " [ color=\"";
+          fp << "green";
+          fp << "\" fontcolor=\"green\" label=\"" << fn1 << "/" << c1->name << "\" ] " << std::endl;
+          fp << "node" << i << " -> node" << mod2 << " [ color=\"";
+          fp << "purple";
+          fp << "\" fontcolor=\"purple\" label=\"" << fn2 << "/" << c2->name << "\" ] " << std::endl;
+        }else{ // we're going to the same place, with the same number of fast moves
+          fp << "node" << i << " -> node" << mod1 << " [ color=\"black\" ";
+          fp << "label=\"" << fn1 << "/*\" ] " << std::endl;
+        }
       }
     }else{ // we only have one charged attack
       fp << "node" << i << " -> node" << mod1 << " [ color=\"black\" ";

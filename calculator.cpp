@@ -117,7 +117,9 @@ void print_summary(const std::string& league, int cpbound, const species* s, uns
 //  the 1500, 2500, and unbounded cases.
 // summary includes all stats along with rank by geometric mean
 // and percentage of ideal (again by geometric mean).
-static stats *reverse_ivs_level(const species *s, int cp, int *ia, int *id, int *is, bool shadow){
+static stats *reverse_ivs_level(const species *s, int cp,
+                                int *ia, int *id, int *is,
+                                bool shadow){
   stats *sols = nullptr;
   if(cp < 0){
     // we got only IVs. generate table of CPs at each level.
@@ -141,9 +143,9 @@ static stats *reverse_ivs_level(const species *s, int cp, int *ia, int *id, int 
       }
     }else{
       // we got a cp but not ivs -- list all possible ivs+levels giving that cp.
-      for(*ia = 0 ; *ia <= MAXIVELEM ; ++*ia){
-        for(*id = 0 ; *id <= MAXIVELEM ; ++*id){
-          for(*is = 0 ; *is <= MAXIVELEM ; ++*is){
+      for(*ia = s->category_min_iv() ; *ia <= static_cast<int>(MAXIVELEM) ; ++*ia){
+        for(*id = s->category_min_iv() ; *id <= static_cast<int>(MAXIVELEM) ; ++*id){
+          for(*is = s->category_min_iv() ; *is <= static_cast<int>(MAXIVELEM) ; ++*is){
             auto st = solve_hlevel(s, cp, *ia, *id, *is, shadow);
             if(st){
               st->next = sols;

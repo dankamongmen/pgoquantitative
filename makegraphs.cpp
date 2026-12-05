@@ -20,10 +20,13 @@ write_iv_graph(const species &s, const char *leagueshort){
 }
 
 static int
-write_pacing(const attack *fa, const attack *c1, const attack *c2){
+write_pacing(const attack *fa, const attack *c1, const attack *c2, const attack *c3){
   std::string pacing = "cd graphs && ../../../out/pacing \"" + fa->name + "\" \"" + c1->name;
   if(c2){
     pacing += "\" \"" + c2->name;
+    if(c3){
+      pacing += "\" \"" + c3->name;
+    }
   }
   pacing += "\"";
   std::cout << pacing << std::endl;
