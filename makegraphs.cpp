@@ -44,7 +44,7 @@ std::unordered_map<const attack *, catkhash> pacinghash;
 
 static void
 write_iv_graphs(const species &s){
-  /*for(const auto *a : s.attacks){
+  for(const auto *a : s.attacks){
     if(!fast_attack_p(*a)){
       continue;
     }
@@ -80,7 +80,7 @@ write_iv_graphs(const species &s){
         throw std::exception();
       }
     }
-  }*/
+  }
   if(usable_in_gl(s)){
     if(write_iv_graph(s, "GL")){
       throw std::exception();
