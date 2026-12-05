@@ -1,4 +1,5 @@
 library(htmltools)
+library(ragg)
 library(rvest)
 library(ggplot2)
 args <- commandArgs(trailingOnly=TRUE)
@@ -31,6 +32,11 @@ if(args[2] == "ML"){
   ourconf <- rec[["IVxL"]]
 }
 
+if(length(shadbulk) != 0){
+  labelname = paste(name, "and", shadname)
+}else{
+  labelname = name
+}
 ouralpha <- 0.1
 ename = gsub('[% \\.\'-]', '', name)
 # bulk vs EffA
@@ -40,12 +46,9 @@ p <- ggplot(data=main, aes(x=bulk, y = EffA, colour=(EffD*MHP*EffA))) +
   geom_point(x=ourbulk[[2]], y=oureffa[[2]], colour="black", size=3) +
   {if(length(shadbulk) != 0) geom_point(x=shadbulk[[1]], y=shadeffa[[1]], colour="purple", size=3)} +
   {if(length(shadbulk) != 0) geom_point(x=shadbulk[[2]], y=shadeffa[[2]], colour="purple", size=3)} +
-  theme_minimal() +
-  theme(legend.position="none",
-        text=element_text(family="sans-serif"),
-        axis.title=element_text(family="sans-serif")) +
-  labs(title=paste(name, " (", ourconf, " CP ", ourcp, ") in ", args[2], sep=""), x="Bulk (sqrt(EffD*MHP))", y="EffA")
-png(paste(paste("graphs/", ename, args[2], sep=""), ".png", sep=""))
+  theme_minimal(base_family="sans-serif") + theme(legend.position="none") +
+  labs(title=paste(labelname, "in", args[2]), x="Bulk (√(EffD*MHP))", y="EffA")
+agg_webp(paste(paste("graphs/", ename, args[2], sep=""), ".webp", sep=""))
 print(p)
 print("Did bulk vs EffA graph")
 
@@ -56,11 +59,8 @@ p <- ggplot(data=main, aes(x=bulk, y = Gmean, colour=(EffD*MHP*EffA))) +
   geom_point(x=ourbulk[[2]], y=ourgmean[[2]], colour="black", size=3) +
   { if(length(shadbulk) != 0) geom_point(x=shadbulk[[1]], y=ourgmean[[1]], colour="purple", size=3) } +
   { if(length(shadbulk) != 0) geom_point(x=shadbulk[[2]], y=ourgmean[[2]], colour="purple", size=3) } +
-  theme_minimal() +
-  theme(legend.position="none",
-        text=element_text(family="sans-serif"),
-        axis.title=element_text(family="sans-serif")) +
-  labs(title=paste(name, " (", ourconf, " CP ", ourcp, ") in ", args[2], sep=""), x="Bulk (sqrt(EffD*MHP))", y="Gmean")
-png(paste(paste("graphs/", ename, args[2], sep=""), "Gmean.png", sep=""))
+  theme_minimal(base_family="sans-serif") + theme(legend.position="none") +
+  labs(title=paste(labelname, "in", args[2]), x="Bulk (√(EffD*MHP))", y="Gmean")
+agg_webp(paste(paste("graphs/", ename, args[2], sep=""), "Gmean.webp", sep=""))
 print(p)
 print("Did bulk vs gmean graph")
