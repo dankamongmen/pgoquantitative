@@ -637,6 +637,7 @@ void typeset::emitcore(std::ostream &fp, bool pdir) const {
     fp << "</td>";
   }
   fp << "<td>" << ara << "</td>";
+  fp << "<td>" << sara << "</td>";
 }
 
 float calc_ara(pgo_types_e t0, pgo_types_e t1, pgo_types_e plustype, int totals[TEFFECTRANGE]){
@@ -668,20 +669,20 @@ float calc_ara(pgo_types_e t0, pgo_types_e t1, pgo_types_e plustype, int totals[
   return ara;
 }
 
-float typeset::sARA(const species &s) const {
+float typeset::sARA(void) const {
   // to calculate sARA, we keep 2 * TEFFECTRANGE buckets, with the odd buckets
   // tracking a typing effectiveness plus STAB.
   int stots[TEFFECTRANGE * 2]{};
-  for(int tt0 = 0 ; tt0 < TYPECOUNT ; ++tt0){
-    for(int tt1 = tt0 ; tt1 < TYPECOUNT ; ++tt1){
-      auto e0 = 2 * (3 + typing_relation(t0, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1)));
-      if(has_stab_raw_p(s, t0)){
+  for(int i0 = TYPESTART ; i0 < TYPECOUNT ; ++i0){
+    for(int i1 = i0 ; i1 < TYPECOUNT ; ++i1){
+      auto e0 = 2 * (3 + typing_relation(t0, static_cast<pgo_types_e>(i0), static_cast<pgo_types_e>(i1)));
+      if(has_stab_rawest_p(tt0, tt1, t0)){
         ++e0;
       }
       auto e = e0;
       if(t1 != TYPECOUNT){
-        auto e1 = 2 * (3 + typing_relation(t1, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1)));
-        if(has_stab_raw_p(s, t1)){
+        auto e1 = 2 * (3 + typing_relation(t1, static_cast<pgo_types_e>(i0), static_cast<pgo_types_e>(i1)));
+        if(has_stab_rawest_p(tt0, tt1, t1)){
           ++e1;
         }
         if(e1 > e0){
@@ -689,8 +690,8 @@ float typeset::sARA(const species &s) const {
         }
       }
       if(plustype != TYPECOUNT){
-        auto e2 = 2 * (3 + typing_relation(plustype, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1)));
-        if(has_stab_raw_p(s, plustype)){
+        auto e2 = 2 * (3 + typing_relation(plustype, static_cast<pgo_types_e>(i0), static_cast<pgo_types_e>(i1)));
+        if(has_stab_rawest_p(tt0, tt1, plustype)){
           ++e2;
         }
         if(e2 > e){
@@ -700,19 +701,18 @@ float typeset::sARA(const species &s) const {
       ++stots[e];
     }
   }
-  float sara = 0;
+  float wsara = 0;
   for(unsigned i = 0 ; i < TEFFECTRANGE ; ++i){
-    sara += type_effectiveness_mult(static_cast<int>(i) - 3) * stots[i * 2];
-    sara += calc_stab(type_effectiveness_mult(static_cast<int>(i) - 3) * stots[i * 2 + 1]);
+    wsara += type_effectiveness_mult(static_cast<int>(i) - 3) * stots[i * 2];
+    wsara += calc_stab(type_effectiveness_mult(static_cast<int>(i) - 3) * stots[i * 2 + 1]);
   }
-  sara /= TYPINGCOUNT;
-  return sara;
+  wsara /= TYPINGCOUNT;
+  return wsara;
 }
 
-void typeset::emit(std::ostream &fp, const species &s, bool pdir) const {
+void typeset::emit(std::ostream &fp, bool pdir) const {
   fp << "<tr>";
   emitcore(fp, pdir);
-  fp << "<td>" << sARA(s) << "</td>";
   fp << "</tr>" << std::endl;
 }
 

@@ -378,11 +378,16 @@ statscmp_bulk(const void *vst1, const void *vst2){
 }
 
 static inline unsigned
-has_stab_raw_p(const species &s, pgo_types_e atype){
+has_stab_rawest_p(pgo_types_e t0, pgo_types_e t1, pgo_types_e atype){
   if(atype == TYPECOUNT){ // handle Hidden Power as no-stab
     return false;
   }
-  return atype == s.t1 || atype == s.t2;
+  return atype == t0 || atype == t1;
+}
+
+static inline unsigned
+has_stab_raw_p(const species &s, pgo_types_e atype){
+  return has_stab_rawest_p(s.t1, s.t2, atype);
 }
 
 static inline unsigned
@@ -1257,20 +1262,27 @@ species_can_throw_p(const species *s, pgo_types_e t0, pgo_types_e t1){
 
 float calc_ara(pgo_types_e t0, pgo_types_e t1, pgo_types_e plustype, int totals[TEFFECTRANGE]);
 
+// track attack sets and firing typings by ARA/sARA
 struct typeset {
   pgo_types_e t0;
   pgo_types_e t1; // can be the same as t1 if we only have one attack type
   pgo_types_e plustype; // megas can have a third "plus" attack; TYPECOUNT indicates no such thing
+  // throwing typing. tt1 is TYPECOUNT for monotypings.
+  pgo_types_e tt0;
+  pgo_types_e tt1;
   int totals[6];  // we range from -3 to 2, inclusive
-  // population that can learn a charged attack of these types
+  // population that can learn charged attacks of these types, and have the specified typing
   std::vector<const species*> learnpop;
   std::vector<const mega*> learnpopm;
   float ara;
+  float sara;
 
-  typeset(pgo_types_e T0, pgo_types_e T1, pgo_types_e Plustype) :
+  typeset(pgo_types_e T0, pgo_types_e T1, pgo_types_e Plustype, pgo_types_e TT0, pgo_types_e TT1) :
       t0(T0),
       t1(T1),
-      plustype(Plustype)
+      plustype(Plustype),
+      tt0(TT0),
+      tt1(TT1)
   {
     ara = calc_ara(t0, t1, plustype, totals);
     // for 3-sets, only consider the megas
@@ -1286,29 +1298,56 @@ struct typeset {
           if(m.plusatk->type != plustype){
             continue;
           }
-          learnpopm.emplace_back(&m);
+          if((m.t1 == tt0 && m.t2 == tt1) || (m.t2 == tt0 && m.t1 == tt1)
+              || (t->t1 == tt0 && tt1 == TYPECOUNT) || (tt0 == TYPECOUNT)){
+            learnpopm.emplace_back(&m);
+          }
         }
       }
     }else{
       // do *not* check the megas; mega evolution doesn't otherwise change attack sets
       for(auto t = species_begin() ; t != species_end() ; ++t){
         if(species_can_throw_p(&*t, t0, t1)){
-          learnpop.emplace_back(&*t);
+          if((t->t1 == tt0 && t->t2 == tt1) || (t->t2 == tt0 && t->t1 == tt1)
+              || (t->t1 == tt0 && tt1 == TYPECOUNT) || (tt0 == TYPECOUNT)){
+            learnpop.emplace_back(&*t);
+          }
         }
       }
     }
+    sara = sARA();
   }
 
   // only emits if there is a population
   void emit_with_pop(std::ostream &fp, bool subdir, bool pdir) const;
 
-  // always emits, and leaves out population info
-  void emit(std::ostream &fp, const species &s, bool pdir) const;
+  // always emits, includes sARA, and leaves out population info
+  void emit(std::ostream &fp, bool pdir) const;
 
-  // calculate sARA for the given species
-  float sARA(const species &s) const;
+  // for equality, we check that the attack types are the same, that the
+  // type effectiveness counts are the same, and that ara/sara are
+  // equivalent. we do *not* check that the typing is equivalent, since
+  // this is used to fold distinct typings back up.
+  friend bool operator==(const typeset &l, const typeset &r) {
+    if(l.sara != r.sara){
+      return false;
+    }
+    if(l.ara != r.ara){
+      return false;
+    }
+    const auto totsize = sizeof(l.totals);
+    if(memcmp(l.totals, r.totals, totsize)){
+      return false;
+    }
+    return true;
+  }
 
   friend bool operator<(const typeset &l, const typeset &r) {
+    if(l.sara < r.sara){
+      return true;
+    }else if(r.sara < l.sara){
+      return false;
+    }
     if(l.ara < r.ara){
       return true;
     }else if(r.ara < l.ara){
@@ -1329,6 +1368,16 @@ struct typeset {
     }else if(r.t1 < l.t1){
       return false;
     }
+    if(l.tt0 < r.tt0){
+      return true;
+    }else if(r.tt0 < l.tt0){
+      return false;
+    }
+    if(l.tt1 < r.tt1){
+      return true;
+    }else if(r.tt1 < l.tt1){
+      return false;
+    }
     if(l.plustype < r.plustype){
       return true;
     }else if(r.plustype < l.plustype){
@@ -1343,6 +1392,7 @@ struct typeset {
 
 private:
   void emitcore(std::ostream &fp, bool pdir) const;
+  float sARA(void) const;
 
 };
 
@@ -1361,7 +1411,7 @@ build_tsets(std::vector<typeset> &tsets, bool monomode){
       ubound = TYPECOUNT;
     }
     for(pgo_types_e t1 = lbound ; t1 < ubound ; ++t1){
-      tsets.emplace_back(t0, t1, TYPECOUNT);
+      tsets.emplace_back(t0, t1, TYPECOUNT, TYPECOUNT, TYPECOUNT);
     }
   }
 }
