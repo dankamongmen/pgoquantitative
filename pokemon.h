@@ -612,6 +612,8 @@ static const attack ATK_Hyper_Fang{ "Hyper Fang", TYPE_NORMAL, 80, -50, 0, 0, 0,
 	80, 50, 5, false, };
 static const attack ATK_Ice_Beam{ "Ice Beam", TYPE_ICE, 90, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	95, 50, 7, false, };
+static const attack ATK_Ice_Beam_Plus{ "Ice Beam+", TYPE_ICE, 80, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	170, 100, 7, false, };
 static const attack ATK_Ice_Burn{ "Ice Burn", TYPE_ICE, 120, -60, 0, 0, 0, 0, 300, 0, 0, 0, -1,
 	90, 50, 4, true, };
 static const attack ATK_Ice_Punch{ "Ice Punch", TYPE_ICE, 60, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,

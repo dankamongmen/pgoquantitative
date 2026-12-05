@@ -1546,8 +1546,7 @@ static const std::vector<species> sdex = {
   {  362, "Glalie", TYPE_ICE, TYPECOUNT, 162, 162, 190, "Snorunt",
 		{ &ATK_Ice_Shard, &ATK_Powder_Snow, &ATK_Frost_Breath, &ATK_Rollout, &ATK_Shadow_Ball, &ATK_Avalanche, &ATK_Gyro_Ball, },
 		true, true, 0, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0,
-    // gets Ice Beam+
-    { { "Mega Glalie", TYPE_ICE, TYPECOUNT, 252, 168, 190, 200, nullptr, }, }, },
+    { { "Mega Glalie", TYPE_ICE, TYPECOUNT, 252, 168, 190, 200, &ATK_Ice_Beam_Plus, }, }, },
   // the clap
   {  363, "Spheal", TYPE_ICE, TYPE_WATER, 95, 90, 172, "",
 		{ &ATK_Water_Gun, &ATK_Rock_Smash, &ATK_Water_Pulse, &ATK_Body_Slam, &ATK_Aurora_Beam, },
