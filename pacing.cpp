@@ -64,10 +64,10 @@ dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
       if(mod1 != mod2 || fn1 != fn2){ // we're going to different places
         fp << "node" << i << " -> node" << mod1 << " [ color=\"";
         fp << "green";
-        fp << "\" label=\"" << fn1 << "/" << c1->name << "\" ] " << std::endl;
+        fp << "\" fontcolor=\"green\" label=\"" << fn1 << "/" << c1->name << "\" ] " << std::endl;
         fp << "node" << i << " -> node" << mod2 << " [ color=\"";
         fp << "purple";
-        fp << "\" label=\"" << fn2 << "/" << c2->name << "\" ] " << std::endl;
+        fp << "\" fontcolor=\"purple\" label=\"" << fn2 << "/" << c2->name << "\" ] " << std::endl;
       }else{ // we're going to the same place, with the same number of fast moves
         fp << "node" << i << " -> node" << mod1 << " [ color=\"black\" ";
         fp << "label=\"" << fn1 << "/*\" ] " << std::endl;
