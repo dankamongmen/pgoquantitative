@@ -14,9 +14,9 @@ write_iv_graphrefs(std::ostream &fp, const species &s, const char *leagueshort){
     encode_name_uri(encss, s.name);
   }
   fp << "<img class=\"monscatter\" src=\"graphs/" << encss.str() << leagueshort
-    << ".png\" alt=\"bulk vs effa plot for " << leagueshort << "\"/>";
+    << ".webp\" alt=\"bulk vs effa plot for " << leagueshort << "\"/>";
   fp << "<img class=\"monscatter\" src=\"graphs/" << encss.str() << leagueshort
-    << "Gmean.png\" alt=\"bulk vs gmean plot for " << leagueshort << "\"/>";
+    << "Gmean.webp\" alt=\"bulk vs gmean plot for " << leagueshort << "\"/>";
 }
 
 struct tristats {
@@ -290,7 +290,8 @@ write_mon_ttf_3x3(std::ofstream &fp, const species &s){
 }
 
 static void
-add_tset_if_new(std::vector<typeset> &tsets, pgo_types_e t0, pgo_types_e t1, pgo_types_e plust){
+add_tset_if_new(std::vector<typeset> &tsets, pgo_types_e t0, pgo_types_e t1, pgo_types_e plust,
+                const species &s){
   if(t0 == plust || t1 == plust){
     return;
   }
@@ -301,7 +302,7 @@ add_tset_if_new(std::vector<typeset> &tsets, pgo_types_e t0, pgo_types_e t1, pgo
       }
     }
   }
-  tsets.emplace_back(t0, t1, plust);
+  tsets.emplace_back(t0, t1, plust, s.t1, s.t2);
 }
 
 
@@ -331,9 +332,9 @@ calcarass3x3(std::vector<typeset> &tsets, const species &s){
       if(c1->type == c2->type){
         continue;
       }
-      add_tset_if_new(tsets, c1->type, c2->type, plusatk);
+      add_tset_if_new(tsets, c1->type, c2->type, plusatk, s);
     }
-    add_tset_if_new(tsets, c1->type, c1->type, plusatk);
+    add_tset_if_new(tsets, c1->type, c1->type, plusatk, s);
   }
 }
 
@@ -409,8 +410,8 @@ void write_mon_apairs(std::ostream &fp, const species &s){
   std::vector<typeset> tsets;
   calcarass3x3(tsets, s);
   std::sort(tsets.begin(), tsets.end(), [=](const typeset &lhs, const typeset &rhs){
-      auto lsara = lhs.sARA(s);
-      auto rsara = rhs.sARA(s);
+      auto lsara = lhs.sara;
+      auto rsara = rhs.sara;
       if(lsara > rsara){
         return true;
       }else if(rsara > lsara){
@@ -429,7 +430,7 @@ void write_mon_apairs(std::ostream &fp, const species &s){
   }
   fp << "<th>ARA</th><th>sARA</th></tr>" << std::endl;
   for(const auto &t : tsets){
-    t.emit(fp, s, true);
+    t.emit(fp, true);
   }
   fp << "</table></div>" << std::endl;
 }
