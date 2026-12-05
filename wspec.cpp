@@ -692,6 +692,11 @@ write_stats(std::ostream &fp, const species &s){
   if(strcmp(cstr, "")){
     fp << cstr << "<br/>";
   }
+  if(s.tradable_p()){
+    fp << "Tradable<br/>";
+  }else{
+    fp << "Cannot be traded<br/>";
+  }
   if(pvp_banned_p(s)){
     fp << "Not permitted in 3x3<br/>";
   }

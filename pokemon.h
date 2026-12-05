@@ -1187,6 +1187,8 @@ struct species {
   // some categories can only be caught with some minimum IVs, and can't be traded
   unsigned category_min_iv(void) const;
 
+  bool tradable_p(void) const;
+
   // return LaTeX-ready string corresponding to region in which this form
   // spawns, or nullptr if it spawns worldwide (or not at all)
   const char *regionstr() const {

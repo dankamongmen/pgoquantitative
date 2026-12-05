@@ -4061,3 +4061,21 @@ void species::synth_mega_species(const species *s, const mega &m) {
   monregion = s->monregion;
   evolkm = 0;
 }
+
+bool species::tradable_p(void) const {
+  // mythical cannot be traded except for melmetal/meltan
+  if(category == CAT_MYTHICAL){
+    if(name.contains("Melmetal") || name.contains("Meltan")){
+      return true;
+    }
+    return false;
+  }
+  // legendaries can be traded except for zygarde and eternatus
+  if(category == CAT_LEGENDARY){
+    if(name.contains("Eternatus") || name.contains("Zygarde")){
+      return false;
+    }
+    return true;
+  }
+  return true;
+}
