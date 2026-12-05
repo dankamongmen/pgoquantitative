@@ -431,6 +431,27 @@ bool test_usable_league(void){
   return true;
 }
 
+bool test_order_ivs(void){
+  const auto s = lookup_species("Wartortle");
+  if(!s){
+    throw std::exception();
+  }
+  unsigned vcount;
+  auto st = order_ivs(*s, ULCPCAP, GLCPCAP, statscmp_sprod, &vcount, true);
+  if(vcount != 8192){
+    std::cerr << "order_ivs() returned " << vcount << " sets, expected 8192" << std::endl;
+    return false;
+  }
+  const auto sttop = st[vcount - 1];
+  if(sttop.ia != MAXIVELEM || sttop.id != MAXIVELEM || sttop.is != MAXIVELEM){
+    std::cerr << "order_ivs() returned " << sttop.ia << "-" << sttop.id << "-" << sttop.is << ", expected 15-15-15" << std::endl;
+    return false;
+  }
+  // FIXME
+  delete[] st;
+  return true;
+}
+
 // sanity check the pgotypes db
 int main(void){
   if(!test_tnames()){
@@ -455,6 +476,9 @@ int main(void){
     if(!test_attack(*it)){
       exit(EXIT_FAILURE);
     }
+  }
+  if(!test_order_ivs()){
+    exit(EXIT_FAILURE);
   }
   if(!test_usable_league()){
     exit(EXIT_FAILURE);

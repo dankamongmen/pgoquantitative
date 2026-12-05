@@ -53,6 +53,7 @@ write_iv_graphs(const species &s){
     }
     auto chash = pacinghash.try_emplace(a);
     const attack *solecatk = nullptr;
+    const attack *plusatk = nullptr; // FIXME
     bool foundsndatk = false;
     for(const auto *ca : s.attacks){
       if(!charged_attack_p(*ca)){
@@ -72,14 +73,14 @@ write_iv_graphs(const species &s){
         foundsndatk = true;
         auto c2res = cset.first->second.emplace(ca2);
         if(c2res.second){
-          if(write_pacing(a, ca, ca2)){
+          if(write_pacing(a, ca, ca2, plusatk)){
             throw std::exception();
           }
         }
       }
     }
     if(!foundsndatk){
-      if(write_pacing(a, solecatk, nullptr)){
+      if(write_pacing(a, solecatk, nullptr, plusatk)){
         throw std::exception();
       }
     }
