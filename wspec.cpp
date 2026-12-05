@@ -365,7 +365,7 @@ void link_pacing_chart(std::ostream &fp, const attack &f, const attack &c1, cons
 
 void write_pacing_charts(std::ostream &fp, const species &s){
   fp << "<div id=\"pacing\">";
-  fp << "<h2>pacing</h2>" << std::endl;
+  fp << "<h2>pacing (3x3 stats)</h2>" << std::endl;
   for(const auto *fa : s.attacks){
     if(!fast_attack_p(*fa)){
       continue;

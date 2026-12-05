@@ -410,6 +410,7 @@ static const attack ATK_Aqua_Step{ "Aqua Step", TYPE_WATER, 55, -40, 0, 1000, 0,
 	55, 33, 7, false, };
 static const attack ATK_Aqua_Tail{ "Aqua Tail", TYPE_WATER, 55, -35, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	50, 33, 4, false, };
+// FIXME Armor Cannon
 static const attack ATK_Aura_Sphere{ "Aura Sphere", TYPE_FIGHTING, 80, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	100, 50, 4, false, };
 static const attack ATK_Aura_Wheel{ "Aura Wheel", TYPE_ELECTRIC, 100, -45, 0, 1000, 0, 0, 0, 1, 0, 0, 0,
@@ -424,6 +425,7 @@ static const attack ATK_Behemoth_Bash{ "Behemoth Bash", TYPE_STEEL, 80, -45, 0, 
 	125, 50, 3, true, };
 static const attack ATK_Behemoth_Blade{ "Behemoth Blade", TYPE_STEEL, 100, -55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	200, 100, 7, true, };
+// FIXME Bitter Blade
 static const attack ATK_Blast_Burn{ "Blast Burn", TYPE_FIRE, 110, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	120, 50, 7, false, };
 static const attack ATK_Blaze_Kick{ "Blaze Kick", TYPE_FIRE, 60, -35, 0, 0, 0, 0, 0, 0, 0, 0, 0,
