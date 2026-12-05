@@ -60,7 +60,6 @@ dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
     int mod1 = i + fn1 * fa->energytrain + c1->energytrain;
     if(c2){
       auto fn2 = fast_attacks_req(i, fa, c2);
-std::cerr << "FN1: " << fn1 << " FN2: " << fn2 << std::endl;
       int mod2 = i + fn2 * fa->energytrain + c2->energytrain;
       if(mod1 != mod2 || fn1 != fn2){ // we're going to different places
         fp << "node" << i << " -> node" << mod1 << " [ color=\"";
