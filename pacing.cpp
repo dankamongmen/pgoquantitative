@@ -57,10 +57,11 @@ dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
     fp << " ]" << std::endl;
     // from each node, we need one or two/three edges.
     auto fn1 = fast_attacks_req(i, fa, c1);
-    int mod1 = i + fn * fa->energytrain + c1->energytrain;
+    int mod1 = i + fn1 * fa->energytrain + c1->energytrain;
     if(c2){
-      fn2 = fast_attacks_req(i, fa, c2);
-      int mod2 = i + fn * fa->energytrain + c2->energytrain;
+      auto fn2 = fast_attacks_req(i, fa, c2);
+std::cerr << "FN1: " << fn1 << " FN2: " << fn2 << std::endl;
+      int mod2 = i + fn2 * fa->energytrain + c2->energytrain;
       if(mod1 != mod2 || fn1 != fn2){ // we're going to different places
         fp << "node" << i << " -> node" << mod1 << " [ color=\"";
         fp << "green";
@@ -74,7 +75,7 @@ dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
       }
     }else{ // we only have one charged attack
       fp << "node" << i << " -> node" << mod1 << " [ color=\"black\" ";
-      fp << "label=\"" << fn << "/*\" ] " << std::endl;
+      fp << "label=\"" << fn1 << "/*\" ] " << std::endl;
     }
   }
   fp << "}" << std::endl;
