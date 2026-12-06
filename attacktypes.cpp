@@ -33,8 +33,9 @@ int main(void){
   static unsigned acounts[TYPECOUNT * MAXTURNS] = {};
   static unsigned gooddpt[TYPECOUNT] = {};
   static unsigned goodept[TYPECOUNT] = {};
-  for(auto it = attacks_begin() ; it != attacks_end() ; ++it){
-    const attack* a = *it;
+  attackslist alist;
+  const attack *a;
+  while( (a = alist.next()) ){
     if(fast_attack_p(*a)){
       ++acounts[a->type * MAXTURNS + (a->turns - 1)];
       if(a->energytrain / a->turns >= 3){

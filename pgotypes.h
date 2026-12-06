@@ -2,6 +2,7 @@
 #define PGOTYPES_H
 
 #include <map>
+#include <set>
 #include <cmath>
 #include <print>
 #include <vector>
@@ -1511,11 +1512,27 @@ void add_max_candidate(std::vector<maxcandidate> &cands, const species *s,
 void emit_typing_list(pgo_types_e i, pgo_types_e j);
 uint64_t pgo_xp_for_level(int l);
 const char* max_attack_name(pgo_types_e t);
-std::vector<const attack*>::const_iterator attacks_begin(void);
-std::vector<const attack*>::const_iterator attacks_end(void);
 const attack *lookup_attack(const std::string &s);
 void emit_attack(const species &s, const attack *a);
 void summarize_buffs(const attack *a);
+
+// to iterate over all attacks
+struct attackslist {
+  // species list iterator
+  std::vector<species>::const_iterator sit;
+  // attack list iterator within species
+  std::vector<const attack *>::const_iterator ait;
+  // each attack should only be returned once
+  std::set<const attack *> seen;
+
+  attackslist() {
+    sit = species_begin();
+    ait = sit->attacks.begin();
+  }
+
+  const attack *next(void);
+};
+
 
 // can this species learn more than one charged attack?
 bool multiple_charged_attacks(const species &s);

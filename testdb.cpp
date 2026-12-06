@@ -71,8 +71,10 @@ test_species(const species &s){
     }
     // check that all attacks are on the full attack list
     bool atkingtable = false;
-    for(auto it = attacks_begin() ; it != attacks_end() ; ++it){
-      if(attack_named_p(*it, a->name)){
+    attackslist alist;
+    const attack *ta;
+    while( (ta = alist.next()) ){
+      if(attack_named_p(ta, a->name)){
         atkingtable = true;
         break;
       }
@@ -452,6 +454,17 @@ bool test_order_ivs(void){
   return true;
 }
 
+bool test_attacks(void) {
+  attackslist alist;
+  const attack *a;
+  while( (a = alist.next()) ){
+    if(!test_attack(a)){
+      return false;
+    }
+  }
+  return true;
+}
+
 // sanity check the pgotypes db
 int main(void){
   if(!test_tnames()){
@@ -472,10 +485,8 @@ int main(void){
   if(!test_costs()){
     exit(EXIT_FAILURE);
   }
-  for(auto it = attacks_begin() ; it != attacks_end() ; ++it){
-    if(!test_attack(*it)){
-      exit(EXIT_FAILURE);
-    }
+  if(!test_attacks()){
+    exit(EXIT_FAILURE);
   }
   if(!test_order_ivs()){
     exit(EXIT_FAILURE);

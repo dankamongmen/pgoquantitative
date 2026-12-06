@@ -90,8 +90,9 @@ int main(int argc, char **argv){
   }
   for(int t = 0 ; t <= TYPECOUNT ; ++t){
     std::vector<const attack*> acopies{};
-    for(auto it = attacks_begin() ; it != attacks_end() ; ++it){
-      const attack *a = *it;
+    attackslist alist;
+    const attack *a;
+    while( (a = alist.next()) ){
       if(a->type == t){
         if(fast && fast_attack_p(*a)){
           acopies.push_back(a);

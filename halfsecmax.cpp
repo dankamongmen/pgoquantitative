@@ -31,14 +31,16 @@ void print_users(const attack* a){
 
 // generate list of all max-capable attackers with a 0.5s fast attack
 int main(void){
-  for(auto a = attacks_begin() ; a != attacks_end() ; ++a){
-    if(!fast_attack_p(**a)){
+  attackslist alist;
+  const attack *a;
+  while( (a = alist.next()) ){
+    if(!fast_attack_p(*a)){
       continue;
     }
-    if((*a)->animdur > 1){
+    if(a->animdur > 1){
       continue;
     }
-    print_users(*a);
+    print_users(a);
   }
   return EXIT_SUCCESS;
 }

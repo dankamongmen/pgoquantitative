@@ -45,8 +45,9 @@ even_attacks(const attack *a){
 
 // generate list of charged attacks that are evenly divided by fast attacks
 int main(void){
-  for(auto it = attacks_begin() ; it != attacks_end() ; ++it){
-    const auto a = *it;
+  attackslist alist;
+  const attack *a;
+  while( (a = alist.next()) ){
     if(a->energytrain > 0){
       even_attacks(a);
     }

@@ -6,13 +6,14 @@ using cmap = std::map<int, std::vector<const attack *>>;
 // bin charged attacks by energy, then sort within by ppe
 int main(void){
   cmap chargedmap;
-  for(auto it = attacks_begin() ; it != attacks_end() ; ++it){
-    const attack* a = *it;
-    if(!charged_attack_p(*a)){
+  attackslist alist;
+  const attack *at;
+  while( (at = alist.next()) ){
+    if(!charged_attack_p(*at)){
       continue;
     }
-    auto p = chargedmap.try_emplace(-a->energytrain);
-    p.first->second.push_back(a);
+    auto p = chargedmap.try_emplace(-at->energytrain);
+    p.first->second.push_back(at);
   }
   for(auto & [k, v] : chargedmap){
     std::sort(v.begin(), v.end(), [](const attack *l, const attack *r){return l->powertrain < r->powertrain;});

@@ -179,8 +179,9 @@ int main(int argc, const char** argv){
     }
   }
   std::vector<const attack*> fast{};
-  for(auto it = attacks_begin() ; it != attacks_end() ; ++it){
-    const attack* a = *it;
+  attackslist alist;
+  const attack *a;
+  while( (a = alist.next()) ){
     if(a->energytrain > 0){
       fast.push_back(a);
     }

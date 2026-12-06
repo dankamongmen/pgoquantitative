@@ -3,8 +3,9 @@
 // produce data file of DPE vs energy
 int main(void){
   printf("P,E,atype\n");
-  for(auto it = attacks_begin() ; it != attacks_end() ; ++it){
-    const attack *a = *it;
+  attackslist alist;
+  const attack *a;
+  while( (a = alist.next()) ){
     if(a->energytrain >= 0){
       continue;
     }

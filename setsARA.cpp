@@ -54,19 +54,15 @@ int main(){
     while(tsets.size() > 1 && t != tsets.end()){
       auto tnext = t + 1;
       if(tnext != tsets.end() && *t == *tnext){
-std::cerr << i << " BEFORE: " << t->learnpop.size() << " " << tnext->learnpop.size() << " " << tsets.size() << std::endl;
         t->learnpop.insert(t->learnpop.end(), tnext->learnpop.begin(), tnext->learnpop.end());
         t->learnpopm.insert(t->learnpopm.end(), tnext->learnpopm.begin(), tnext->learnpopm.end());
         tsets.erase(tnext);
-std::cerr << i << " AFTER: " << t->learnpop.size() << " " << tnext->learnpop.size() << " " << tsets.size() << std::endl;
         removed = true;
         break;
       }
       ++i;
       ++t;
-//std::cerr << "CONTINUING " << removed << " " << i << " " << " END? " << (t == tsets.end()) << std::endl;
     }
-std::cerr << "BROKE OUT " << removed << " " << " END? " << (t == tsets.end()) << std::endl;
   }while(removed);
   std::cout << std::fixed << std::setprecision(3);
   std::cout << "<table class=\"evenshade\" id=\"setsara\">" << std::endl;

@@ -647,9 +647,11 @@ write_index(){
   fp << "<p class=\"intro\">The following attacks are available in Pokémon GO.</p>" << std::endl;
   std::forward_list<attack> synthed;
   std::vector<const attack *> atktypes[TYPECOUNT + 1];
-  for(auto a = attacks_begin() ; a != attacks_end() ; ++a){
-    atktypes[(*a)->type].push_back(*a);
-    if(write_atk_page(**a)){
+  attackslist alist;
+  const attack *a;
+  while( (a = alist.next()) ){
+    atktypes[a->type].push_back(a);
+    if(write_atk_page(*a)){
       return -1;
     }
   }
@@ -667,15 +669,15 @@ write_index(){
   // one dynamax attack per type
   for(pgo_types_e t = TYPESTART ; t < TYPECOUNT ; ++t){
     const auto name = max_attack_name(t);
-    const auto *a = &synthed.emplace_front(name, t);
-    atktypes[t].emplace_back(a);
+    const auto *ma = &synthed.emplace_front(name, t);
+    atktypes[t].emplace_back(ma);
     if(write_max_atk_page(name, t)){
       return -1;
     }
   }
   for(const auto *g = gmaxattacks_begin() ; g != gmaxattacks_end() ; ++g){
-    const auto *a = &synthed.emplace_front(*g);
-    atktypes[g->type].emplace_back(a);
+    const auto *ga = &synthed.emplace_front(*g);
+    atktypes[g->type].emplace_back(ga);
     if(write_gmax_atk_page(g)){
       return -1;
     }

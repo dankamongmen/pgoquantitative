@@ -3,8 +3,9 @@
 // produce data file of energy vs turns
 int main(void){
   std::cout << "E,T,atype,name" << std::endl;
-  for(auto it = attacks_begin() ; it != attacks_end() ; ++it){
-    const attack *a = *it;
+  attackslist alist;
+  const attack *a;
+  while( (a = alist.next()) ){
     if(a->energytrain <= 0){
       continue;
     }

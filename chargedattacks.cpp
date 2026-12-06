@@ -59,8 +59,9 @@ void print_latex_table(const std::vector<const attack*>& as){
 
 int main(void){
   std::vector<const attack*> charged{};
-  for(auto it = attacks_begin() ; it != attacks_end() ; ++it){
-    const attack* a = *it;
+  attackslist alist;
+  const attack *a;
+  while( (a = alist.next()) ){
     if(a->energytrain < 0){
       charged.push_back(a);
     }

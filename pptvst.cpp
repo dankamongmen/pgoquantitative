@@ -3,8 +3,9 @@
 // produce CSV of power vs turns for fast attacks
 int main(void){
   printf("P,T,atype,name\n");
-  for(auto it = attacks_begin() ; it != attacks_end() ; ++it){
-    const attack *a = *it;
+  attackslist alist;
+  const attack *a;
+  while( (a = alist.next()) ){
     if(a->energytrain < 0){
       continue;
     }
