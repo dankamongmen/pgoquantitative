@@ -826,24 +826,16 @@ get_evolutions(const species &s, std::vector<const species*> &vec,
 }
 
 // fill in vec with entire family, starting with s.
-static inline void
-get_family(const species &s, std::vector<const species*> &vec,
-           std::forward_list<species> &store){
-  vec.push_back(&s);
-  for(auto t = species_begin() ; t != species_end() ; ++t){
-    if(t->from == s.name){
-      get_family(*t, vec, store);
-    }
-  }
-  for(const auto &m : s.mforms){
-    store.emplace_front(&s, m);
-    get_family(store.front(), vec, store);
-  }
-}
+void get_family(const species &s, std::vector<const species*> &vec,
+                std::forward_list<species> &store);
 
 // get the immediate ancestor of this form, or nullptr if none exists.
 // returns the base form when called on a synthesized mega.
 const species *get_previous_evolution(const species &s);
+
+// get siblings of s -- anything that shares a dex entry, but is not
+// on its evolutionary tree. usually regional forms.
+void get_siblings(const species &s, std::vector<const species *> &sibs);
 
 // get the earliest form of the family (which might be us)
 static inline const species &

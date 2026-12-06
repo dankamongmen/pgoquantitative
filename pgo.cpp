@@ -833,3 +833,35 @@ bool usable_in_league(const species &s, int min, int max){
   }
   return false;
 }
+
+void get_family(const species &s, std::vector<const species*> &vec,
+                std::forward_list<species> &store){
+  vec.push_back(&s);
+  for(auto t = species_begin() ; t != species_end() ; ++t){
+    if(t->from == s.name){
+      get_family(*t, vec, store);
+    }
+  }
+  for(const auto &m : s.mforms){
+    store.emplace_front(&s, m);
+    get_family(store.front(), vec, store);
+  }
+}
+
+void get_siblings(const species &s, std::vector<const species *> &sibs){
+  const auto root = family_root(s);
+  for(auto cs = species_begin() ; cs != species_end() ; ++cs){
+    if(root->idx == cs->idx){ // cs is a candidate sibling
+      const auto *sib = &*cs;
+      while(!sib->from.empty()){
+        sib = lookup_species(cs->from);
+        if(sib->name == root->name){
+          break;
+        }
+      }
+      if(sib->name != root->name){
+        sibs.push_back(sib);
+      }
+    }
+  }
+}

@@ -50,7 +50,6 @@ int main(){
   do{
     removed = false;
     auto t = tsets.begin();
-    int i = 0;
     while(tsets.size() > 1 && t != tsets.end()){
       auto tnext = t + 1;
       if(tnext != tsets.end() && *t == *tnext){
@@ -60,7 +59,6 @@ int main(){
         removed = true;
         break;
       }
-      ++i;
       ++t;
     }
   }while(removed);

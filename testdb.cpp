@@ -177,6 +177,34 @@ test_sdex(){
       return false;
     }
   }
+  auto s = lookup_species("Zorua");
+  std::vector<const species *> sibs;
+  get_siblings(*s, sibs);
+  if(sibs.size() != 1 || sibs[0]->name != "Hisuian Zorua"){
+    std::cerr << "unexpected siblings for zorua" << std::endl;
+    return false;
+  }
+  s = lookup_species("Zoroark");
+  sibs.clear();
+  get_siblings(*s, sibs);
+  if(sibs.size() != 1 || sibs[0]->name != "Hisuian Zorua"){
+    std::cerr << "unexpected siblings for zoruark" << std::endl;
+    return false;
+  }
+  s = lookup_species("Hisuian Zorua");
+  sibs.clear();
+  get_siblings(*s, sibs);
+  if(sibs.size() != 1 || sibs[0]->name != "Zorua"){
+    std::cerr << "unexpected siblings for hisuian zorua" << std::endl;
+    return false;
+  }
+  s = lookup_species("Hisuian Zoroark");
+  sibs.clear();
+  get_siblings(*s, sibs);
+  if(sibs.size() != 1 || sibs[0]->name != "Zorua"){
+    std::cerr << "unexpected siblings (" << sibs.size() << ") for hisuian zoroark" << std::endl;
+    return false;
+  }
   return true;
 }
 
