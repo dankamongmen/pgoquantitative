@@ -955,6 +955,12 @@ write_evol(std::ostream &fp, const species &s){
   auto rows = family_geom(fam, length, forkcolumn, forkidx);
   fp << "<table id=\"evoltable\">" << std::endl;
   emit_evol_table(fp, s.name, fam, rows, length, forkcolumn, forkidx);
+  std::vector<const species *> sibs;
+  get_siblings(s, sibs);
+  for(const auto sib : sibs){
+    std::cerr << s.name << " SIBLING " << sib->name << std::endl;
+    // FIXME
+  }
   fp << "</table>" << std::endl;
   fp << "</div>" << std::endl;
 }

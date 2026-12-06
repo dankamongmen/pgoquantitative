@@ -126,8 +126,8 @@ int main(int argc, char **argv){
           }
           return false;
         });
-    for(const auto& a : acopies){
-      print_attack_users(a);
+    for(const auto &ac : acopies){
+      print_attack_users(ac);
     }
   }
   return EXIT_SUCCESS;

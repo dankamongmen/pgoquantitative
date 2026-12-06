@@ -205,6 +205,13 @@ test_sdex(){
     std::cerr << "unexpected siblings (" << sibs.size() << ") for hisuian zoroark" << std::endl;
     return false;
   }
+  s = lookup_species("Zygarde 10%");
+  sibs.clear();
+  get_siblings(*s, sibs);
+  if(sibs.size()){
+    std::cerr << "unexpected siblings (" << sibs.size() << ") for zygarde 10%" << std::endl;
+    return false;
+  }
   return true;
 }
 

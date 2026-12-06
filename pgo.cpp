@@ -854,7 +854,7 @@ void get_siblings(const species &s, std::vector<const species *> &sibs){
     if(root->idx == cs->idx){ // cs is a candidate sibling
       const auto *sib = &*cs;
       while(!sib->from.empty()){
-        sib = lookup_species(cs->from);
+        sib = lookup_species(sib->from);
         if(sib->name == root->name){
           break;
         }
