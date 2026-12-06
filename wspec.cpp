@@ -931,6 +931,7 @@ emit_evol_table(std::ostream &fp, const std::string &us,
     }
     fp << "</tr>" << std::endl;
   }
+  // FIXME want to do this after any siblings
   std::sort(bases.begin(), bases.end());
   bool first = true;
   for(const auto &p : bases){
@@ -958,8 +959,10 @@ write_evol(std::ostream &fp, const species &s){
   std::vector<const species *> sibs;
   get_siblings(s, sibs);
   for(const auto sib : sibs){
-    std::cerr << s.name << " SIBLING " << sib->name << std::endl;
-    // FIXME
+    fam.clear();
+    get_family(*sib, fam, store);
+    rows = family_geom(fam, length, forkcolumn, forkidx);
+    emit_evol_table(fp, s.name, fam, rows, length, forkcolumn, forkidx);
   }
   fp << "</table>" << std::endl;
   fp << "</div>" << std::endl;
