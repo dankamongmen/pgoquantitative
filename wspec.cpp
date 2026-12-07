@@ -920,15 +920,11 @@ emit_evol_table(std::ostream &fp, const std::string &us,
 static void
 write_evol(std::ostream &fp, const species &s){
   fp << "<div id=\"transitions\">";
-  fp << "<h2>transitions</h2>" << std::endl;
+  fp << "<h2>family</h2>" << std::endl;
   const auto base = get_base_evolution(s);
   std::forward_list<species> store;
   std::vector<const species*> fam;
   get_family(base, fam, store);
-  if(fam.size() < 2){ // should never be zero
-    fp << "None</div>";
-    return;
-  }
   unsigned length;
   unsigned forkcolumn, forkidx;
   auto rows = family_geom(fam, length, forkcolumn, forkidx);

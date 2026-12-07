@@ -195,7 +195,17 @@ bool test_family(void){
   if(!test_form_family("Tyrogue", 4)){
     return false;
   }
-  // FIXME
+  return true;
+}
+
+bool test_form_manysiblings(const std::string &form, unsigned sibcount){
+  auto s = lookup_species(form);
+  std::vector<const species *> sibs;
+  get_siblings(*s, sibs);
+  if(sibs.size() != sibcount){
+    std::cerr << "siblings: got " << sibs.size() << " for " << s->name << std::endl;
+    return false;
+  }
   return true;
 }
 
@@ -230,6 +240,9 @@ bool test_form_nosiblings(const std::string &form){
 }
 
 bool test_siblings(void){
+  if(!test_form_siblings("Alolan Raichu", "Pichu")){
+    return false;
+  }
   if(!test_form_siblings("Zorua", "Hisuian Zorua")){
     return false;
   }
@@ -255,6 +268,9 @@ bool test_siblings(void){
     return false;
   }
   if(!test_form_siblings("Hisuian Sliggoo", "Goomy")){
+    return false;
+  }
+  if(!test_form_manysiblings("Genesect", 4)){
     return false;
   }
   if(!test_form_nosiblings("Zygarde 10%")){
