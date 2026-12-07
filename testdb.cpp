@@ -170,64 +170,84 @@ test_species(const species &s){
   return true;
 }
 
-bool test_family(void){
-  auto s = lookup_species("Charizard");
+bool test_form_family(const std::string &form, unsigned expectedsize){
+  auto s = lookup_species(form);
   std::forward_list<species> store;
   std::vector<const species *> family;
   get_family(*s, family, store);
-  if(family.size() != 5){
-    std::cerr << "unexpected charizard family size: " << family.size() << std::endl;
+  if(family.size() != expectedsize){
+    std::cerr << "unexpected " << form << " family size: " << family.size() << std::endl;
     return false;
   }
-  family.clear();
-  store.clear();
-  s = lookup_species("Zygarde 10%");
-  get_family(*s, family, store);
-  if(family.size() != 3){
-    std::cerr << "unexpected zygarde family size: " << family.size() << std::endl;
+  return true;
+}
+
+bool test_family(void){
+  if(!test_form_family("Charmander", 5)){
+    return false;
+  }
+  if(!test_form_family("Charizard", 3)){
+    return false;
+  }
+  if(!test_form_family("Zygarde 10%", 3)){
+    return false;
+  }
+  if(!test_form_family("Tyrogue", 4)){
     return false;
   }
   // FIXME
   return true;
 }
 
-bool test_siblings(void){
-  auto s = lookup_species("Zorua");
+bool test_form_siblings(const std::string &form, const std::string &sibname){
+  auto s = lookup_species(form);
   std::vector<const species *> sibs;
   get_siblings(*s, sibs);
-  if(sibs.size() != 1 || sibs[0]->name != "Hisuian Zorua"){
-    std::cerr << "unexpected siblings for zorua" << std::endl;
+  if(sibs.size() != 1){
+    std::cerr << "didn't find expected sibling for " << s->name << std::endl;
     return false;
   }
-  s = lookup_species("Zoroark");
-  sibs.clear();
-  get_siblings(*s, sibs);
-  if(sibs.size() != 1 || sibs[0]->name != "Hisuian Zorua"){
-    std::cerr << "unexpected siblings for zoruark" << std::endl;
+  if(sibs[0]->name != sibname){
+    std::cerr << "unexpected sibling " << sibs[0]->name << " for " << s->name << std::endl;
     return false;
   }
-  s = lookup_species("Hisuian Zorua");
-  sibs.clear();
-  get_siblings(*s, sibs);
-  if(sibs.size() != 1 || sibs[0]->name != "Zorua"){
-    std::cerr << "unexpected siblings for hisuian zorua" << std::endl;
-    return false;
-  }
-  s = lookup_species("Hisuian Zoroark");
-  sibs.clear();
-  get_siblings(*s, sibs);
-  if(sibs.size() != 1 || sibs[0]->name != "Zorua"){
-    std::cerr << "unexpected siblings (" << sibs.size() << ") for hisuian zoroark" << std::endl;
-    return false;
-  }
-  s = lookup_species("Zygarde 10%");
-  sibs.clear();
+  return true;
+}
+
+bool test_form_nosiblings(const std::string &form){
+  auto s = lookup_species(form);
+  std::vector<const species *> sibs;
   get_siblings(*s, sibs);
   if(sibs.size()){
-    std::cerr << "unexpected siblings (" << sibs.size() << ") for zygarde 10%" << std::endl;
+    std::cerr << "unexpected sibling " << sibs[0]->name << " for " << s->name << std::endl;
     return false;
   }
-  return false;
+  return true;
+}
+
+bool test_siblings(void){
+  if(!test_form_siblings("Zorua", "Hisuian Zorua")){
+    return false;
+  }
+  if(!test_form_siblings("Hisuian Zorua", "Zorua")){
+    return false;
+  }
+  if(!test_form_siblings("Zoroark", "Hisuian Zoroark")){
+    return false;
+  }
+  if(!test_form_siblings("Hisuian Zoroark", "Zoroark")){
+    return false;
+  }
+  if(!test_form_siblings("Hisuian Sliggoo", "Sliggoo")){
+    return false;
+  }
+  if(!test_form_siblings("Sliggoo", "Hisuian Sliggoo")){
+    return false;
+  }
+  if(!test_form_nosiblings("Zygarde 10%")){
+    return false;
+  }
+  return true;
 }
 
 static bool
@@ -237,10 +257,10 @@ test_sdex(){
       return false;
     }
   }
-  if(test_family()){
+  if(!test_family()){
     return false;
   }
-  if(test_siblings()){
+  if(!test_siblings()){
     return false;
   }
   return true;
