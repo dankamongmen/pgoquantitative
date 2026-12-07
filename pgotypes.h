@@ -825,7 +825,8 @@ get_evolutions(const species &s, std::vector<const species*> &vec,
   return vec.size() > 0;
 }
 
-// fill in vec with entire family, starting with s.
+// fill in vec with entire family, starting with s (not necessarily the base
+// of the family!).
 void get_family(const species &s, std::vector<const species*> &vec,
                 std::forward_list<species> &store);
 
@@ -838,20 +839,7 @@ const species *get_previous_evolution(const species &s);
 void get_siblings(const species &s, std::vector<const species *> &sibs);
 
 // get the earliest form of the family (which might be us)
-static inline const species &
-get_base_evolution(const species &s){
-  if(s.from.empty()){
-    return s;
-  }
-  auto t = species_begin();
-  while(t != species_end()){
-    if(s.from == t->name){
-      break;
-    }
-    ++t;
-  }
-  return get_base_evolution(*t);
-}
+const species &get_base_evolution(const species &s);
 
 #define REGION_COUNT 11
 

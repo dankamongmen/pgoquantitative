@@ -443,28 +443,27 @@ const species *get_previous_evolution(const species &s){
   return nullptr;
 }
 
-static const species *
-family_root(const species &s){
+const species &get_base_evolution(const species &s){
   const auto *root = get_previous_evolution(s);
   while(root){
     const auto *tmp = get_previous_evolution(*root);
     if(!tmp){
-      return root;
+      return *root;
     }
     root = tmp;
   }
-  return &s;
+  return s;
 }
 
 bool trade_assisted_evol_p(const species &s){
-  const auto *root = family_root(s);
+  const auto &root = get_base_evolution(s);
   static const std::vector<std::string> fams = {
     "Abra", "Machop", "Geodude", "Alolan Geodude", "Gastly",
     "Roggenrola", "Timburr", "Karrablast", "Shelmet",
     "Phantump", "Pumpkaboo",
   };
   for(const auto &n : fams){
-    if(root->name == n){
+    if(root.name == n){
       return true;
     }
   }
@@ -849,19 +848,27 @@ void get_family(const species &s, std::vector<const species*> &vec,
 }
 
 void get_siblings(const species &s, std::vector<const species *> &sibs){
-  const auto root = family_root(s);
   for(auto cs = species_begin() ; cs != species_end() ; ++cs){
-    if(root->idx == cs->idx){ // cs is a candidate sibling
-      const auto *sib = &*cs;
-      while(!sib->from.empty()){
-        sib = lookup_species(sib->from);
-        if(sib->name == root->name){
-          break;
+    if(s.idx == cs->idx){ // cs is a candidate sibling
+      if(s.name == cs->name){
+        continue;
+      }
+      // check that they're not transitions of one another
+      auto tmp = &*cs;
+      while(!tmp->from.empty()){
+        tmp = lookup_species(tmp->from);
+        if(tmp->name == s.name){
+          continue;
         }
       }
-      if(sib->name != root->name){
-        sibs.push_back(sib);
+      tmp = &s;
+      while(!tmp->from.empty()){
+        tmp = lookup_species(tmp->from);
+        if(tmp->name == cs->name){
+          continue;
+        }
       }
+      sibs.push_back(&*cs);
     }
   }
 }
