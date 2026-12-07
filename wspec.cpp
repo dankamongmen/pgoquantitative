@@ -689,14 +689,14 @@ write_stats(std::ostream &fp, const species &s){
   }else{
     fp << "Dynamax <i>not</i> available<br/>";
   }
-  const auto *cstr = s.categorystr();
-  if(strcmp(cstr, "")){
-    fp << cstr << "<br/>";
-  }
   if(s.tradable_p()){
     fp << "Tradable<br/>";
   }else{
     fp << "Cannot be traded<br/>";
+  }
+  const auto *cstr = s.categorystr();
+  if(strcmp(cstr, "")){
+    fp << cstr << "<br/>";
   }
   if(pvp_banned_p(s)){
     fp << "Not permitted in 3x3<br/>";
@@ -749,15 +749,16 @@ static unsigned
 family_geom(const std::vector<const species*> fam, unsigned &length,
             unsigned &forkcolumn, unsigned &forkidx){
   forkcolumn = forkidx = 0;
-  return evol_geom(fam, 0, length, 0, 0, forkcolumn, forkidx);
+  auto r = evol_geom(fam, 0, length, 0, 0, forkcolumn, forkidx);
+  return r;
 }
 
 static void
 emit_evol_cost(std::ostream &fp, const species &s){
   auto cost = evolcost(s);
+  const auto *needs = species::evolitemstr(s.evolitem);
   if(cost){
     fp << "<br/><i>" << cost << " Candy";
-    const auto *needs = species::evolitemstr(s.evolitem);
     if(strlen(needs)){
       fp << ", " << needs;
     }
@@ -765,6 +766,14 @@ emit_evol_cost(std::ostream &fp, const species &s){
       fp << ", walk " << s.evolkm << " km";
     }
     fp << "</i>";
+  }else if(strlen(needs)){ // needed for mega rayquaza
+    fp << "<br/><i>" << needs;
+    if(s.evolkm){
+      fp << ", walk " << s.evolkm << " km";
+    }
+    fp << "</i>";
+  }else if(s.evolkm){
+    fp << "<br/><i>walk " << s.evolkm << " km</i>";
   }
 }
 
@@ -804,109 +813,105 @@ struct evolpoint {
   }
 };
 
+// emit a cell or two (a single form) of the evol grid
+// forkidx is how far we are along among members following a fork
+// famidx is how far along we are among members up to a fork
+void emit_evol_cell(std::ostream &fp, const std::string &us,
+                    const std::vector<const species*> fam,
+                    unsigned rows, unsigned forkcolumn,
+                    unsigned &forkidx, unsigned &famidx,
+                    unsigned y, unsigned x,
+                    const std::string *&prev){
+  const auto midrow = rows / 2;
+  std::string arrow;
+  fp << "<td>"; // we must have a td for each cell
+  if(y != midrow){ // rows off the main path, implies a fork
+    if(x == forkcolumn){
+      if(y < midrow){
+        if(bidirectional_evol_p(*fam[forkidx])){
+          arrow = "⤢ ";
+        }else{
+          arrow = "↗ ";
+        }
+      }else{
+        if(bidirectional_evol_p(*fam[forkidx])){
+          arrow = "⤡ ";
+        }else{
+          arrow = "↘ ";
+        }
+      }
+      fp << arrow << "</td><td>";
+      emit_evol(fp, us, *fam[forkidx]);
+      prev = &fam[forkidx++]->name;
+    }else if(x > forkcolumn){
+      if(forkidx < fam.size()){
+        if(fam[forkidx]->from == *prev){
+          if(bidirectional_evol_p(*fam[forkidx])){
+            arrow = "↔ ";
+          }else{
+            arrow = "→ ";
+          }
+          fp << arrow << "</td><td>";
+          emit_evol(fp, us, *fam[forkidx]);
+          prev = &fam[forkidx++]->name;
+        }
+      }
+    }else if(x > 0){
+      fp << "</td><td>";
+    }
+  }else{ // main path
+    // on the central row, we only want the forms up to a fork, and a single
+    // evolution line iff there are an odd number of total immediate
+    // evolutions of the fork point.
+    if(!forkidx || famidx < forkcolumn){
+      if(x > 0){
+        if(bidirectional_evol_p(*fam[famidx])){
+          arrow = "↔ ";
+        }else{
+          arrow = "→ ";
+        }
+        fp << arrow << "</td><td>";
+      }
+      emit_evol(fp, us, *fam[famidx]);
+      prev = &fam[famidx++]->name;
+    }else{
+      // find the number of immediate successors of prev remaining
+      int successors = 0;
+      for(unsigned sidx = forkcolumn ; sidx < fam.size() ; ++sidx){
+        if(fam[sidx]->from == fam[famidx - 1]->name){
+          ++successors;
+        }
+      }
+      if(successors % 2){
+        if(fam[forkidx]->from == *prev){
+          if(bidirectional_evol_p(*fam[forkidx])){
+            arrow = "↔ ";
+          }else{
+            arrow = "→ ";
+          }
+          fp << arrow << "</td><td>";
+          emit_evol(fp, us, *fam[forkidx]);
+          prev = &fam[forkidx++]->name;
+        }
+      }
+    }
+  }
+  fp << "</td>";
+}
+
 static void
 emit_evol_table(std::ostream &fp, const std::string &us,
                 const std::vector<const species*> fam,
                 unsigned rows, unsigned length,
                 unsigned forkcolumn, unsigned forkidx){
-  const auto midrow = rows / 2;
-  int i = 0;
-  int pathends = forkidx;
-  const std::string *prev;
+  unsigned famidx = 0;
+  const std::string *prev = nullptr;
   for(unsigned y = 0 ; y < rows ; ++y){
-    prev = nullptr;
     fp << "<tr>";
+    // length isn't the actual number of cells, but rather the logical length.
+    // we use cells arbitrarily to force proper alignment.
     for(unsigned x = 0 ; x < length ; ++x){
-      std::string arrow;
-      fp << "<td>"; // we must have a td for each cell
-      if(y != midrow){ // rows off the main path, implies a fork
-        if(x == forkcolumn){
-          if(y < midrow){
-            if(bidirectional_evol_p(*fam[forkidx])){
-              arrow = "⤢ ";
-            }else{
-              arrow = "↗ ";
-            }
-          }else{
-            if(bidirectional_evol_p(*fam[forkidx])){
-              arrow = "⤡ ";
-            }else{
-              arrow = "↘ ";
-            }
-          }
-          fp << arrow << "</td><td>";
-          emit_evol(fp, us, *fam[forkidx]);
-          prev = &fam[forkidx]->name;
-          ++forkidx;
-        }else if(x > forkcolumn){
-          if(forkidx < fam.size()){
-            if(fam[forkidx]->from == *prev){
-              if(bidirectional_evol_p(*fam[forkidx])){
-                arrow = "↔ ";
-              }else{
-                arrow = "→ ";
-              }
-              fp << arrow << "</td><td>";
-              emit_evol(fp, us, *fam[forkidx]);
-              prev = &fam[forkidx]->name;
-              ++forkidx;
-            }
-          }
-        }
-      }else{ // main path
-        if(!pathends || i < pathends){
-          if(x > 0){
-            if(bidirectional_evol_p(*fam[i])){
-              arrow = "↔ ";
-            }else{
-              arrow = "→ ";
-            }
-            fp << arrow << "</td><td>";
-          }
-          emit_evol(fp, us, *fam[i]);
-        }else if(i >= pathends){
-          // we continue along the main path only if there are three immediate
-          // successors of the fork. this means there must be (a) three rows
-          // and (b) (only) two more with us as parent.
-          if(rows == 3){
-            if(prev == nullptr){
-              int successors = 0;
-              auto sidx = forkidx;
-              while(sidx < fam.size()){
-                if(fam[sidx]->from == fam[i - 1]->name){
-                  ++successors;
-                }
-                ++sidx;
-              }
-              if(successors == 2){
-                prev = &fam[i]->name;
-                if(bidirectional_evol_p(*fam[forkidx])){
-                  arrow = "↔ ";
-                }else{
-                  arrow = "→ ";
-                }
-                fp << arrow << "</td><td>";
-                emit_evol(fp, us, *fam[forkidx]);
-                ++forkidx;
-              }
-            }else{
-              if(fam[i]->from == *prev){
-                if(bidirectional_evol_p(*fam[forkidx])){
-                  arrow = "↔ ";
-                }else{
-                  arrow = "→ ";
-                }
-                fp << arrow << "</td><td>";
-                emit_evol(fp, us, *fam[forkidx]);
-                prev = &fam[i]->name;
-                ++forkidx;
-              }
-            }
-          }
-        }
-        ++i;
-      }
-      fp << "</td>";
+      emit_evol_cell(fp, us, fam, rows, forkcolumn, forkidx, famidx, y, x, prev);
     }
     fp << "</tr>" << std::endl;
   }
