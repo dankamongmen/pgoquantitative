@@ -858,15 +858,21 @@ void get_siblings(const species &s, std::vector<const species *> &sibs){
       while(!tmp->from.empty()){
         tmp = lookup_species(tmp->from);
         if(tmp->name == s.name){
-          continue;
+          break;
         }
+      }
+      if(tmp->name == s.name){
+        continue;
       }
       tmp = &s;
       while(!tmp->from.empty()){
         tmp = lookup_species(tmp->from);
         if(tmp->name == cs->name){
-          continue;
+          break;
         }
+      }
+      if(tmp->name == cs->name){
+        continue;
       }
       sibs.push_back(&*cs);
     }
