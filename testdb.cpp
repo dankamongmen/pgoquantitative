@@ -170,13 +170,28 @@ test_species(const species &s){
   return true;
 }
 
-static bool
-test_sdex(){
-  for(auto s = species_begin() ; s != species_end() ; ++s){
-    if(!test_species(*s)){
-      return false;
-    }
+bool test_family(void){
+  auto s = lookup_species("Charizard");
+  std::forward_list<species> store;
+  std::vector<const species *> family;
+  get_family(*s, family, store);
+  if(family.size() != 5){
+    std::cerr << "unexpected charizard family size: " << family.size() << std::endl;
+    return false;
   }
+  family.clear();
+  store.clear();
+  s = lookup_species("Zygarde 10%");
+  get_family(*s, family, store);
+  if(family.size() != 3){
+    std::cerr << "unexpected zygarde family size: " << family.size() << std::endl;
+    return false;
+  }
+  // FIXME
+  return true;
+}
+
+bool test_siblings(void){
   auto s = lookup_species("Zorua");
   std::vector<const species *> sibs;
   get_siblings(*s, sibs);
@@ -210,6 +225,22 @@ test_sdex(){
   get_siblings(*s, sibs);
   if(sibs.size()){
     std::cerr << "unexpected siblings (" << sibs.size() << ") for zygarde 10%" << std::endl;
+    return false;
+  }
+  return false;
+}
+
+static bool
+test_sdex(){
+  for(auto s = species_begin() ; s != species_end() ; ++s){
+    if(!test_species(*s)){
+      return false;
+    }
+  }
+  if(test_family()){
+    return false;
+  }
+  if(test_siblings()){
     return false;
   }
   return true;
