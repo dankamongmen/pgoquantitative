@@ -575,7 +575,7 @@ testsimullong: $(SIMUL)
 						gallade opt750 confusion "synchronoise/leaf blade"
 
 upload: testweb
-	tar chvf - $(WEB) | ssh qemfd tar xvf -
+	rsync -avzL webpage/ qemfd.net:/var/www/pgo
 
 clean:
 	@rm -vrf $(PAPERBACK).toc $(PAPERBACK).log $(PAPERBACK).aux $(PAPERBACK).lof $(PAPERBACK).listing $(PAPERBACK).pdf

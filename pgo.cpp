@@ -186,9 +186,17 @@ double cpm(int halflevel){
   return cpms[halflevel - 1];
 }
 
+const std::vector<const attack *> attackslist::global_attacks = {
+  &ATK_Return,
+  &ATK_Frustration,
+};
+
 const attack *attackslist::next(void){
   if(sit == species_end()){
-    return nullptr;
+    if(fit == global_attacks.end()){
+      return nullptr;
+    }
+    return *(fit++);
   }
   const attack *ret;
   do{
@@ -208,6 +216,8 @@ const attack *attackslist::next(void){
           if(!ret){
             ret = *(ait++);
           }
+        }else{
+          return *(fit++);
         }
       }
     }else{

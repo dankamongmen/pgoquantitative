@@ -1504,6 +1504,8 @@ struct attackslist {
   std::vector<const attack *>::const_iterator ait;
   // mega iterator within species
   std::vector<mega>::const_iterator mit;
+  // freak attack iterator (frustration, return)
+  std::vector<const attack *>::const_iterator fit;
   // each attack should only be returned once
   std::set<const attack *> seen;
 
@@ -1511,9 +1513,12 @@ struct attackslist {
     sit = species_begin();
     ait = sit->attacks.begin();
     mit = sit->mforms.begin();
+    fit = global_attacks.begin();
   }
 
   const attack *next(void);
+
+  static const std::vector<const attack *> global_attacks;
 };
 
 

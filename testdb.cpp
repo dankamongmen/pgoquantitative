@@ -561,6 +561,10 @@ bool test_attacks(void) {
       return false;
     }
   }
+  if(!lookup_attack("return")){
+    std::cerr << "couldn't look up return" << std::endl;
+    return false;
+  }
   return true;
 }
 
