@@ -385,10 +385,8 @@ write_atk_users(std::ostream &fp, const attack &a){
     write_purified_users(fp, ATK_Frustration, printed);
   }else{
     for(auto s = species_begin() ; s != species_end() ; ++s){
-      bool matched = false;
       for(const auto sa : s->attacks){
         if(a.name == sa->name){
-          matched = true;
           bool stab = has_stab_p(*s, &a);
           bool elitetm = exclusive_attack_p(*s, &a);
           write_atk_user(fp, s->name, printed, elitetm, stab);
@@ -399,12 +397,10 @@ write_atk_users(std::ostream &fp, const attack &a){
           break;
         }
       }
-      if(!matched){
-        for(const auto &m : s->mforms){
-          if(m.plusatk && attack_named_p(m.plusatk, a.name)){
-            bool stab = has_stab_p({&*s, m}, &a);
-            write_atk_user(fp, m.name, printed, false, stab);
-          }
+      for(const auto &m : s->mforms){
+        if(m.plusatk && attack_named_p(m.plusatk, a.name)){
+          bool stab = has_stab_p({&*s, m}, &a);
+          write_atk_user(fp, m.name, printed, false, stab);
         }
       }
     }
@@ -653,17 +649,6 @@ write_index(){
     atktypes[a->type].push_back(a);
     if(write_atk_page(*a)){
       return -1;
-    }
-  }
-  // get the plus attacks from mega definitions
-  for(auto s = species_begin() ; s != species_end() ; ++s){
-    for(const auto &m : s->mforms){
-      if(m.plusatk){
-        atktypes[m.plusatk->type].emplace_back(m.plusatk);
-        if(write_atk_page(*m.plusatk)){
-          return -1;
-        }
-      }
     }
   }
   // one dynamax attack per type
