@@ -1502,12 +1502,15 @@ struct attackslist {
   std::vector<species>::const_iterator sit;
   // attack list iterator within species
   std::vector<const attack *>::const_iterator ait;
+  // mega iterator within species
+  std::vector<mega>::const_iterator mit;
   // each attack should only be returned once
   std::set<const attack *> seen;
 
   attackslist() {
     sit = species_begin();
     ait = sit->attacks.begin();
+    mit = sit->mforms.begin();
   }
 
   const attack *next(void);

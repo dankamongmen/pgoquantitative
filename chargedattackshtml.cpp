@@ -174,13 +174,6 @@ int main(int argc, const char **argv){
       charged.push_back(a);
     }
   }
-  for(auto s = species_begin() ; s != species_end() ; ++s){
-    for(const auto &m : s->mforms){
-      if(m.plusatk){
-        charged.push_back(m.plusatk);
-      }
-    }
-  }
   std::sort(charged.begin(), charged.end(), sorter);
   print_table(charged, raidvalues);
   return EXIT_SUCCESS;

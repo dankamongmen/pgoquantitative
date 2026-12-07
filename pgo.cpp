@@ -192,14 +192,28 @@ const attack *attackslist::next(void){
   }
   const attack *ret;
   do{
-    ret = *ait;
-    // FIXME get plus attacks in there
-    if(++ait == sit->attacks.end()){
-      if(++sit != species_end()){
-        ait = sit->attacks.begin();
+    ret = nullptr;
+    if(ait == sit->attacks.end()){
+      while(mit != sit->mforms.end()){
+        ret = mit->plusatk;
+        ++mit;
+        if(ret){
+          break;
+        }
       }
+      if(mit == sit->mforms.end()){
+        if(++sit != species_end()){
+          ait = sit->attacks.begin();
+          mit = sit->mforms.begin();
+          if(!ret){
+            ret = *(ait++);
+          }
+        }
+      }
+    }else{
+      ret = *(ait++);
     }
-  }while(!seen.insert(ret).second);
+  }while(ret && !seen.insert(ret).second);
   return ret;
 }
 
@@ -211,17 +225,6 @@ const attack *lookup_attack(const std::string &s){
         [](const auto& c){ return tolower(c); },
         [](const auto& c){ return tolower(c); })){
       return a;
-    }
-  }
-  for(auto sp = species_begin() ; sp != species_end() ; ++sp){
-    for(const auto &m : sp->mforms){
-      if(m.plusatk){
-        if(std::ranges::equal(m.plusatk->name, s, {},
-            [](const auto& c){ return tolower(c); },
-            [](const auto& c){ return tolower(c); })){
-          return m.plusatk;
-        }
-      }
     }
   }
   return nullptr;
