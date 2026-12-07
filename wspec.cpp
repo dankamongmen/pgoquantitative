@@ -673,7 +673,7 @@ write_stats(std::ostream &fp, const species &s){
   if(!rstr){
     rstr = "Worldwide";
   }
-  fp << "Availability: " << rstr << "<br/>";
+  fp << "Location: " << rstr << "<br/>";
   if(s.shadow){
     fp << "Purification cost: " << purification_cost(s) << " kSD<br/>";
   }else{
@@ -756,7 +756,7 @@ static void
 emit_evol_cost(std::ostream &fp, const species &s){
   auto cost = evolcost(s);
   if(cost){
-    fp << " (" << cost << " Candy";
+    fp << "<br/><i>" << cost << " Candy";
     const auto *needs = species::evolitemstr(s.evolitem);
     if(strlen(needs)){
       fp << ", " << needs;
@@ -764,7 +764,7 @@ emit_evol_cost(std::ostream &fp, const species &s){
     if(s.evolkm){
       fp << ", walk " << s.evolkm << " km";
     }
-    fp << ")";
+    fp << "</i>";
   }
 }
 
@@ -816,8 +816,8 @@ emit_evol_table(std::ostream &fp, const std::string &us,
   for(unsigned y = 0 ; y < rows ; ++y){
     prev = nullptr;
     fp << "<tr>";
-    std::string arrow;
     for(unsigned x = 0 ; x < length ; ++x){
+      std::string arrow;
       fp << "<td>"; // we must have a td for each cell
       if(y != midrow){ // rows off the main path, implies a fork
         if(x == forkcolumn){
@@ -834,7 +834,7 @@ emit_evol_table(std::ostream &fp, const std::string &us,
               arrow = "↘ ";
             }
           }
-          fp << arrow;
+          fp << arrow << "</td><td>";
           emit_evol(fp, us, *fam[forkidx]);
           prev = &fam[forkidx]->name;
           ++forkidx;
@@ -846,7 +846,7 @@ emit_evol_table(std::ostream &fp, const std::string &us,
               }else{
                 arrow = "→ ";
               }
-              fp << arrow;
+              fp << arrow << "</td><td>";
               emit_evol(fp, us, *fam[forkidx]);
               prev = &fam[forkidx]->name;
               ++forkidx;
@@ -861,8 +861,8 @@ emit_evol_table(std::ostream &fp, const std::string &us,
             }else{
               arrow = "→ ";
             }
+            fp << arrow << "</td><td>";
           }
-          fp << arrow;
           emit_evol(fp, us, *fam[i]);
         }else if(i >= pathends){
           // we continue along the main path only if there are three immediate
@@ -885,7 +885,7 @@ emit_evol_table(std::ostream &fp, const std::string &us,
                 }else{
                   arrow = "→ ";
                 }
-                fp << arrow;
+                fp << arrow << "</td><td>";
                 emit_evol(fp, us, *fam[forkidx]);
                 ++forkidx;
               }
@@ -896,7 +896,7 @@ emit_evol_table(std::ostream &fp, const std::string &us,
                 }else{
                   arrow = "→ ";
                 }
-                fp << arrow;
+                fp << arrow << "</td><td>";
                 emit_evol(fp, us, *fam[forkidx]);
                 prev = &fam[i]->name;
                 ++forkidx;
