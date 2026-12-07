@@ -53,8 +53,16 @@ int main(){
     while(tsets.size() > 1 && t != tsets.end()){
       auto tnext = t + 1;
       if(tnext != tsets.end() && *t == *tnext){
-        t->learnpop.insert(t->learnpop.end(), tnext->learnpop.begin(), tnext->learnpop.end());
-        t->learnpopm.insert(t->learnpopm.end(), tnext->learnpopm.begin(), tnext->learnpopm.end());
+        for(const auto s : tnext->learnpop){
+          if(std::find(t->learnpop.begin(), t->learnpop.end(), s) == t->learnpop.end()){
+            t->learnpop.push_back(s);
+          }
+        }
+        for(const auto &m : tnext->learnpopm){
+          if(std::find(t->learnpopm.begin(), t->learnpopm.end(), m) == t->learnpopm.end()){
+            t->learnpopm.push_back(m);
+          }
+        }
         tsets.erase(tnext);
         removed = true;
         break;
