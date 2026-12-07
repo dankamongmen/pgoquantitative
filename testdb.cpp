@@ -3,7 +3,7 @@
 // returns non-zero corresponding to max battle cost if previous could dmax
 static unsigned
 prev_dmax(const species &s){
-  const species *prev = get_previous_evolution(s);
+  const species *prev = s.previous_evolution();
   if(prev){
     if(prev->dmax){
       return prev->dmax;
@@ -16,7 +16,7 @@ prev_dmax(const species &s){
 // returns true if a previous evolution was available as a shadow
 static bool
 prev_shadow(const species &s){
-  const species *prev = get_previous_evolution(s);
+  const species *prev = s.previous_evolution();
   if(prev){
     if(prev->shadow){
       return true;
@@ -29,7 +29,7 @@ prev_shadow(const species &s){
 // certain properties ought be the same for lower family members.
 static bool
 test_family(const species &s){
-  for(const species *prev = get_previous_evolution(s) ; prev ; prev = get_previous_evolution(*prev)){
+  for(const species *prev = s.previous_evolution() ; prev ; prev = prev->previous_evolution()){
     if(prev_shadow(s) && !s.shadow){
       std::cerr << prev->name << " shadow != " << s.name << " shadow" << std::endl;
       throw std::exception();
@@ -127,7 +127,7 @@ test_species(const species &s){
       throw std::exception();
   }
   // check that anything with an evolution condition is an actual evolution
-  if(!get_previous_evolution(s)){
+  if(!s.previous_evolution()){
     if(s.evolkm){
       std::cerr << "evolkm without base form for " << s.name << std::endl;
       throw std::exception();
@@ -279,12 +279,33 @@ bool test_siblings(void){
   return true;
 }
 
-static bool
-test_sdex(){
+bool test_stardust(){
+  const std::vector<std::pair<std::string, unsigned>> tests = {
+    { "Alolan Raichu", 300, },
+    // FIXME
+  };
+  for(const auto &t : tests){
+    const auto s = lookup_species(t.first);
+    if(!s){
+      throw std::exception();
+    }
+    auto r = s->stardust_reward();
+    if(r != t.second){
+      std::cerr << "stardust for " << t.first << " was " << r << std::endl;
+      return false;
+    }
+  }
+  return true;
+}
+
+bool test_sdex(){
   for(auto s = species_begin() ; s != species_end() ; ++s){
     if(!test_species(*s)){
       return false;
     }
+  }
+  if(!test_stardust()){
+    return false;
   }
   if(!test_family()){
     return false;

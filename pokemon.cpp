@@ -1,5 +1,6 @@
 #include <cmath>
 #include <cassert>
+#include <cstring>
 #include <climits>
 #include <forward_list>
 #include "pokemon.h"
@@ -4024,11 +4025,11 @@ static const std::vector<species> sdex = {
   //{ 1025, "Pecharunt", TYPE_POISON, TYPE_GHOST, nullptr, },
 };
 
-std::vector<species>::const_iterator species_begin(void){
+std::vector<species>::const_iterator species_begin(){
   return sdex.cbegin();
 }
 
-std::vector<species>::const_iterator species_end(void){
+std::vector<species>::const_iterator species_end(){
   return sdex.cend();
 }
 
@@ -4061,7 +4062,7 @@ void species::synth_mega_species(const species *s, const mega &m) {
   evolkm = 0;
 }
 
-bool species::tradable_p(void) const {
+bool species::tradable_p() const {
   // mythical cannot be traded except for melmetal/meltan
   if(category == CAT_MYTHICAL){
     if(name.contains("Melmetal") || name.contains("Meltan")){
@@ -4077,4 +4078,135 @@ bool species::tradable_p(void) const {
     return true;
   }
   return true;
+}
+
+bool species::name_in_list(const char **l) const {
+  const char *cn = name.c_str();
+  if(strncmp(cn, "Mega ", 5) == 0){
+    cn += 5;
+  }
+  for(const char **n = l ; *n ; ++n){
+    if(strcmp(cn, *n) == 0){
+      return true;
+    }
+  }
+  return false;
+}
+
+unsigned species::stardust_reward() const {
+  // some legendaries are technically evolutions, but they ought be 100 across the board
+  if(category == species::CAT_LEGENDARY
+      || category == species::CAT_FUSION
+      || category == species::CAT_CROWNED){
+    return 100;
+  }
+  if(name == "Audino"){
+    return 2100;
+  }else if(name == "Cloyster"){
+    return 1200;
+  }else if(name == "Shellder" || name == "Chimecho"){
+    return 1000;
+  }
+  static const char *sd950s[] = {
+    "Alolan Persian",
+    "Starmie",
+    "Vespiquen",
+    "Garbodor",
+    nullptr
+  };
+  if(name_in_list(sd950s)){
+    return 950;
+  }
+  static const char *sd750s[] = {
+    "Alolan Meowth",
+    "Staryu",
+    "Sableye",
+    "Combee",
+    "Trubbish",
+    nullptr,
+  };
+  if(name_in_list(sd750s)){
+    return 750;
+  }
+  static const char *sd700s[] = {
+    "Parasect",
+    "Persian",
+    "Breloom",
+    "Amoonguss",
+    "Shiinotic",
+    nullptr,
+  };
+  if(name_in_list(sd700s)){
+    return 700;
+  }
+  static const char *sd600s[] = {
+    "Flamigo",
+  };
+  if(name_in_list(sd600s)){
+    return 600;
+  }
+  static const char *sd500s[] = {
+    "Paras",
+    "Meowth",
+    "Delibird",
+    "Shroomish",
+    "Foongus",
+    "Morelull",
+    "Minior", // FIXME verify outside of meteor shower event
+    nullptr,
+  };
+  if(name_in_list(sd500s)){
+    return 500;
+  }
+  auto stg = stage();
+  if(stg == 3){
+    return 500;
+  }else if(stg == 2){
+    return 300;
+  }
+  static const char *sd300s[] = {
+    "Alolan Raichu",
+    nullptr,
+  };
+  if(name_in_list(sd300s)){
+    return 300;
+  }
+  return 100;
+}
+
+unsigned species::stage() const {
+  const auto *devol = previous_evolution();
+  if(!devol){
+    return 1;
+  }
+  if(ismega_p()){
+    return devol->stage();
+  }
+  return devol->stage() + 1;
+}
+
+const species *species::previous_evolution() const {
+  if(from.empty()){
+    return nullptr;
+  }
+  for(auto t = species_begin() ; t != species_end() ; ++t){
+    if(from == t->name){
+      return &*t;
+    }
+  }
+  return nullptr;
+}
+
+bool species::ismega_p() const {
+#define MEGASTR "Mega "
+  if(!name.compare(0, strlen(MEGASTR), MEGASTR)){
+    return true;
+  }
+#undef MEGASTR
+#define PRIMALSTR "Primal "
+  if(!name.compare(0, strlen(PRIMALSTR), PRIMALSTR)){
+    return true;
+  }
+#undef PRIMALSTR
+  return false;
 }

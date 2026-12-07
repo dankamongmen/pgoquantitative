@@ -1184,12 +1184,16 @@ struct species {
   }
 
   // some categories can only be caught at some minimum level
-  unsigned category_min_level(void) const;
+  unsigned category_min_level() const;
 
   // some categories can only be caught with some minimum IVs, and can't be traded
-  unsigned category_min_iv(void) const;
+  unsigned category_min_iv() const;
 
-  bool tradable_p(void) const;
+  bool tradable_p() const;
+
+  unsigned stardust_reward() const;
+
+  unsigned stage() const;
 
   // return LaTeX-ready string corresponding to region in which this form
   // spawns, or nullptr if it spawns worldwide (or not at all)
@@ -1229,6 +1233,16 @@ struct species {
       default: throw std::exception();
     }
   }
+
+  // get the immediate ancestor of this form, or nullptr if none exists.
+  // returns the base form when called on a synthesized mega.
+  const species *previous_evolution() const;
+
+  // does the species s specify a mega form (according to its name)?
+  bool ismega_p() const;
+
+ private:
+  bool name_in_list(const char **l) const;
 
 };
 

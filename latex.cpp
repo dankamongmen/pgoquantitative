@@ -55,7 +55,7 @@ int label_string(const char *s){
 static int
 print_previous_species(const species &s){
   int ret = 1;
-  const species *devol = get_previous_evolution(s);
+  const species *devol = s.previous_evolution();
   if(devol){
     ret += print_previous_species(*devol);
   }
@@ -95,7 +95,7 @@ print_icons(const species &s, bool doprint, bool ismega){
 // forks above us, not behind. abbreviate regional prefixes to save space.
 static void
 print_evolution_table(const species &s){
-  const species *devol = get_previous_evolution(s);
+  const species *devol = s.previous_evolution();
   int evolidx = 0;
   std::vector<const species*> evols;
   int rows = get_evolution_count(s, evols);
@@ -266,7 +266,7 @@ void print_species_latex(const species &s, bool overzoom, bool bg, bool mainform
   bool gmax = !overzoom && gma;
   const mega* meg = nullptr;
   // just because we *have* a mega doesn't mean we *are* a mega
-  bool ismega = ismega_p(s);
+  bool ismega = s.ismega_p();
   if(ismega){
     meg = &s.mforms[0]; // only valid if ismega
   }
@@ -357,7 +357,7 @@ void print_species_latex(const species &s, bool overzoom, bool bg, bool mainform
 
     if(!ismega){
       printf("\\scriptsize{}");
-      printf("%u ", stardust_reward(s));
+      printf("%u ", s.stardust_reward());
       if(s.categorystr() && strcmp(s.categorystr(), "")){
         printf("%s\n", s.categorystr());
       }else{

@@ -444,22 +444,10 @@ const char* WSNames[WEATHERCOUNT] = {
 const unsigned GMAX_POWER[4] = { 350, 400, 450, 550 };
 const unsigned DMAX_POWER[4] = { 250, 300, 350, 450 };
 
-const species *get_previous_evolution(const species &s){
-  if(s.from.empty()){
-    return nullptr;
-  }
-  for(auto t = species_begin() ; t != species_end() ; ++t){
-    if(s.from == t->name){
-      return &*t;
-    }
-  }
-  return nullptr;
-}
-
 const species &get_base_evolution(const species &s){
-  const auto *root = get_previous_evolution(s);
+  const auto *root = s.previous_evolution();
   while(root){
-    const auto *tmp = get_previous_evolution(*root);
+    const auto *tmp = root->previous_evolution();
     if(!tmp){
       return *root;
     }
@@ -485,14 +473,14 @@ bool trade_assisted_evol_p(const species &s){
 
 // cost in candy to transition to this form
 unsigned evolcost(const species &s){
-  if(ismega_p(s)){
+  if(s.ismega_p()){
     return 0;
   }
   int order = 0; // our position in family 0..3
-  const auto *root = get_previous_evolution(s);
+  const auto *root = s.previous_evolution();
   while(root){
     ++order;
-    const auto *tmp = get_previous_evolution(*root);
+    const auto *tmp = root->previous_evolution();
     if(tmp){
       root = tmp;
     }else{

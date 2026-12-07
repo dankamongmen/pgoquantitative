@@ -657,7 +657,7 @@ write_stats(std::ostream &fp, const species &s){
   html_weather(fp, s.t1, s.t2, true);
   fp << "<br/>";
   fp << "Attack<sup>2</sup> / Bulk: " << (pow(s.atk, 2) / (s.def * s.sta)) << "<br/>";
-  fp << "Catch reward: " << stardust_reward(s) << " SD<br/>";
+  fp << "Catch reward: " << s.stardust_reward() << " SD<br/>";
   fp << "Second attack cost: ";
   if(multiple_charged_attacks(s)){
     fp << s.a2cost << " kSD<br/>";

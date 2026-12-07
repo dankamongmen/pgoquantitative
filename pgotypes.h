@@ -131,22 +131,6 @@ dmax_attack_type(const attack *a){
   return a->type;
 }
 
-// does the species s specify a mega form (according to its name)?
-static inline bool
-ismega_p(const species &s){
-#define MEGASTR "Mega "
-  if(!s.name.compare(0, strlen(MEGASTR), MEGASTR)){
-    return true;
-  }
-#undef MEGASTR
-#define PRIMALSTR "Primal "
-  if(!s.name.compare(0, strlen(PRIMALSTR), PRIMALSTR)){
-    return true;
-  }
-#undef PRIMALSTR
-  return false;
-}
-
 int purification_cost(const species &s);
 
 gmaxattack *lookup_gmax_attack(const species &s);
@@ -830,10 +814,6 @@ get_evolutions(const species &s, std::vector<const species*> &vec,
 void get_family(const species &s, std::vector<const species*> &vec,
                 std::forward_list<species> &store);
 
-// get the immediate ancestor of this form, or nullptr if none exists.
-// returns the base form when called on a synthesized mega.
-const species *get_previous_evolution(const species &s);
-
 // get siblings of s -- root of anything that shares a dex entry with a member
 // of this family, but is not on its evolutionary tree. usually regional forms.
 void get_siblings(const species &s, std::vector<const species *> &sibs);
@@ -929,104 +909,6 @@ idx_to_generation(int idx){
     return genstrs[g];
   }
   return nullptr;
-}
-
-static inline unsigned
-get_stage(const species &s){
-  const species *devol = get_previous_evolution(s);
-  if(!devol){
-    return 1;
-  }
-  if(ismega_p(s)){
-    return get_stage(*devol);
-  }
-  return get_stage(*devol) + 1;
-}
-
-static bool
-name_in_list(const species &s, const char **l){
-  const char *name = s.name.c_str();
-  if(strncmp(name, "Mega ", 5) == 0){
-    name += 5;
-  }
-  for(const char **n = l ; *n ; ++n){
-    if(strcmp(name, *n) == 0){
-      return true;
-    }
-  }
-  return false;
-}
-
-static inline unsigned
-stardust_reward(const species &s){
-  // some legendaries are technically evolutions, but they ought be 100 across the board
-  if(s.category == species::CAT_LEGENDARY
-      || s.category == species::CAT_FUSION
-      || s.category == species::CAT_CROWNED){
-    return 100;
-  }
-  if(s.name == "Audino"){
-    return 2100;
-  }else if(s.name == "Cloyster"){
-    return 1200;
-  }else if(s.name == "Shellder" || s.name == "Chimecho"){
-    return 1000;
-  }
-  static const char *sd950s[] = {
-    "Alolan Persian",
-    "Starmie",
-    "Vespiquen",
-    "Garbodor",
-    nullptr
-  };
-  if(name_in_list(s, sd950s)){
-    return 950;
-  }
-  static const char *sd750s[] = {
-    "Alolan Meowth",
-    "Staryu",
-    "Sableye",
-    "Combee",
-    "Trubbish",
-  };
-  if(name_in_list(s, sd750s)){
-    return 750;
-  }
-  static const char *sd700s[] = {
-    "Parasect",
-    "Persian",
-    "Breloom",
-    "Amoonguss",
-    "Shiinotic",
-  };
-  if(name_in_list(s, sd700s)){
-    return 700;
-  }
-  static const char *sd600s[] = {
-    "Flamigo",
-  };
-  if(name_in_list(s, sd600s)){
-    return 600;
-  }
-  static const char *sd500s[] = {
-    "Paras",
-    "Meowth",
-    "Delibird",
-    "Shroomish",
-    "Foongus",
-    "Morelull",
-    "Minior", // FIXME verify outside of meteor shower event
-  };
-  if(name_in_list(s, sd500s)){
-    return 500;
-  }
-  auto stage = get_stage(s);
-  if(stage == 3){
-    return 500;
-  }else if(stage == 2){
-    return 300;
-  }
-  return 100;
 }
 
 // get the number of persistent evolutions above this species. e.g. for ralts

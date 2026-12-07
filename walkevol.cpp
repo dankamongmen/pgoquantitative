@@ -3,7 +3,7 @@
 static void
 emit_special_evol(const species &s){
   if(s.evolkm || s.evolitem != species::EVOL_NOITEM){
-    auto prev = get_previous_evolution(s);
+    auto prev = s.previous_evolution();
     if(!prev){
       std::forward_list<species> store;
       std::vector<const species*> evols;
