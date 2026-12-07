@@ -788,7 +788,7 @@ struct evolpoint {
 };
 
 static void
-emit_evol_cost(std::ostream &fp, const evolpoint &ep, int cols, bool &first){
+emit_evol_cost(std::ostream &fp, const evolpoint &ep, int cols){
   auto cost = evolcost(*ep.s);
   if(cost){
     fp << "<tr>";
@@ -796,17 +796,8 @@ emit_evol_cost(std::ostream &fp, const evolpoint &ep, int cols, bool &first){
       // we don't want the padding on the first td, for weird browser reasons
       fp << "<td colspan=\"" << ep.col - 1 << "\"/>";
     }
-    std::string padding{};
-    std::string longpadding{};
-    if(first){
-      longpadding = "style=\"padding: 1em 0 0 0;";
-      padding = "style=\"padding: 1em 0 0 0\"";
-      first = false;
-    }else{
-      longpadding = "style=\"";
-    }
-    fp << "<td " << longpadding << "text-align:right\">" << ep.s->from << "</td>";
-    fp << "<td " << padding << "colspan=\"" << cols - ep.col << "\">";
+    fp << "<td style=\"text-align:right\">" << ep.s->from << "</td>";
+    fp << "<td colspan=\"" << cols - ep.col << "\">";
     fp << " → " << ep.s->name << ": " << cost << " Candy";
     const auto *needs = species::evolitemstr(ep.s->evolitem);
     if(strlen(needs)){
@@ -823,12 +814,13 @@ static void
 emit_evol_table(std::ostream &fp, const std::string &us,
                 const std::vector<const species*> fam,
                 unsigned rows, unsigned length,
-                unsigned forkcolumn, unsigned forkidx){
+                unsigned forkcolumn, unsigned forkidx,
+                std::vector<std::vector<evolpoint>> &basevec){
   const auto midrow = rows / 2;
   int i = 0;
   int pathends = forkidx;
   const std::string *prev;
-  std::vector<evolpoint> bases;
+  std::vector<evolpoint> &bases = basevec.emplace_back();
   for(unsigned y = 0 ; y < rows ; ++y){
     prev = nullptr;
     fp << "<tr>";
@@ -931,12 +923,6 @@ emit_evol_table(std::ostream &fp, const std::string &us,
     }
     fp << "</tr>" << std::endl;
   }
-  // FIXME want to do this after any siblings
-  std::sort(bases.begin(), bases.end());
-  bool first = true;
-  for(const auto &p : bases){
-    emit_evol_cost(fp, p, length, first);
-  }
 }
 
 static void
@@ -954,15 +940,22 @@ write_evol(std::ostream &fp, const species &s){
   unsigned length;
   unsigned forkcolumn, forkidx;
   auto rows = family_geom(fam, length, forkcolumn, forkidx);
+  std::vector<std::vector<evolpoint>> basevec;
   fp << "<table id=\"evoltable\">" << std::endl;
-  emit_evol_table(fp, s.name, fam, rows, length, forkcolumn, forkidx);
+  emit_evol_table(fp, s.name, fam, rows, length, forkcolumn, forkidx, basevec);
   std::vector<const species *> sibs;
   get_siblings(s, sibs);
   for(const auto sib : sibs){
     fam.clear();
     get_family(*sib, fam, store);
     rows = family_geom(fam, length, forkcolumn, forkidx);
-    emit_evol_table(fp, s.name, fam, rows, length, forkcolumn, forkidx);
+    emit_evol_table(fp, s.name, fam, rows, length, forkcolumn, forkidx, basevec);
+  }
+  for(auto &bases : basevec){
+    std::sort(bases.begin(), bases.end());
+    for(const auto &p : bases){
+      emit_evol_cost(fp, p, length);
+    }
   }
   fp << "</table>" << std::endl;
   fp << "</div>" << std::endl;
