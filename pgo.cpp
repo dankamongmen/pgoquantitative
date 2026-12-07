@@ -907,5 +907,10 @@ void get_siblings(const species &s, std::vector<const species *> &sibs){
   get_persistent_evolutions(s, evols);
   for(const auto evol : evols){
     get_form_siblings(*evol, sibs);
+    std::vector<const species *> eevols;
+    get_persistent_evolutions(*evol, eevols);
+    for(const auto eevol : eevols){
+      get_form_siblings(*eevol, sibs);
+    }
   }
 }

@@ -240,9 +240,6 @@ bool test_form_nosiblings(const std::string &form){
 }
 
 bool test_siblings(void){
-  if(!test_form_siblings("Alolan Raichu", "Pichu")){
-    return false;
-  }
   if(!test_form_siblings("Zorua", "Hisuian Zorua")){
     return false;
   }
@@ -271,6 +268,12 @@ bool test_siblings(void){
     return false;
   }
   if(!test_form_manysiblings("Genesect", 4)){
+    return false;
+  }
+  if(!test_form_manysiblings("Pichu", 6)){
+    return false;
+  }
+  if(!test_form_manysiblings("Alolan Raichu", 6)){
     return false;
   }
   if(!test_form_nosiblings("Zygarde 10%")){
