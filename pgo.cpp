@@ -847,7 +847,8 @@ void get_family(const species &s, std::vector<const species*> &vec,
   }
 }
 
-void get_siblings(const species &s, std::vector<const species *> &sibs){
+// get siblings of this form only
+void get_form_siblings(const species &s, std::vector<const species *> &sibs){
   for(auto cs = species_begin() ; cs != species_end() ; ++cs){
     if(s.idx == cs->idx){ // cs is a candidate sibling
       if(s.name == cs->name){
@@ -874,7 +875,36 @@ void get_siblings(const species &s, std::vector<const species *> &sibs){
       if(tmp->name == cs->name){
         continue;
       }
-      sibs.push_back(&*cs);
+      // verify it's not already in the vector
+      bool found = false;
+      const auto &root = get_base_evolution(*cs);
+      for(const auto sib : sibs){
+        if(sib->name == root.name){
+          found = true;
+          break;
+        }
+      }
+      if(!found){
+        sibs.push_back(&root);
+      }
     }
+  }
+}
+
+// get siblings of any member of our family
+void get_siblings(const species &s, std::vector<const species *> &sibs){
+  // first check our prevolutions
+  const species *tmp = &s;
+  while(!tmp->from.empty()){
+    tmp = lookup_species(tmp->from);
+    get_form_siblings(*tmp, sibs);
+  }
+  // now check ourself
+  get_form_siblings(s, sibs);
+  // now any of our evolutions (don't need to worry about megas)
+  std::vector<const species *> evols;
+  get_persistent_evolutions(s, evols);
+  for(const auto evol : evols){
+    get_form_siblings(*evol, sibs);
   }
 }

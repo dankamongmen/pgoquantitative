@@ -834,8 +834,8 @@ void get_family(const species &s, std::vector<const species*> &vec,
 // returns the base form when called on a synthesized mega.
 const species *get_previous_evolution(const species &s);
 
-// get siblings of s -- anything that shares a dex entry, but is not
-// on its evolutionary tree. usually regional forms.
+// get siblings of s -- root of anything that shares a dex entry with a member
+// of this family, but is not on its evolutionary tree. usually regional forms.
 void get_siblings(const species &s, std::vector<const species *> &sibs);
 
 // get the earliest form of the family (which might be us)
