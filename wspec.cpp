@@ -752,6 +752,22 @@ family_geom(const std::vector<const species*> fam, unsigned &length,
   return evol_geom(fam, 0, length, 0, 0, forkcolumn, forkidx);
 }
 
+static void
+emit_evol_cost(std::ostream &fp, const species &s){
+  auto cost = evolcost(s);
+  if(cost){
+    fp << " (" << cost << " Candy";
+    const auto *needs = species::evolitemstr(s.evolitem);
+    if(strlen(needs)){
+      fp << ", " << needs;
+    }
+    if(s.evolkm){
+      fp << ", walk " << s.evolkm << " km";
+    }
+    fp << ")";
+  }
+}
+
 // there are only four table geometries (currently):
 //  a) eevee has eight evolutions (9 rows, 2 columns)
 //  b) one path splits into two (3 rows, n columns) -- charizard, mewtwo
@@ -768,6 +784,7 @@ emit_evol(std::ostream &fp, const std::string &us, const species &s){
   }else{
     link_to_name(fp, s.name);
   }
+  emit_evol_cost(fp, s);
 }
 
 struct evolpoint {
@@ -788,39 +805,14 @@ struct evolpoint {
 };
 
 static void
-emit_evol_cost(std::ostream &fp, const evolpoint &ep, int cols){
-  auto cost = evolcost(*ep.s);
-  if(cost){
-    fp << "<tr>";
-    if(ep.col > 1){
-      // we don't want the padding on the first td, for weird browser reasons
-      fp << "<td colspan=\"" << ep.col - 1 << "\"/>";
-    }
-    fp << "<td style=\"text-align:right\">" << ep.s->from << "</td>";
-    fp << "<td colspan=\"" << cols - ep.col << "\">";
-    fp << " → " << ep.s->name << ": " << cost << " Candy";
-    const auto *needs = species::evolitemstr(ep.s->evolitem);
-    if(strlen(needs)){
-      fp << ", " << needs;
-    }
-    if(ep.s->evolkm){
-      fp << ", walk " << ep.s->evolkm << " km";
-    }
-    fp << "</td></tr>" << std::endl;
-  }
-}
-
-static void
 emit_evol_table(std::ostream &fp, const std::string &us,
                 const std::vector<const species*> fam,
                 unsigned rows, unsigned length,
-                unsigned forkcolumn, unsigned forkidx,
-                std::vector<std::vector<evolpoint>> &basevec){
+                unsigned forkcolumn, unsigned forkidx){
   const auto midrow = rows / 2;
   int i = 0;
   int pathends = forkidx;
   const std::string *prev;
-  std::vector<evolpoint> &bases = basevec.emplace_back();
   for(unsigned y = 0 ; y < rows ; ++y){
     prev = nullptr;
     fp << "<tr>";
@@ -844,7 +836,6 @@ emit_evol_table(std::ostream &fp, const std::string &us,
           }
           fp << arrow;
           emit_evol(fp, us, *fam[forkidx]);
-          bases.emplace_back(fam[forkidx], x, y);
           prev = &fam[forkidx]->name;
           ++forkidx;
         }else if(x > forkcolumn){
@@ -857,7 +848,6 @@ emit_evol_table(std::ostream &fp, const std::string &us,
               }
               fp << arrow;
               emit_evol(fp, us, *fam[forkidx]);
-              bases.emplace_back(fam[forkidx], x, y);
               prev = &fam[forkidx]->name;
               ++forkidx;
             }
@@ -874,7 +864,6 @@ emit_evol_table(std::ostream &fp, const std::string &us,
           }
           fp << arrow;
           emit_evol(fp, us, *fam[i]);
-          bases.emplace_back(fam[i], x, y);
         }else if(i >= pathends){
           // we continue along the main path only if there are three immediate
           // successors of the fork. this means there must be (a) three rows
@@ -898,7 +887,6 @@ emit_evol_table(std::ostream &fp, const std::string &us,
                 }
                 fp << arrow;
                 emit_evol(fp, us, *fam[forkidx]);
-                bases.emplace_back(fam[forkidx], x, y);
                 ++forkidx;
               }
             }else{
@@ -910,7 +898,6 @@ emit_evol_table(std::ostream &fp, const std::string &us,
                 }
                 fp << arrow;
                 emit_evol(fp, us, *fam[forkidx]);
-                bases.emplace_back(fam[forkidx], x, y);
                 prev = &fam[i]->name;
                 ++forkidx;
               }
@@ -940,22 +927,15 @@ write_evol(std::ostream &fp, const species &s){
   unsigned length;
   unsigned forkcolumn, forkidx;
   auto rows = family_geom(fam, length, forkcolumn, forkidx);
-  std::vector<std::vector<evolpoint>> basevec;
   fp << "<table id=\"evoltable\">" << std::endl;
-  emit_evol_table(fp, s.name, fam, rows, length, forkcolumn, forkidx, basevec);
+  emit_evol_table(fp, s.name, fam, rows, length, forkcolumn, forkidx);
   std::vector<const species *> sibs;
   get_siblings(s, sibs);
   for(const auto sib : sibs){
     fam.clear();
     get_family(*sib, fam, store);
     rows = family_geom(fam, length, forkcolumn, forkidx);
-    emit_evol_table(fp, s.name, fam, rows, length, forkcolumn, forkidx, basevec);
-  }
-  for(auto &bases : basevec){
-    std::sort(bases.begin(), bases.end());
-    for(const auto &p : bases){
-      emit_evol_cost(fp, p, length);
-    }
+    emit_evol_table(fp, s.name, fam, rows, length, forkcolumn, forkidx);
   }
   fp << "</table>" << std::endl;
   fp << "</div>" << std::endl;
