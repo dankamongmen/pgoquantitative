@@ -203,8 +203,12 @@ bool test_form_siblings(const std::string &form, const std::string &sibname){
   auto s = lookup_species(form);
   std::vector<const species *> sibs;
   get_siblings(*s, sibs);
-  if(sibs.size() != 1){
+  if(sibs.size() < 1){
     std::cerr << "didn't find expected sibling for " << s->name << std::endl;
+    return false;
+  }
+  if(sibs.size() > 1){
+    std::cerr << "found unexpected siblings for " << s->name << std::endl;
     return false;
   }
   if(sibs[0]->name != sibname){
@@ -232,16 +236,25 @@ bool test_siblings(void){
   if(!test_form_siblings("Hisuian Zorua", "Zorua")){
     return false;
   }
-  if(!test_form_siblings("Zoroark", "Hisuian Zoroark")){
+  if(!test_form_siblings("Zoroark", "Hisuian Zorua")){
     return false;
   }
-  if(!test_form_siblings("Hisuian Zoroark", "Zoroark")){
+  if(!test_form_siblings("Hisuian Zoroark", "Zorua")){
     return false;
   }
-  if(!test_form_siblings("Hisuian Sliggoo", "Sliggoo")){
+  if(!test_form_siblings("Goomy", "Hisuian Sliggoo")){
     return false;
   }
   if(!test_form_siblings("Sliggoo", "Hisuian Sliggoo")){
+    return false;
+  }
+  if(!test_form_siblings("Goodra", "Hisuian Sliggoo")){
+    return false;
+  }
+  if(!test_form_siblings("Hisuian Goodra", "Goomy")){
+    return false;
+  }
+  if(!test_form_siblings("Hisuian Sliggoo", "Goomy")){
     return false;
   }
   if(!test_form_nosiblings("Zygarde 10%")){
