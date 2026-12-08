@@ -1114,7 +1114,7 @@ write_index(bool dofamilyivs){
   }
   const std::string style =
     "<style>"
-    "#allforms { margin: 0 1em 0 1em; text-align: center; }"
+    "#allforms {text-align: center; }"
     "#allforms tr>:nth-child(1) { text-align: left; font-size: large; }"
     "#allforms tr>:nth-child(3) { text-align: left; font-size: large; }"
     "#allforms tr>:nth-child(7) { font-size: large; }" // so all header text is the same size

@@ -2,6 +2,7 @@ body {
   margin: 0;
   padding: 0;
   font-family: ui-serif, serif, system-ui;
+  border: 1px solid black;
 }
 
 input,
@@ -91,7 +92,6 @@ table.bounded tr :nth-child(1) {
 
 table.bounded tr :nth-child(n+3) {
   text-align: right;
-  padding: 0 0 0 1em;
 }
 
 div#monheader { /* mon pages */
@@ -103,12 +103,10 @@ div#monheader { /* mon pages */
 img.sprite { max-width: 100%; height: auto; margin: 0 auto 0 auto; display: block; }
 
 div#basics { /* mon pages */
-  padding: 0 1em 0 1em;
   overflow: hidden;
 }
 
 div#mechanics { /* mon pages */
-  padding: 0 1em 0 1em;
   max-width: min(40em, 100%);
   text-align: justify;
   text-justify: inter-word;
@@ -123,12 +121,10 @@ div#mechanics { /* mon pages */
 
 div#transitions { /* mon pages */
   overflow: hidden;
-  padding: 0 1em 0 1em;
 }
 
 div#atkeffectiveness { /* mon pages */
   overflow: hidden;
-  padding: 0 1em 0 1em;
 }
 
 img.monscatter {
@@ -141,10 +137,6 @@ div#countersgrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(35em, 1fr));
   gap: 1px;
-}
-
-table.maxcounters, table.maxtankcounters, table.raidcounters {
-  margin: 0 1em 0 1em;
 }
 
 table.raidcounters tr>:nth-child(1) { /* T */
@@ -199,7 +191,7 @@ table.maxcounters tr>:nth-child(n+4) { /* stats */
 }
 
 table.fastattacks, table.chargedattacks, table.asequences, table.apairs { /* mon pages */
-  margin: 0 0 1em 0;
+  margin: 1em 0 0 0;
   background-color: white;
 }
 
@@ -251,42 +243,32 @@ table.monleaguestats { /* mon pages */
 /* overflow: hidden is necessary to eliminate blank space between these divs */
 div#atks3x3 { /* mon page */
   background-color: rgba(255, 255, 208, 0.25);
-  padding: 0 1em 0 1em;
   overflow: hidden;
 }
 
 div#atksNx1 { /* mon page */
   background-color: rgba(208, 255, 255, 0.25);
-  padding: 0 1em 0 1em;
   overflow: hidden;
 }
 
 div#asets { /* mon page */
   background-color: rgba(255, 208, 255, 0.25);
-  padding: 0 1em 0 1em;
   overflow: hidden;
 }
 
 div.glivs { /* mon page */
   background-color: rgba(208, 255, 208, 0.25);
-  padding: 0 1em 0 1em;
   overflow: hidden;
 }
 
 div.ulivs { /* mon page */
-  padding: 0 1em 0 1em;
   background-color: rgba(208, 208, 255, 0.25);
   overflow: hidden;
 }
 
 div.mlivs { /* mon page */
-  padding: 0 1em 0 1em;
   background-color: rgba(255, 208, 208, 0.25);
   overflow: hidden;
-}
-
-div#pacing { /* mon page */
-  padding: 0 1em 0 1em;
 }
 
 figure.pacingchart { margin: 2em 0 0 0; }
@@ -299,10 +281,6 @@ table.monivs, table.monleaguestats {
 table.monivs tr>:nth-child(n+2) {
   text-align: right;
   padding: 0 0 0 1em;
-}
-
-table.dynas {
-  margin: 0 0 0 1em;
 }
 
 /* best dynamax attackers (by type and unified) */
@@ -324,10 +302,6 @@ table.dynas tr :nth-child(n+4) { /* stats */
   padding: 0 0 0 1em;
 }
 
-table.nofoo {
-  padding: 0 0 0 1em;
-}
-
 table.nofoo tr>:nth-child(1) { /* type */
   text-align: center;
 }
@@ -336,24 +310,19 @@ table.nofoo tr>:nth-child(2) { /* form */
   text-align: left;
 }
 
-table.goodhundos { margin: 0 0 0 1em; }
 table.goodhundos tr :nth-child(1) { text-align: center; } /* type */
 table.goodhundos tr :nth-child(2) { text-align: left; } /* form */
 table.goodhundos tr :nth-child(n+3):nth-child(-n+10) { text-align: right; padding: 0 0 0 1em; } /* stats */
 
-#functional { margin: 0 0 0 1em; }
 #functional tr>:nth-child(1) { text-align: center; } /* type */
 #functional tr>:nth-child(2) { text-align: left; } /* form */
 #functional tr>:nth-child(n+3) { text-align: right; padding: 0 0 0 1em; } /* configs */
-
-#teffect {
-  margin: 0 1em 0 1em;
-}
 
 #teffect tr :nth-child(1) {
   text-align: center;
 }
 
+/* attack page */
 table.cattack3x3 tr>:nth-child(1) { /* S? */
   text-align: center;
 }
@@ -367,6 +336,7 @@ table.cattack3x3 tr>:nth-child(n+3) { /* everything but "S? / SE" */
   padding: 0 0 0 1em;
 }
 
+/* attack page */
 table.fattack3x3 tr>:nth-child(1) { /* S? */
   text-align: center;
 }
@@ -380,10 +350,7 @@ table.fattack3x3 tr>:nth-child(n+3) { /* P_-3-- */
   padding: 0 0 0 1em;
 }
 
-table.mattackNx1 { /* attack page */
-  margin: 0 1em 0 1em;
-}
-
+/* attack page */
 table.mattackNx1 tr>:nth-child(1) { /* "S?" */
   text-align: center;
 }
@@ -405,10 +372,7 @@ table.mattackNx1 tr>:nth-child(n+5) { /* everything after boosts */
   padding: 0 0 0 1em;
 }
 
-table.cattackNx1 { /* attack page */
-  margin: 0 1em 0 1em;
-}
-
+/* attack page */
 table.cattackNx1 tr>:nth-child(1) { /* "S?" */
   text-align: center;
 }
@@ -424,10 +388,6 @@ table.cattackNx1 tr>:nth-child(3) { /* "M" */
 table.cattackNx1 tr>:nth-child(n+4) { /* everything after boosts */
   text-align: right;
   padding: 0 0 0 1em;
-}
-
-table.fattackNx1 { /* attack page */
-  margin: 0 1em 0 1em;
 }
 
 table.fattackNx1 tr>:nth-child(1) { /* "S?" */
@@ -447,10 +407,6 @@ table.fattackNx1 tr>:nth-child(n+4) { /* P_-3-- */
   padding: 0 0 0 1em;
 }
 
-table.coverset {
-  margin: 0 1em 0 1em;
-}
-
 #leaguestats { /* league summaries, *not* mon pages */
   background-color: #ddd;
   margin: 0 auto 2em auto;
@@ -463,7 +419,6 @@ table.coverset {
 
 .tablecontainer { /* attack pages and league stats */
   width: fit-content;
-  margin: 0 1em 0 1em;
 }
 
 .stateffect { /* attack pages */
@@ -481,10 +436,6 @@ table.coverset {
 
 .atkusertext { /* user section on attack pages */
   padding: 0 1em 1em 1em;
-}
-
-table#evolworse {
-  margin: 0 0 0 1em;
 }
 
 table#evolworse tr>:nth-child(1) { /* base */
