@@ -3970,7 +3970,7 @@ static const std::vector<species> sdex = {
 		{ &ATK_Dragon_Breath, &ATK_Ice_Fang, &ATK_Dragon_Claw, &ATK_Icy_Wind, &ATK_Avalanche, &ATK_Outrage, },
 		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   {  998, "Baxcalibur", TYPE_DRAGON, TYPE_ICE, 254, 168, 229, "Arctibax",
-		{ &ATK_Dragon_Breath, &ATK_Ice_Fang, &ATK_Blizzard, &ATK_Dragon_Claw, &ATK_Icy_Wind, &ATK_Avalanche, &ATK_Outrage, },
+		{ &ATK_Dragon_Breath, &ATK_Ice_Fang, &ATK_Blizzard, &ATK_Dragon_Claw, &ATK_Icy_Wind, &ATK_Avalanche, &ATK_Outrage, &ATK_Glaive_Rush, },
 		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0,
     // mega baxcalibur is planned with icicle spear+
     {}, },

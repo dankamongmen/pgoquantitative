@@ -584,6 +584,8 @@ static const attack ATK_Gigaton_Hammer{ "Gigaton Hammer", TYPE_STEEL, 130, -60, 
 	300, 100, 6, false, };
 static const attack ATK_Glaciate{ "Glaciate", TYPE_ICE, 60, -40, 0, 0, 0, 1000, 0, 0, 0, -1, 0,
 	160, 100, 5, false, };
+static const attack ATK_Glaive_Rush{ "Glaive Rush", TYPE_ICE, 90, -40, 0, 0, 0, 1000, 0, 0, -1, 0, 0,
+	105, 50, 4, false, };
 static const attack ATK_Grass_Knot{ "Grass Knot", TYPE_GRASS, 90, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	90, 50, 5, false, };
 static const attack ATK_Gunk_Shot{ "Gunk Shot", TYPE_POISON, 130, -75, 0, 0, 0, 0, 0, 0, 0, 0, 0,
