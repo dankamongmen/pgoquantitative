@@ -122,10 +122,6 @@ img.monscatter {
   height: auto;
 }
 
-table.monivs, table.monleaguestats {
-  background-color: white;
-}
-
 table.monivs tr>:nth-child(n+2) {
   text-align: right;
   padding: 0 0 0 1em;
