@@ -292,6 +292,10 @@ print_bounded_table(int bound, int lbound, double(*fitfxn)(const stats *), char 
     get_species_opt(&sols, sp, bound, lbound, fitfxn, cmpfxn, tiefxn, lstats, noshadows);
   }
   if(html){
+    std::cout << "<style>"
+"table.bounded tr :nth-child(1) { text-align: center; }"
+"table.bounded tr :nth-child(n+3) { text-align: right; padding: 0 0 0 1em; }"
+"</style>";
     std::cout << "<div class=\"tablecontainer\">" << std::endl;
     lstats.table(std::cout);
     std::cout << "<table class=\"evenshade bounded\">" << std::endl;

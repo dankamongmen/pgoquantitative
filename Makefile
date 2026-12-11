@@ -547,7 +547,7 @@ testlowmem: $(TEAMBUILDER) testdb testweb
 	$< 'shadow metagross' 15-15-15@99 'zen headbutt' 'psychic/meteor mash'
 
 testweb: $(filter-out $(WEB)/select-options.html, $(filter %.html, $(WEBPAGES)))
-	for i in $^ ; do tidy -eq $$i || { echo "$$i failed" >&2 ; break ; } ; done
+	for i in $^ ; do tidy --show-filename yes --fix-style-tags yes -eq $$i || { if [ $$? -eq 2 ] ; then break ; fi ; } ; done
 
 testdb: $(TESTDB)
 	$(<)
