@@ -647,7 +647,6 @@ write_atk_effectiveness(std::ostream &fp, const species &s){
 static int
 write_stats(std::ostream &fp, const species &s){
   fp << "<div id=\"basics\">";
-  fp << "<h2>basics</h2>" << std::endl;
   fp << "Dex#: " << std::format("{:04d} ", s.idx) << "<br/>";
   fp << "Attack: " << s.atk << "<br/>";
   fp << "Defense: " << s.def << "<br/>";
