@@ -100,6 +100,14 @@ emit_good_hundos(int cpbound){
   std::cout << "</table>" << std::endl;
 }
 
+void emit_styling(std::ostream &fp){
+  fp << "<style>"
+"table.goodhundos tr :nth-child(1) { text-align: center; }"
+"table.goodhundos tr :nth-child(2) { text-align: left; } "
+"table.goodhundos tr :nth-child(n+3):nth-child(-n+10) { text-align: right; padding: 0 0 0 1em; }"
+"</style>";
+}
+
 [[noreturn]] static void
 usage(const char *argv0){
   std::cerr << "usage: " << argv0 << " cpbound" << std::endl;
@@ -116,6 +124,7 @@ int main(int argc, char **argv){
     std::cerr << "invalid cp bound: " << argv[1] << std::endl;
     usage(argv[0]);
   }
+  emit_styling(std::cout);
   emit_good_hundos(cpbound);
   return EXIT_SUCCESS;
 }

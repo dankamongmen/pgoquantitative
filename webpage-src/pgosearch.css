@@ -300,10 +300,6 @@ table.nofoo tr>:nth-child(2) { /* form */
   text-align: left;
 }
 
-table.goodhundos tr :nth-child(1) { text-align: center; } /* type */
-table.goodhundos tr :nth-child(2) { text-align: left; } /* form */
-table.goodhundos tr :nth-child(n+3):nth-child(-n+10) { text-align: right; padding: 0 0 0 1em; } /* stats */
-
 #functional tr>:nth-child(1) { text-align: center; } /* type */
 #functional tr>:nth-child(2) { text-align: left; } /* form */
 #functional tr>:nth-child(n+3) { text-align: right; padding: 0 0 0 1em; } /* configs */
