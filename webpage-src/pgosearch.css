@@ -300,10 +300,6 @@ table.nofoo tr>:nth-child(2) { /* form */
   text-align: left;
 }
 
-#functional tr>:nth-child(1) { text-align: center; } /* type */
-#functional tr>:nth-child(2) { text-align: left; } /* form */
-#functional tr>:nth-child(n+3) { text-align: right; padding: 0 0 0 1em; } /* configs */
-
 #teffect tr :nth-child(1) {
   text-align: center;
 }

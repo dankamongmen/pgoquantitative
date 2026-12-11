@@ -40,6 +40,14 @@ functional_hundos(int cplimit, int cpthresh){
   std::cout << "</table>" << std::endl;
 }
 
+void emit_styling(std::ostream &fp){
+  fp << "<style>"
+"#functional tr>:nth-child(1) { text-align: center; }"
+"#functional tr>:nth-child(2) { text-align: left; }"
+"#functional tr>:nth-child(n+3) { text-align: right; padding: 0 0 0 1em; }"
+"</style>";
+}
+
 // generate list of functional hundos for the (optional) cp limit
 int main(int argc, char **argv){
   auto cplimit = 0;
@@ -61,6 +69,7 @@ int main(int argc, char **argv){
   }else if(cplimit == GLCPCAP){
     cpthresh = 0;
   }
+  emit_styling(std::cout);
   functional_hundos(cplimit, cpthresh);
   return EXIT_SUCCESS;
 }
