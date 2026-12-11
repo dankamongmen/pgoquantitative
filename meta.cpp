@@ -82,7 +82,42 @@ const std::vector<cup> cups{
   exit(EXIT_FAILURE);
 }
 
+void vec_to_tarray(const std::vector<pgo_types_e> tvec, tarray &ta){
+  for(auto &t : ta){
+    t = false;
+  }
+  for(auto t : tvec){
+    ta[t] = true;
+  }
+}
+
+bool strings_to_specvec(const std::vector<std::string> &strs, std::vector<const species *> &svec){
+  for(const auto &s : strs){
+    auto sp = lookup_species(s);
+    if(!sp){
+      return false;
+    }
+    svec.push_back(sp);
+  }
+  return true;
+}
+
 int write_format(const cup &c){
+  tarray intypes, outtypes;
+  vec_to_tarray(c.intypes, intypes);
+  vec_to_tarray(c.outtypes, outtypes);
+  std::vector<const species *> informs;
+  std::vector<const species *> outforms;
+  if(!strings_to_specvec(c.informs, informs)){
+    return -1;
+  }
+  if(!strings_to_specvec(c.outforms, outforms)){
+    return -1;
+  }
+  // FIXME handle categories properly
+  std::vector<const species *> pop;
+  std::forward_list<species> store;
+  generate_population(intypes, outtypes, informs, outforms, false, pop, store);
   // FIXME
   return 0;
 }
