@@ -1,5 +1,5 @@
 .DELETE_ON_ERROR:
-.PHONY: all preview testsimul clean test testdb testsimullong testweb web graphs upload testlowmem
+.PHONY: all preview testsimul clean test testdb testsimullong testweb testweblong web graphs upload testlowmem
 .DEFAULT_GOAL:=web
 
 CPP:=clang++
@@ -211,12 +211,15 @@ $(WEB)/index.html: $(WEBSRC)/index.html $(OUT)/navbar.html $(OUT)/footer.html $(
 		-e '/^HEAD$$/ {' -e 'r $(WEBSRC)/head.html' -e 'd' -e '}' \
 		$< > $@
 
+# tidy step lifts inline <style> sections into the header. any warnings
+# can be caught by the testweb target.
 $(WEB)/%.html: $(OUT)/%.html $(WEBSRC)/%.html $(OUT)/navbar.html $(OUT)/footer.html $(WEBSRC)/head.html
 	@mkdir -p $(@D)
 	sed -e '/^BODYSTART$$/ {' -e 'r $(OUT)/navbar.html' -e 'd' -e '}' \
 		-e '/^FOOTER$$/ {' -e 'r $(OUT)/footer.html' -e 'd' -e '}' \
 		-e '/^HEAD$$/ {' -e 'r $(WEBSRC)/head.html' -e 'd' -e '}' \
-		-e '/^SUBST$$/ {' -e 'r $<' -e 'd' -e '}' $(WEBSRC)/$*.html > $@
+		-e '/^SUBST$$/ {' -e 'r $<' -e 'd' -e '}' $(WEBSRC)/$*.html | \
+	tidy --fix-style-tags yes -q > $@ || { [ $$? -eq 1 ] || break ; } 
 
 $(WEB)/select-options.html: $(OUT)/navbar
 	@mkdir -p $(@D)
@@ -547,7 +550,10 @@ testlowmem: $(TEAMBUILDER) testdb testweb
 	$< 'shadow metagross' 15-15-15@99 'zen headbutt' 'psychic/meteor mash'
 
 testweb: $(filter-out $(WEB)/select-options.html, $(filter %.html, $(WEBPAGES)))
-	for i in $^ ; do tidy --show-filename yes --fix-style-tags yes -eq $$i || { if [ $$? -eq 2 ] ; then break ; fi ; } ; done
+	for i in $^ ; do tidy --show-filename yes -eq $$i || break ; done
+
+testwebfull: testweb
+	find $(WEB) -type f -iname \*.html -exec tidy --show-filename yes -eq {} +
 
 testdb: $(TESTDB)
 	$(<)
@@ -556,7 +562,7 @@ testsimul: $(SIMUL)
 	time $(<) clodsire opt1500 "poison sting" "megahorn" sawk opt1500 "low kick" "focus blast"
 	time $(<) sawk opt1500 "low kick" "focus blast" clodsire opt1500 "poison sting" "megahorn"
 
-testsimullong: $(SIMUL)
+testsimulfull: $(SIMUL)
 	time $(<) clodsire opt1500 "poison sting" "earthquake" sawk opt1500 "low kick" "low sweep"
 	time $(<) clodsire max "poison sting" "megahorn/earthquake" sawk max "low kick" "focus blast/low sweep"
 	time $(<) clodsire opt1500 "poison sting" "megahorn" sawk opt1500 "low kick" "focus blast" \
