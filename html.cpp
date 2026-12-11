@@ -38,9 +38,11 @@ void write_navbar(std::ostream &fp, int pdir, const std::string &searchdefault){
   fp << "<select id=\"formselect\" autofocus>";
   // we populate the majority of select box options with javascript to avoid
   // writing/sending the relevant 40k with every page
-  fp << "<option value=\"";
-  encode_name_uri(fp, searchdefault);
-  fp << "\">" << searchdefault << "</option>";
+  if(!searchdefault.empty()){
+    fp << "<option value=\"";
+    encode_name_uri(fp, searchdefault);
+    fp << "\">" << searchdefault << "</option>";
+  }
   fp << "</select>" << std::endl;
   // implemented by javascript following the footer. we also listen for enter there.
   fp << "<button type=\"button\" onclick=\"handlesearch()\">go</button></li>";
