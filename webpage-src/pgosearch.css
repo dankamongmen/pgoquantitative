@@ -428,28 +428,6 @@ table.fattackNx1 tr>:nth-child(n+4) { /* P_-3-- */
   padding: 0 1em 1em 1em;
 }
 
-table#evolworse tr>:nth-child(1) { /* base */
-  text-align: left;
-}
-
-table#evolworse tr>:nth-child(2) { /* base range */
-  text-align: right;
-}
-
-table#evolworse tr>:nth-child(3) { /* target */
-  text-align: left;
-  padding: 0 0 0 1em;
-}
-
-table#evolworse tr>:nth-child(4) { /* target range */
-  text-align: right;
-}
-
-table#evolworse tr>:nth-child(5) { /* relationship */
-  text-align: left;
-  padding: 0 0 0 1em;
-}
-
 /* family-iv pages (result of iv search on mon page) */
 table.speciesivs { margin: 3em 0 3em 1em; }
 table.speciesivs tr>:nth-child(2n+3) { padding: 0 0 0 1em; text-align: left; }

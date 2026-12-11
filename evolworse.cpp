@@ -62,6 +62,16 @@ bool check_worse_evol(const species& s, int cpbound){
   return ret;
 }
 
+void emit_styling(std::ostream &fp){
+  fp << "<style>"
+"table#evolworse tr>:nth-child(1) { text-align: left; }"
+"table#evolworse tr>:nth-child(2) { text-align: right; }"
+"table#evolworse tr>:nth-child(3) { text-align: left; padding: 0 0 0 1em; }"
+"table#evolworse tr>:nth-child(4) { text-align: right; }"
+"table#evolworse tr>:nth-child(5) { text-align: left; padding: 0 0 0 1em; }"
+"</style>";
+}
+
 void usage(const char* argv0){
   std::cerr << "usage: " << argv0 << " cpbound" << std::endl;
   exit(EXIT_FAILURE);
@@ -76,6 +86,7 @@ int main(int argc, char * const argv[]){
     std::cerr << "invalid cpbound (use -1 for no bound)" << std::endl;
     usage(argv[0]);
   }
+  emit_styling(std::cout);
   std::cout << std::fixed;
   std::cout.precision(3);
   std::cout << "<table class=\"evenshade\" id=\"evolworse\">" << std::endl;
