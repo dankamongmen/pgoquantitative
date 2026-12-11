@@ -91,6 +91,7 @@ table.bounded tr :nth-child(1) {
 
 table.bounded tr :nth-child(n+3) {
   text-align: right;
+  padding: 0 0 0 1em;
 }
 
 div#monheader { /* mon pages */
