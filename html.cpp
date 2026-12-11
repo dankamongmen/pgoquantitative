@@ -1322,14 +1322,17 @@ void html_icon(std::ostream &fp, const std::string &name, int pdir){
 static void
 write_species_league_toprank(std::ostream &fp, unsigned hlevel, const stats *s,
                              unsigned ivcount, unsigned r, const char *league,
-                             bool purified){
-  // highlight the entry if it's within 1.5% of the maximum stat product
-  constexpr auto BOLD_THRESHOLD = 98.5;
+                             unsigned cpceil, bool purified){
+  // highlight the entry if it's within 1.5% of its maximum stat product
+  // (99.5% for master league), and...
+  const auto BOLD_THRESHOLD = cpceil ? 98.5 : 99.5;
+  // ...within 85% of the league's CP ceiling (if there is one)
+  constexpr auto CPCEIL_THRESHOLD = 0.85;
   fp << std::fixed << std::setprecision(2);
   const auto spmax = s[ivcount - 1].statprod();
   const stats &st = s[ivcount - r];
   const auto sppct = st.statprod() * 100 / spmax;
-  if(sppct >= BOLD_THRESHOLD){
+  if(sppct >= BOLD_THRESHOLD && st.cp >= CPCEIL_THRESHOLD * cpceil){
     fp << "<tr style=\"font-weight: bold;\">";
   }else{
     fp << "<tr>";
@@ -1360,17 +1363,17 @@ write_species_iv_summary(std::ostream &fp, int iva, int ivd, int ivs,
   int r;
   if(fs.mlivs){
     if((r = find_ivs_rank(fs.mlivs, fs.mlivcount, iva, ivd, ivs, hlevel)) >= 0){
-      write_species_league_toprank(fp, hlevel, fs.mlivs, fs.mlivcount, r, "ML", purified);
+      write_species_league_toprank(fp, hlevel, fs.mlivs, fs.mlivcount, r, "ML", 0, purified);
     }
   }
   if(fs.ulivs){
     if((r = find_ivs_rank(fs.ulivs, fs.ulivcount, iva, ivd, ivs, hlevel)) >= 0){
-      write_species_league_toprank(fp, hlevel, fs.ulivs, fs.ulivcount, r, "UL", purified);
+      write_species_league_toprank(fp, hlevel, fs.ulivs, fs.ulivcount, r, "UL", ULCPCAP, purified);
     }
   }
   if(fs.glivs){
     if((r = find_ivs_rank(fs.glivs, fs.glivcount, iva, ivd, ivs, hlevel)) >= 0){
-      write_species_league_toprank(fp, hlevel, fs.glivs, fs.glivcount, r, "GL", purified);
+      write_species_league_toprank(fp, hlevel, fs.glivs, fs.glivcount, r, "GL", GLCPCAP, purified);
     }
   }
   return 0;
