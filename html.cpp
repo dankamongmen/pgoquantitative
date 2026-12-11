@@ -498,7 +498,7 @@ int raid_counters(std::ostream &fp, const species &targ, bool pdir){
     calc_raid_counters(cands, targ, s, shadow, s.shadow);
   }
   std::sort(cands.begin(), cands.end());
-  fp << "<table class=\"evenshade raidcounters\">";
+  fp << "<table class=\"evenshade counters\">";
   fp << "<tr>";
   fp << "<th/>";
   fp << "<th>Form</th>";
@@ -955,7 +955,7 @@ int max_tank_counters(std::ostream &fp, const species &s, bool pdir){
     max_tank_counters_species(*a, s, cands, useca);
   }
   std::sort(cands.rbegin(), cands.rend());
-  fp << "<table class=\"evenshade maxtankcounters\">";
+  fp << "<table class=\"evenshade counters\">";
   fp << "<tr>";
   fp << "<th/>";
   fp << "<th>Form</th>";
@@ -1002,9 +1002,9 @@ int max_counters(std::ostream &fp, const species &s, bool pdir){
   teffect = type_effectiveness(TYPE_DRAGON, s.t1, s.t2);
   add_max_candidate(cands, e, "Dynamax Cannon", true, true, TYPE_DRAGON, teffect, true);
   std::sort(cands.begin(), cands.end(), std::greater<>());
-  fp << "<table class=\"evenshade maxcounters\">";
+  fp << "<table class=\"evenshade counters\">";
   fp << "<tr>";
-  fp << "<th>T</th>";
+  fp << "<th/>";
   fp << "<th>Form</th>";
   fp << "<th>Attack</th>";
   fp << "<th>Relative</th>";

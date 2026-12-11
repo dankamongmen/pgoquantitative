@@ -356,7 +356,7 @@ void link_pacing_chart(std::ostream &fp, const attack &f, const attack &c1, cons
   }else{
     fp << c1s;
   }
-  fp << ".svg\"/><figcaption>";
+  fp << ".svg\" alt=\"pacing chart\"/><figcaption>";
   fp << f.name << ", " << c1.name;
   if(c2){
     fp << ", " << c2->name;
@@ -986,6 +986,37 @@ write_unique_mechanics(std::ostream &fp, const species &s){
   fp << "</div>" << std::endl;
 }
 
+// <style> section (css) to be inserted into the header
+std::string styling(void){
+  return "<style>"
+"div#countersgrid { max-width: 95%; display: grid; grid-template-columns: repeat(auto-fit, minmax(35em, 1fr)); gap: 1px; }"
+"table.counters tr>:nth-child(1) { text-align: center; }"
+"table.counters tr>:nth-child(2) { text-align: left; }"
+"table.counters tr>:nth-child(3) { text-align: left; padding: 0 0 0 1em; }"
+"table.counters tr>:nth-child(n+4) { text-align: right; padding: 0 0 0 1em; }"
+"table.fastattacks, table.chargedattacks, table.asequences, table.apairs { margin: 1em 0 0 0; background-color: white; }"
+"table.fastattacks tr>:nth-child(1) { text-align: left; }"
+"table.chargedattacks tr>:nth-child(1) { text-align: left; }"
+"table.asequences tr>:nth-child(1) { text-align: left; }"
+"table.asequences tr>:nth-child(n+2) { text-align: right; padding: 0 0 0 1em; }"
+"table.apairs tr>:nth-child(1) { text-align: center; }"
+"table.apairs tr>:nth-child(n+2) { text-align: right; padding: 0 0 0 1em; }"
+"table.fastattacks tr>:nth-child(n+2) { text-align: right; padding: 0 0 0 1em; }"
+"table.chargedattacks tr>:nth-child(n+2) { text-align: right; padding: 0 0 0 1em; }"
+"table.monleaguestats { margin: 0 0 1em 0; }"
+".monleaguestats tr>:nth-child(n+2) { text-align: right; padding: 0 0 0 1em; }"
+/* overflow: hidden is necessary to eliminate blank space between these divs */
+"div#atks3x3 { background-color: rgba(255, 255, 208, 0.25); overflow: hidden; }"
+"div#atksNx1 { background-color: rgba(208, 255, 255, 0.25); overflow: hidden; }"
+"div#asets { background-color: rgba(255, 208, 255, 0.25); overflow: hidden; }"
+"div.glivs { background-color: rgba(208, 255, 208, 0.25); overflow: hidden; }"
+"div.ulivs { background-color: rgba(208, 208, 255, 0.25); overflow: hidden; }"
+"div.mlivs { background-color: rgba(255, 208, 208, 0.25); overflow: hidden; }"
+"figure.pacingchart { margin: 2em 0 0 0; }"
+"img.pacingchart { max-width: 100%; height: auto; margin: 0 auto 0 auto; display: block; }"
+"</style>";
+}
+
 static int
 write_mon_page(const species &s){
   std::cerr << "Writing #" << s.idx << " " << s.name << "..." << std::endl;
@@ -1004,6 +1035,7 @@ write_mon_page(const species &s){
     const auto encfam = encfamss.str();
     script = ivsearchscript(&encfam);
   }
+  script += styling();
   write_header(fp, s.name + " in Pokémon GO", script, 1, s.name);
   fp << "<div id=\"monheader\">";
   std::ostringstream encuri;
