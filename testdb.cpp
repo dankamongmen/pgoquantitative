@@ -218,7 +218,7 @@ bool test_form_siblings(const std::string &form, const std::string &sibname){
     return false;
   }
   if(sibs.size() > 1){
-    std::cerr << "found unexpected siblings for " << s->name << std::endl;
+    std::cerr << "found unexpected siblings (" << sibs.size() << ") for " << s->name << std::endl;
     return false;
   }
   if(sibs[0]->name != sibname){
