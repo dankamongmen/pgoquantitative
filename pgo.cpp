@@ -914,3 +914,55 @@ void get_siblings(const species &s, std::vector<const species *> &sibs){
     }
   }
 }
+
+// returns true if s ought be in the population according to the
+// rules of generate_population()
+bool check_pop_for_form(const tarray &want, const tarray &exclude,
+                        const std::vector<const species *> &informs,
+                        const std::vector<const species *> &outforms,
+                        const species &s){
+  if(pvp_banned_p(s)){
+    return false;
+  }
+  // first check outforms
+  for(const auto out : outforms){
+    if(s.name == out->name){
+      return false;
+    }
+  }
+  // check informs
+  for(const auto in : informs){
+    if(s.name == in->name){
+      return true;
+    }
+  }
+  // check exclude against both of s's types
+  if(exclude[s.t1] || (s.t2 != TYPECOUNT && exclude[s.t2])){
+    return false;
+  }
+  // check want against both of s's types
+  if(want[s.t1] || (s.t2 != TYPECOUNT && want[s.t2])){
+    return true;
+  }
+  return false;
+}
+
+void generate_population(const tarray &want, const tarray &exclude,
+                         const std::vector<const species *> &informs,
+                         const std::vector<const species *> &outforms,
+                         bool megas, std::vector<const species *> &pop,
+                         std::forward_list<species> &store){
+  for(auto s = species_begin() ; s != species_end() ; ++s){
+    if(check_pop_for_form(want, exclude, informs, outforms, *s)){
+      pop.emplace_back(&*s);
+    }
+    if(megas){
+      for(const auto &m : s->mforms){
+        auto &smeg = store.emplace_front(&*s, m);
+        if(check_pop_for_form(want, exclude, informs, outforms, smeg)){
+          pop.emplace_back(&smeg);
+        }
+      }
+    }
+  }
+}

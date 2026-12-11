@@ -3,7 +3,6 @@
 #include <memory>
 #include <algorithm>
 
-using tarray = std::array<bool, TYPECOUNT>;
 using typingvec = std::vector<std::pair<pgo_types_e, pgo_types_e>>;
 
 // coverset detection algorithm:
@@ -218,67 +217,6 @@ print_participant(const species &s){
   std::cout << " : ";
   print_participant_attacks(s, false);
   std::cout << std::endl;
-}
-
-// returns true if s ought be in the population according to the
-// rules of generate_population()
-static bool
-check_pop_for_form(const tarray &want, const tarray &exclude,
-                   const std::vector<const species *> &informs,
-                   const std::vector<const species *> &outforms,
-                   const species &s){
-  if(pvp_banned_p(s)){
-    return false;
-  }
-  // first check outforms
-  for(const auto out : outforms){
-    if(s.name == out->name){
-      return false;
-    }
-  }
-  // check informs
-  for(const auto in : informs){
-    if(s.name == in->name){
-      return true;
-    }
-  }
-  // check exclude against both of s's types
-  if(exclude[s.t1] || (s.t2 != TYPECOUNT && exclude[s.t2])){
-    return false;
-  }
-  // check want against both of s's types
-  if(want[s.t1] || (s.t2 != TYPECOUNT && want[s.t2])){
-    return true;
-  }
-  return false;
-}
-
-// want: types to include (in)
-// exclude: types to exclude, has priority over want (in)
-// inspec: forms to include, has priority over want+exclude (in)
-// outspec: forms to exclude, has priority over everything (in)
-// bool: ought megas be considered
-// pop: resulting collection of forms (out)
-// store: backing store for pop (out)
-static void
-generate_population(const tarray &want, const tarray &exclude,
-                    const std::vector<const species *> &informs,
-                    const std::vector<const species *> &outforms,
-                    bool megas, std::vector<const species *> &pop,
-                    std::forward_list<species> &store){
-  for(auto s = species_begin() ; s != species_end() ; ++s){
-    if(check_pop_for_form(want, exclude, informs, outforms, *s)){
-      pop.emplace_back(&*s);
-    }
-    if(megas){
-      for(const auto &m : s->mforms){
-        auto &smeg = store.emplace_front(&*s, m);
-        if(check_pop_for_form(want, exclude, informs, outforms, smeg)){
-          pop.emplace_back(&smeg);
-        }
-      }
-    }
-  }
 }
 
 // extract all the typings from the generated population.
