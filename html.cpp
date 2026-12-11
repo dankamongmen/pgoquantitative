@@ -1045,7 +1045,9 @@ std::string unique_mechanics(const std::string& name){
  "It starts battle in the Meteor form, with higher defense than attack. "
  "Upon reduction to less than half its MHP, it enters Core form, with greater attack than defense. "
  "This form is persistent across swaps (and indeed across battles). "
- "Cramorant cannot defend gyms, assault gyms, or participate in raids.";
+ "Minior's Red form is generally only available in the northern hemisphere. "
+ "Minior's Blue form is generally only available in the southern hemisphere. "
+ "Minior cannot defend gyms, assault gyms, or participate in raids.";
     }else if(name == "Cramorant"){
       return
  "When in its default form, use of either the <a href=\"../attacks/Surf.html\">Surf</a> or <a href=\"../attacks/Dive.html\">Dive</a> charged attack changes Cramorant's form. "
@@ -1059,14 +1061,16 @@ std::string unique_mechanics(const std::string& name){
  "The Gorging form's Pikachu debuffs the opponent's attack by two steps. "
  "In both cases, type-agnostic damage is dealt equivalent to 15% of the opponent's MHP, and Cramorant returns to default form (or faints). "
  "If Cramorant is knocked out by a fast attack (or by a shielded charged move), the counterattack does not occur. "
- "An alternate form is not changed or reset by a subsequent charged attack, but is reset upon swapping Cramorant out.";
+ "An alternate form is not changed or reset by a subsequent charged attack, but is reset upon swapping Cramorant out. "
+ "Cramorant cannot defend gyms, assault gyms, or participate in raids.";
     }else if(name == "Mimikyu"){
       return
  "Mimikyu is shrouded in a rag, and this rag has the ability to absorb one charged attack, just like a shield. "
  "When a charged attack is thrown at Mimikyu, the Trainer can choose to use a shield if any are available. "
  "If the move is not shielded, Mimikyu loses its disguise (“Busted Form”). "
  "This results in a second-level debuff of Mimikyu's defense. "
- "This debuff cannot be cleared by switching Pokémon.";
+ "This debuff cannot be cleared by switching Pokémon."
+ "Mimikyu cannot defend gyms, assault gyms, or participate in raids.";
     }else if(name == "Morpeko"){
       return
  "Morpeko changes its form between “Full Belly Mode” and “Hangry Mode” each time it uses a charged attack. "
