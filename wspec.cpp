@@ -668,7 +668,7 @@ write_stats(std::ostream &fp, const species &s){
   }else{
     fp << "n/a<br/>";
   }
-  const auto *rstr = s.regionstr();
+  const auto *rstr = species::regionstr(s.monregion);
   if(!rstr){
     rstr = "Worldwide";
   }

@@ -1176,6 +1176,9 @@ struct species {
 
   static const char *evolitemstr(species::evol_item);
   static const char *categorystr(species::species_cat);
+  // return LaTeX-ready string corresponding to region in which this form
+  // spawns, or nullptr if it spawns worldwide (or not at all)
+  static const char *regionstr(species::mon_region);
 
   const char *evolitemstr() const {
     return evolitemstr(evolitem);
@@ -1196,45 +1199,6 @@ struct species {
   unsigned stardust_reward() const;
 
   unsigned stage() const;
-
-  // return LaTeX-ready string corresponding to region in which this form
-  // spawns, or nullptr if it spawns worldwide (or not at all)
-  const char *regionstr() const {
-    switch(monregion){
-      case REGION_ALL: return nullptr;
-      case REGION_EUROPE: return "Europe";
-      case REGION_EASTASIA: return "East Asia";
-      case REGION_AUSTRALIA: return "Australia";
-      case REGION_NORTHAM: return "Eastern Asia";
-      case REGION_SOUTHEASTHEMI: return "Eastern hemisphere south of \\textasciitilde\\ang{26}N";
-      case REGION_SOUTHHEMI: return "Southern hemisphere";
-      case REGION_NORTHHEMI: return "Northern hemisphere";
-      case REGION_EASTHEMI: return "Eastern hemisphere";
-      case REGION_EASTHEMI26: return "Eastern hemisphere south of 26°";
-      case REGION_WESTHEMI: return "Western hemisphere";
-      case REGION_TROPICS: return "Tropic of Cancer---Tropic of Capricorn";
-      case REGION_EAA: return "Europe, Asia, Australia";
-      case REGION_AA: return "Americas, Africa";
-      case REGION_SOUTHASIA: return "South Asia";
-      case REGION_TROPIUS: return "Africa, the Levant, Malta, southern Spain";
-      case REGION_UTC13: return "UTC+13";
-      case REGION_NORTHARCTIC: return "North Arctic";
-      case REGION_EAPAC: return "East Asia, the Pacific";
-      case REGION_EMEAINDIA: return "EMEA, India";
-      case REGION_AMERICAS: return "Americas";
-      case REGION_AMLAND: return "Americas excluding Caribbean islands";
-      case REGION_ISLANDS: return "African, Asian, Pacific, Caribbean islands";
-      case REGION_EGYPTGREECE: return "Egypt, Greece";
-      case REGION_IBERIAN: return "Iberian peninsula";
-      case REGION_FRANCE: return "France";
-      case REGION_MEXICO: return "Mexico";
-      case REGION_UK: return "United Kingdom";
-      case REGION_SEUSA: return "Southeastern United States";
-      case REGION_NY: return "New York";
-      case REGION_HAWAII: return "Hawaii";
-      default: throw std::exception();
-    }
-  }
 
   // get the immediate ancestor of this form, or nullptr if none exists.
   // returns the base form when called on a synthesized mega.

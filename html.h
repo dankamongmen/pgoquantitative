@@ -27,7 +27,8 @@ encode_name(const std::string &s, std::string &encname){
 }
 
 static inline void
-link_to_name(std::ostream &fp, const std::string &s, bool subdir = false, int pdir = 0){
+link_to_alias(std::ostream &fp, const std::string &s, const std::string &alias,
+              bool subdir = false, int pdir = 0){
   fp << "<a href=\"";
   for(int i = 0 ; i < pdir ; ++i){
     fp << "../";
@@ -40,7 +41,12 @@ link_to_name(std::ostream &fp, const std::string &s, bool subdir = false, int pd
   }else{
     encode_name_uri(fp, s);
   }
-  fp << ".html\">" << s << "</a>";
+  fp << ".html\">" << alias << "</a>";
+}
+
+static inline void
+link_to_name(std::ostream &fp, const std::string &s, bool subdir = false, int pdir = 0){
+  link_to_alias(fp, s, s, subdir, pdir);
 }
 
 // we chop off the super mega level, so they all go to the same page
