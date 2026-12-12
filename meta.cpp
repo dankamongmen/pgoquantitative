@@ -16,7 +16,7 @@ struct cup {
   std::vector<pgo_types_e> outtypes;
   std::vector<std::string> informs;
   std::vector<std::string> outforms;
-  std::vector<species::species_cat> outcats;
+  std::vector<species::species_cat> outcats; // most will have CAT_MEGA set
 };
 
 const std::vector<cup> cups{
@@ -32,6 +32,8 @@ const std::vector<cup> cups{
     ULCPCAP, {}, {}, {}, {}, {}, },
   { "megaml", "Mega Master League",
     0, {}, {}, {}, {}, {}, },
+  { "premierml", "Master League Premier", 0, {}, {}, {}, {},
+    { species::CAT_LEGENDARY, species::CAT_MYTHICAL, species::CAT_ULTRABEAST, species::CAT_CROWNED, species::CAT_FUSION, }, },
   { "electric", "Electric Cup", 1500,
     { TYPE_ELECTRIC, }, {}, {}, {}, { species::CAT_MEGA, }, },
   { "fighting", "Fighting Cup", 1500,
@@ -114,10 +116,9 @@ int write_format(const cup &c){
   if(!strings_to_specvec(c.outforms, outforms)){
     return -1;
   }
-  // FIXME handle categories properly
   std::vector<const species *> pop;
   std::forward_list<species> store;
-  generate_population(intypes, outtypes, informs, outforms, false, pop, store);
+  generate_population(intypes, outtypes, informs, outforms, c.outcats, pop, store);
   // FIXME
   return 0;
 }
