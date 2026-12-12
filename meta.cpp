@@ -12,7 +12,7 @@ struct cup {
   const char *name;
   const char *longname;
   unsigned cpbound;
-  std::vector<pgo_types_e> intypes;
+  std::vector<pgo_types_e> intypes;  // if empty, interpreted as all types
   std::vector<pgo_types_e> outtypes;
   std::vector<std::string> informs;
   std::vector<std::string> outforms;
@@ -84,12 +84,21 @@ const std::vector<cup> cups{
   exit(EXIT_FAILURE);
 }
 
-void vec_to_tarray(const std::vector<pgo_types_e> tvec, tarray &ta){
+// set empty to interpret an empty tvec as all types (used for intypes)
+void vec_to_tarray(const std::vector<pgo_types_e> tvec, tarray &ta, bool empty){
   for(auto &t : ta){
     t = false;
   }
-  for(auto t : tvec){
-    ta[t] = true;
+  if(!tvec.size()){
+    if(empty){
+      for(auto t = TYPESTART ; t < TYPECOUNT ; ++t){
+        ta[t] = true;
+      }
+    }
+  }else{
+    for(auto t : tvec){
+      ta[t] = true;
+    }
   }
 }
 
@@ -104,10 +113,10 @@ bool strings_to_specvec(const std::vector<std::string> &strs, std::vector<const 
   return true;
 }
 
-int write_format(const cup &c){
+int write_format(std::ostream &fp, const cup &c){
   tarray intypes, outtypes;
-  vec_to_tarray(c.intypes, intypes);
-  vec_to_tarray(c.outtypes, outtypes);
+  vec_to_tarray(c.intypes, intypes, true);
+  vec_to_tarray(c.outtypes, outtypes, false);
   std::vector<const species *> informs;
   std::vector<const species *> outforms;
   if(!strings_to_specvec(c.informs, informs)){
@@ -119,7 +128,10 @@ int write_format(const cup &c){
   std::vector<const species *> pop;
   std::forward_list<species> store;
   generate_population(intypes, outtypes, informs, outforms, c.outcats, pop, store);
+  write_header(fp, c.longname, "", 1, "");
+  fp << "popsize: " << pop.size() << std::endl;
   // FIXME
+  write_footer(fp, false);
   return 0;
 }
 
@@ -130,7 +142,7 @@ int main(int argc, const char **argv){
   }
   for(const auto &c : cups){
     if(strcasecmp(argv[1], c.name) == 0){
-      return write_format(c);
+      return write_format(std::cout, c);
     }
   }
   std::cerr << "unknown format: " << argv[1] << std::endl;
