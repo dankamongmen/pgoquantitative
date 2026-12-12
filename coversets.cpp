@@ -438,7 +438,11 @@ int main(int argc, char* const* argv){
   std::forward_list<species> store;
   std::vector<const species *> pop;
   std::vector<std::pair<pgo_types_e, pgo_types_e>> typepop;
-  generate_population(kern, outkern, {}, excludelist, usemegas, pop, store);
+  std::vector<species::species_cat> outcats{};
+  if(!usemegas){
+    outcats.push_back(species::CAT_MEGA);
+  }
+  generate_population(kern, outkern, {}, excludelist, outcats, pop, store);
   generate_targtypes(pop, typepop);
   print_coversets_duals(title, pop, typepop, level, html);
   return EXIT_SUCCESS;

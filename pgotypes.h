@@ -1467,14 +1467,15 @@ inline bool usable_in_ml(const species &s){
 // exclude: types to exclude, has priority over want (in)
 // inspec: forms to include, has priority over want+exclude (in)
 // outspec: forms to exclude, has priority over everything (in)
-// bool: ought megas be considered
+// outcats: excluded categories (CAT_MEGA is often set)
 // pop: resulting collection of forms (out)
 // store: backing store for pop (out)
 using tarray = std::array<bool, TYPECOUNT>;
 void generate_population(const tarray &want, const tarray &exclude,
                          const std::vector<const species *> &informs,
                          const std::vector<const species *> &outforms,
-                         bool megas, std::vector<const species *> &pop,
+                         const std::vector<species::species_cat> &outcats,
+                         std::vector<const species *> &pop,
                          std::forward_list<species> &store);
 
 #endif

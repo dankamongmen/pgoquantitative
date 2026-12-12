@@ -950,11 +950,16 @@ bool check_pop_for_form(const tarray &want, const tarray &exclude,
 void generate_population(const tarray &want, const tarray &exclude,
                          const std::vector<const species *> &informs,
                          const std::vector<const species *> &outforms,
-                         bool megas, std::vector<const species *> &pop,
+                         const std::vector<species::species_cat> &outcats,
+                         std::vector<const species *> &pop,
                          std::forward_list<species> &store){
+  auto mfind = std::find(outcats.begin(), outcats.end(), species::CAT_MEGA);
+  bool megas = mfind == outcats.end();
   for(auto s = species_begin() ; s != species_end() ; ++s){
-    if(check_pop_for_form(want, exclude, informs, outforms, *s)){
-      pop.emplace_back(&*s);
+    if(std::find(outcats.begin(), outcats.end(), s->category) == outcats.end()){
+      if(check_pop_for_form(want, exclude, informs, outforms, *s)){
+        pop.emplace_back(&*s);
+      }
     }
     if(megas){
       for(const auto &m : s->mforms){
