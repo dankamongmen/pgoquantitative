@@ -29,6 +29,10 @@ CSS:=pgosearch.css
 # we sometimes parameterize based on type
 TYPES:=bug dark dragon electric fairy fire fighting flying ghost grass ground \
 			 ice normal poison psychic rock steel water
+GBLFORMATS:=ogl oul oml megagl megaul megaml premierml electric fighting flying \
+						psychic color fantasy fossil halloween holiday jungle mountain scroll \
+						spring summer sunshine weather willpower megacolor megaween
+
 WEBPAGES:=$(addprefix $(WEB)/, $(CSS) \
 					 $(addsuffix .html, \
 					  index attacks/index mon/index \
@@ -44,7 +48,8 @@ WEBPAGES:=$(addprefix $(WEB)/, $(CSS) \
 						$(addsuffix ML, list functional cp amean gmean atk def mhp bulk) \
 						$(addsuffix UL, list functional evolworse amean gmean atk def mhp bulk goodhundos) \
 						$(addsuffix GL, list functional evolworse amean gmean atk def mhp bulk goodhundos) \
-						$(addprefix dynas-, all $(TYPES))))
+						$(addprefix dynas-, all $(TYPES)) \
+						$(addprefix formats/, $(GBLFORMATS))))
 
 FAVICON:=android-chrome-192x192.png \
 				 android-chrome-512x512.png \
@@ -242,6 +247,10 @@ graphs: $(OUT)/makegraphs $(PACING) $(addsuffix .dat.html, $(addprefix $(OUT)/gm
 $(WEB)/attacks/index.html: $(OUT)/aspec
 	@mkdir -p $(@D)
 	$(<) $(@D)
+
+$(WEB)/formats/%.html: $(OUT)/meta
+	@mkdir -p $(@D)
+	$< $* > $@
 
 $(OUT)/evolhetero.html: $(HETEROHTML)
 	@mkdir -p $(@D)
