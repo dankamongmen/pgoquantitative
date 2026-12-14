@@ -72,8 +72,7 @@ void write_header(std::ostream &fp, const std::string &title, const std::string 
   write_navbar(fp, pdir, searchdefault);
 }
 
-static void
-html_wname(std::ostream &fp, const std::string &wname, bool pdir){
+void html_wname(std::ostream &fp, const std::string &wname, bool pdir){
   fp << "<img src=\"";
   if(pdir){
     fp << "../";
@@ -84,12 +83,18 @@ html_wname(std::ostream &fp, const std::string &wname, bool pdir){
 }
 
 void html_weather(std::ostream &fp, pgo_weather_t w, bool pdir){
+  /*
   html_wname(fp, WNames[w], pdir);
   if(WSNames[w]){
     fp << ' ';
     html_wname(fp, WSNames[w], pdir);
   }
   fp << " (" << WNames[w] << ")";
+  */
+  fp << WNames[w];
+  if(WSNames[w]){
+    fp << "/" << WSNames[w];
+  }
 }
 
 void html_weather(std::ostream &fp, pgo_types_e t1, pgo_types_e t2, bool pdir){
@@ -100,7 +105,7 @@ void html_weather(std::ostream &fp, pgo_types_e t1, pgo_types_e t2, bool pdir){
   typing_weather_boosts(t1, t2, w1, w2);
   html_weather(fp, w1, pdir);
   if(w2 != w1){
-    fp << ", ";
+    fp << " and ";
     html_weather(fp, w2, pdir);
   }
 }

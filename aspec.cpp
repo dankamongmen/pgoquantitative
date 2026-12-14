@@ -212,13 +212,13 @@ write_atk_Nx1(std::ostream &fp, const attack &a){
   }
   fp << " energy (";
   fp << a.energyraid / static_cast<float>(a.animdur);
-  fp << " EPT). It is boosted by ";
-  if(a.type != TYPECOUNT){
+  fp << " EPT).";
+  if(a.type != TYPECOUNT){ // hidden power strikes again
+    fp << " It is boosted by ";
     html_weather(fp, a.type, TYPECOUNT, true);
-  }else{
-    fp << "various"; // hidden power strikes again
+    fp << " weather.";
   }
-  fp << " weather.</div><br/>";
+  fp << "</div><br/>";
   for(int meglevel = 0 ; meglevel < maxlevel ; ++meglevel){
     float plusmult = 1.0 + 0.1 * meglevel;
     emit_plus_header(fp, meglevel, plusmult);
@@ -468,6 +468,28 @@ write_max_atk_users(std::ostream &fp, pgo_types_e type){
   }
 }
 
+const std::string style = "<style>"
+"table.cattack3x3 tr>:nth-child(1) { text-align: center; }"
+"table.cattack3x3 tr>:nth-child(2) { text-align: center; }"
+"table.cattack3x3 tr>:nth-child(n+3) { text-align: right; padding: 0 0 0 1em; }"
+"table.fattack3x3 tr>:nth-child(1) { text-align: center; }"
+"table.fattack3x3 tr>:nth-child(2) { text-align: center; }"
+"table.fattack3x3 tr>:nth-child(n+3) { text-align: right; padding: 0 0 0 1em; }"
+"table.mattackNx1 tr>:nth-child(1) { text-align: center; }"
+"table.mattackNx1 tr>:nth-child(2) { text-align: center; }"
+"table.mattackNx1 tr>:nth-child(3) { text-align: center; }"
+"table.mattackNx1 tr>:nth-child(4) { text-align: center; }"
+"table.mattackNx1 tr>:nth-child(n+5) { text-align: right; padding: 0 0 0 1em; }"
+"table.cattackNx1 tr>:nth-child(1) { text-align: center; }"
+"table.cattackNx1 tr>:nth-child(2) { text-align: center; }"
+"table.cattackNx1 tr>:nth-child(3) { text-align: center; }"
+"table.cattackNx1 tr>:nth-child(n+4) { text-align: right; padding: 0 0 0 1em; }"
+"table.fattackNx1 tr>:nth-child(1) { text-align: center; }"
+"table.fattackNx1 tr>:nth-child(2) { text-align: center; }"
+"table.fattackNx1 tr>:nth-child(3) { text-align: center; }"
+"table.fattackNx1 tr>:nth-child(n+4) { text-align: right; padding: 0 0 0 1em; }"
+"</style>";
+
 // assume we're in the target directory
 static int
 write_max_atk_page(const std::string &name, pgo_types_e atype){
@@ -479,7 +501,7 @@ write_max_atk_page(const std::string &name, pgo_types_e atype){
     return -1;
   }
   fp << std::setprecision(4);
-  write_header(fp, name, "", 1, "");
+  write_header(fp, name, style, 1, "");
   fp << "<h1>";
   html_type(fp, atype, true);
   fp << " " << name << " (" << tname_capitalized(atype) << " Max attack)</h1>" << std::endl;
@@ -500,7 +522,7 @@ write_gmax_atk_page(const gmaxattack *gm){
     return -1;
   }
   fp << std::setprecision(4);
-  write_header(fp, gm->name, "", 1, "");
+  write_header(fp, gm->name, style, 1, "");
   fp << "<h1>";
   html_type(fp, gm->type, true);
   fp << gm->name << " (" << tname_capitalized(gm->type) << " G-Max attack)</h1>" << std::endl;
@@ -546,7 +568,7 @@ write_atk_page(const attack &a){
     return -1;
   }
   fp << std::setprecision(4);
-  write_header(fp, a.name, "", 1, "");
+  write_header(fp, a.name, style, 1, "");
   fp << "<h1>";
   if(a.type != TYPECOUNT){
     html_type(fp, a.type, true);
@@ -632,14 +654,14 @@ write_index(){
     std::cerr << "error opening index.html for writing" << std::endl;
     return -1;
   }
-  const std::string style =
+  const std::string istyle =
     "<style>"
     ".gridcol { max-width: 90%; display: grid; grid-template-columns: repeat(auto-fit, minmax(20em, 1fr)) ; row-gap: 1em; list-style-type: none; }" \
     "ul { display: grid; row-gap: 1px; }" \
     ".allattacks tr>:nth-child(2) { text-align: left; }" \
     ".allattacks tr>:nth-child(3) { text-align: left; padding: 0 0 0 1em; }"
     "</style>";
-  write_header(fp, "Pokémon GO attacks", style, 1, "");
+  write_header(fp, "Pokémon GO attacks", istyle, 1, "");
   fp << "<p class=\"intro\">The following attacks are available in Pokémon GO.</p>" << std::endl;
   std::forward_list<attack> synthed;
   std::vector<const attack *> atktypes[TYPECOUNT + 1];
