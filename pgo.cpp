@@ -999,3 +999,8 @@ void generate_targtypes(const std::vector<const species *> &pop,
     }
   }
 }
+
+void stats::emit_config(std::ostream &fp) const {
+  fp << ia << '-' << id << '-' << is << 'x';
+  emit_halflevel_as_level(fp, hlevel);
+}

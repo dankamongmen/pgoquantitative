@@ -27,85 +27,6 @@ create_shadow(const species &s){
   return news;
 }
 
-struct leaguestats {
-  unsigned count;    // number of forms listed (*not* configurations)
-  float mhpmax, mhpmin, mhptot;
-  float effamax, effamin, effatot;
-  float effdmax, effdmin, effdtot;
-  float gmmax, gmmin, gmtot;
-  float ammax, ammin, amtot;
-
-  leaguestats() :
-   count(0),
-   mhpmax(0), mhpmin(0), mhptot(0),
-   effamax(0), effamin(0), effatot(0),
-   effdmax(0), effdmin(0), effdtot(0),
-   gmmax(0), gmmin(0), gmtot(0),
-   ammax(0), ammin(0), amtot(0)
-  { }
-
-  void update(const stats *s){
-    if(count == 0){
-      mhpmax = mhpmin = mhptot = s->mhp;
-      effamax = effamin = effatot = s->effa;
-      effdmax = effdmin = effdtot = s->effd;
-      gmmax = gmmin = gmtot = s->geommean;
-      ammax = ammin = amtot = s->average;
-    }else{
-      if(s->mhp > mhpmax){
-        mhpmax = s->mhp;
-      }
-      if(s->mhp < mhpmin){
-        mhpmin = s->mhp;
-      }
-      if(s->effa > effamax){
-        effamax = s->effa;
-      }
-      if(s->effa < effamin){
-        effamin = s->effa;
-      }
-      if(s->effd > effdmax){
-        effdmax = s->effd;
-      }
-      if(s->effd < effdmin){
-        effdmin = s->effd;
-      }
-      if(s->geommean > gmmax){
-        gmmax = s->geommean;
-      }
-      if(s->geommean < gmmin){
-        gmmin = s->geommean;
-      }
-      if(s->average > ammax){
-        ammax = s->average;
-      }
-      if(s->average < ammin){
-        ammin = s->average;
-      }
-      mhptot += s->mhp;
-      effatot += s->effa;
-      effdtot += s->effd;
-      gmtot += s->geommean;
-      amtot += s->average;
-    }
-    ++count;
-  }
-
-  void table(std::ostream &fp) const {
-    fp << "<table id=\"leaguestats\">" << std::endl;
-    fp << std::fixed << std::setprecision(2);
-    fp << "<tr><th>Measure</th><th>Min</th><th>Mean</th><th>Max</th></tr>" << std::endl;
-    fp << "<tr><td>Gmean</td><td>" << gmmin << "</td><td>" << (gmtot / count) << "</td><td>" << gmmax << "</td></tr>" << std::endl;
-    fp << "<tr><td>Amean</td><td>" << ammin << "</td><td>" << (amtot / count) << "</td><td>" << ammax << "</td></tr>" << std::endl;
-    fp << "<tr><td>Eff<sub>A</sub></td><td>" << effamin << "</td><td>" << (effatot / count) << "</td><td>" << effamax << "</td></tr>" << std::endl;
-    fp << "<tr><td>Eff<sub>D</sub></td><td>" << effdmin << "</td><td>" << (effdtot / count) << "</td><td>" << effdmax << "</td></tr>" << std::endl;
-    fp << std::defaultfloat << std::setprecision(5);
-    fp << "<tr><td>MHP</td><td>" << mhpmin << "</td><td>" << (mhptot / count) << "</td><td>" << mhpmax << "</td></tr>" << std::endl;
-    fp << "</table>" << std::endl;
-  }
-
-};
-
 // insert list s into list pointed to by head according to s->geommean or s->average
 static void
 insert_opt_stat(stats **head, stats *s, int(*cmpfxn)(const void*, const void*),
@@ -277,7 +198,7 @@ print_bounded_table(int bound, int lbound, double(*fitfxn)(const stats *), char 
                     int(*tiefxn)(const void*, const void*),
                     bool excludebanned, bool html, bool noshadows){
   leaguestats lstats;
-  stats *sols = NULL;
+  stats *sols = nullptr;
   std::vector<species> megaspecies;
   for(auto sp = species_begin() ; sp != species_end() ; ++sp){
     if(excludebanned && pvp_banned_p(*sp)){

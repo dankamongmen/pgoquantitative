@@ -132,7 +132,44 @@ struct typing {
   }
 };
 
+void print_sol_set(std::ostream &fp, const stats &sols){
+  fp << "<tr><td>";
+  html_types(fp, sols.s->t1, sols.s->t2, 1);
+  fp << "</td>";
+  fp << "<td>";
+  link_to_name(fp, sols.s->name, 1, 1);
+  fp << "</td><td>";
+  sols.emit_config(fp);
+  fp << "</td></tr>";
+}
+
+void write_stats(std::ostream &fp, const cup &c, std::vector<const species *> &pop){
+  fp << "<h2>by stats</h2>";
+  fp << "<table class=\"evenshade\" id=\"stats\">";
+  // FIXME table headers
+  std::vector<stats> sols;
+  leaguestats lstats;
+  for(const auto p : pop){
+    auto s = find_optimal_set(*p, c.cpbound, 0, false, calc_pok_sprod);
+    sols.push_back(*s);
+    delete s;
+  }
+  std::sort(sols.begin(), sols.end(), [](const stats &lhs, const stats &rhs){
+      if(lhs.geommean < rhs.geommean){
+        return false;
+      }else if(lhs.geommean > rhs.geommean){
+        return true;
+      }
+      return false;
+      });
+  for(const auto &s : sols){
+    print_sol_set(fp, s);
+  }
+  fp << "</table>";
+}
+
 void write_dras(std::ostream &fp, const std::vector<typing> &typings){
+  fp << "<h2>by typings</h2>";
   fp << "<table class=\"evenshade\" id=\"typings\">";
   fp << "<tr>";
   fp << "<th/>";
@@ -184,6 +221,9 @@ void generate_typings(const std::vector<const species *> &pop,
 
 int write_format(std::ostream &fp, const cup &c){
   const std::string style = "<style>"
+"table#stats tr>:nth-child(1) { text-align: center; }"
+"table#stats tr>:nth-child(2) { text-align: left; }"
+"table#stats tr>:nth-child(3) { text-align: right; }"
 "table#typings tr>:nth-child(n-7) { text-align: center; }"
 "table#typings tr>:nth-child(8) { text-align: right; }"
 "table#typings tr>:nth-child(9) { text-align: left; padding: 0 0 0 1em; }"
@@ -208,6 +248,7 @@ int write_format(std::ostream &fp, const cup &c){
     c.cpbound == ULCPCAP ? usable_in_ul :
     c.cpbound == GLCPCAP ? usable_in_gl : nullptr;
   generate_population(intypes, outtypes, informs, outforms, c.outcats, usable_pred, pop, store);
+  write_stats(fp, c, pop);
   std::vector<std::pair<pgo_types_e, pgo_types_e>> targtypings;
   generate_targtypes(pop, targtypings);
   std::vector<typing> typings;

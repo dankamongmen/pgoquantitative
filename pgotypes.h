@@ -45,6 +45,18 @@ halflevel_to_level(unsigned hl, unsigned* half){
   return (hl + 1) / 2;
 }
 
+// input: halflevel (0..10x)
+static inline std::ostream &
+emit_halflevel_as_level(std::ostream &fp, int hlevel){
+  unsigned half;
+  unsigned l = halflevel_to_level(hlevel, &half);
+  fp << l;
+  if(half){
+    fp << ".5";
+  }
+  return fp;
+}
+
 // there are 171 distinct species types (18 + C(18, 2))
 constexpr unsigned TYPINGCOUNT = 171;
 
@@ -275,6 +287,8 @@ struct stats {
   auto statprod() const {
     return effa * effd * mhp;
   }
+
+  void emit_config(std::ostream &fp) const;
 
 };
 
