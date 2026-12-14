@@ -16,10 +16,12 @@ int main(void){
   std::sort(dynas.begin(), dynas.end(), [](const species *lhs, const species *rhs){
         if(lhs->dmax > rhs->dmax){
           return true;
-        }else if(lhs->dmax == rhs->dmax){
-          if(lhs->name > rhs->name){
-            return true;
-          }
+        }else if(lhs->dmax < rhs->dmax){
+          return false;
+        }else if(lhs->name > rhs->name){
+          return false;
+        }else if(lhs->name < rhs->name){
+          return true;
         }
         return false;
       });
