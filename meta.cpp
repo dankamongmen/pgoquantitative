@@ -81,6 +81,7 @@ const std::vector<cup> cups{
   for(const auto &c : cups){
     std::cerr << " " << c.name << ": " << c.longname << std::endl;
   }
+  std::cerr << " index: write the index file" << std::endl;
   exit(EXIT_FAILURE);
 }
 
@@ -135,6 +136,44 @@ int write_format(std::ostream &fp, const cup &c){
   return 0;
 }
 
+void list_types(std::ostream &fp, const std::vector<pgo_types_e> &tvec, const std::string &def){
+  fp << "<td>";
+  for(auto t : tvec){
+    html_type(fp, t, 1);
+  }
+  if(tvec.empty()){
+    fp << def;
+  }
+  fp << "</td>";
+}
+
+int write_index(std::ostream &fp){
+  const std::string style = "<style>"
+"table#cups tr>:nth-child(1) { text-align: left; }"
+"table#cups tr>:nth-child(2) { text-align: right; }"
+"table#cups tr>:nth-child(n+3) { text-align: center; }"
+"</style>";
+  write_header(fp, "Pokémon GO GBL formats", style, 1, "");
+  fp << "<h1>GBL formats</h1>";
+  fp << "<table class=\"evenshade\" id=\"cups\">";
+  fp << "<tr><th>Name</th><th>Max CP</th><th>Types in</th><th>Types out</th></tr>";
+  for(const auto &c : cups){
+    fp << "<tr>";
+    fp << "<td><a href=\"" << c.name << ".html\">" << c.longname << "</a></td>";
+    if(c.cpbound){
+      fp << "<td>" << c.cpbound << "</td>";
+    }else{
+      fp << "<td>none</td>";
+    }
+    list_types(fp, c.intypes, "all");
+    list_types(fp, c.outtypes, "none");
+    fp << "</tr>";
+  }
+  fp << "</table>";
+  write_footer(fp, false);
+  return 0;
+}
+
 // for a given cup, list participants, cover sets, and determine the meta
 int main(int argc, const char **argv){
   if(argc != 2){
@@ -144,6 +183,9 @@ int main(int argc, const char **argv){
     if(strcasecmp(argv[1], c.name) == 0){
       return write_format(std::cout, c);
     }
+  }
+  if(strcmp(argv[1], "index") == 0){
+    return write_index(std::cout);
   }
   std::cerr << "unknown format: " << argv[1] << std::endl;
   usage(argv[0]);

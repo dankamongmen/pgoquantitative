@@ -49,7 +49,7 @@ WEBPAGES:=$(addprefix $(WEB)/, $(CSS) \
 						$(addsuffix UL, list functional evolworse amean gmean atk def mhp bulk goodhundos) \
 						$(addsuffix GL, list functional evolworse amean gmean atk def mhp bulk goodhundos) \
 						$(addprefix dynas-, all $(TYPES)) \
-						$(addprefix formats/, $(GBLFORMATS))))
+						$(addprefix formats/, index $(GBLFORMATS))))
 
 FAVICON:=android-chrome-192x192.png \
 				 android-chrome-512x512.png \
