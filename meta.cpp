@@ -137,26 +137,25 @@ int write_format(std::ostream &fp, const cup &c){
 }
 
 void list_types(std::ostream &fp, const std::vector<pgo_types_e> &tvec, const std::string &def){
-  fp << "<td>";
   for(auto t : tvec){
     html_type(fp, t, 1);
   }
   if(tvec.empty()){
     fp << def;
   }
-  fp << "</td>";
 }
 
 int write_index(std::ostream &fp){
   const std::string style = "<style>"
 "table#cups tr>:nth-child(1) { text-align: left; }"
 "table#cups tr>:nth-child(2) { text-align: right; }"
-"table#cups tr>:nth-child(n+3) { text-align: center; }"
+"table#cups tr>:nth-child(3) { text-align: center; }"
+"table#cups tr>:nth-child(4) { text-align: left; }"
 "</style>";
   write_header(fp, "Pokémon GO GBL formats", style, 1, "");
   fp << "<h1>GBL formats</h1>";
   fp << "<table class=\"evenshade\" id=\"cups\">";
-  fp << "<tr><th>Name</th><th>Max CP</th><th>Types in</th><th>Types out</th></tr>";
+  fp << "<tr><th>Name</th><th>Max CP</th><th>Types</th><th>Banned</th></tr>";
   for(const auto &c : cups){
     fp << "<tr>";
     fp << "<td><a href=\"" << c.name << ".html\">" << c.longname << "</a></td>";
@@ -165,9 +164,20 @@ int write_index(std::ostream &fp){
     }else{
       fp << "<td>none</td>";
     }
+    fp << "<td>";
     list_types(fp, c.intypes, "all");
-    list_types(fp, c.outtypes, "none");
-    fp << "</tr>";
+    fp << "</td><td>";
+    list_types(fp, c.outtypes, "");
+    bool printed = false;
+    for(const auto &s : c.outforms){
+      if(!printed){
+        printed = true;
+      }else{
+        fp << ", ";
+      }
+      link_to_name(fp, s, 1, 1);
+    }
+    fp << "</td></tr>";
   }
   fp << "</table>";
   write_footer(fp, false);
