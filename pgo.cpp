@@ -444,27 +444,15 @@ const char* WSNames[WEATHERCOUNT] = {
 const unsigned GMAX_POWER[4] = { 350, 400, 450, 550 };
 const unsigned DMAX_POWER[4] = { 250, 300, 350, 450 };
 
-const species &get_base_evolution(const species &s){
-  const auto *root = s.previous_evolution();
-  while(root){
-    const auto *tmp = root->previous_evolution();
-    if(!tmp){
-      return *root;
-    }
-    root = tmp;
-  }
-  return s;
-}
-
 bool trade_assisted_evol_p(const species &s){
-  const auto &root = get_base_evolution(s);
+  const auto *root = s.base_evolution();
   static const std::vector<std::string> fams = {
     "Abra", "Machop", "Geodude", "Alolan Geodude", "Gastly",
     "Roggenrola", "Timburr", "Karrablast", "Shelmet",
     "Phantump", "Pumpkaboo",
   };
   for(const auto &n : fams){
-    if(root.name == n){
+    if(root->name == n){
       return true;
     }
   }
@@ -848,45 +836,48 @@ void get_family(const species &s, std::vector<const species*> &vec,
   }
 }
 
-// get siblings of this form only
-void get_form_siblings(const species &s, std::vector<const species *> &sibs){
+// get anything sharing our idx, but not ourselves, nor our transitions
+void get_direct_siblings(const species &s, std::vector<const species *> &sibs){
   for(auto cs = species_begin() ; cs != species_end() ; ++cs){
     if(s.idx == cs->idx){ // cs is a candidate sibling
       if(s.name == cs->name){
         continue;
       }
-      // check that they're not transitions of one another
-      auto tmp = &*cs;
-      while(!tmp->from.empty()){
-        tmp = lookup_species(tmp->from);
-        if(tmp->name == s.name){
-          break;
-        }
-      }
-      if(tmp->name == s.name){
-        continue;
-      }
-      tmp = &s;
-      while(!tmp->from.empty()){
-        tmp = lookup_species(tmp->from);
-        if(tmp->name == cs->name){
-          break;
-        }
-      }
-      if(tmp->name == cs->name){
-        continue;
-      }
-      // verify it's not already in the vector
-      bool found = false;
-      const auto &root = get_base_evolution(*cs);
-      for(const auto sib : sibs){
-        if(sib->name == root.name){
-          found = true;
-          break;
-        }
-      }
-      if(!found){
-        sibs.push_back(&root);
+      sibs.push_back(&*cs);
+    }
+  }
+}
+
+void push_back_once(std::vector<const species *> &vec, const species *pb){
+  for(const auto v : vec){
+    if(v->name == pb->name){
+      return;
+    }
+  }
+  if(pb->base_evolution()->name != pb->name){
+    return;
+  }
+  vec.push_back(pb);
+}
+
+// get siblings of this form only (nothing else on its transition graph). this
+// means get its direct siblings, and for each one, go up and down its
+// transition graph, collecting direct siblings.
+void get_form_siblings(const species &s, std::vector<const species *> &sibs){
+  std::vector<const species *> directs;
+  get_direct_siblings(s, directs);
+  for(const auto d : directs){
+    push_back_once(sibs, d);
+    const auto *base = d->base_evolution();
+    std::forward_list<species> store;
+    std::vector<const species*> fam;
+    get_family(*base, fam, store);
+    for(const auto f : fam){
+      push_back_once(sibs, f);
+      std::vector<const species *> fdirects;
+      get_direct_siblings(*f, fdirects);
+      for(const auto fd : fdirects){
+        push_back_once(sibs, fd);
       }
     }
   }
@@ -912,6 +903,22 @@ void get_siblings(const species &s, std::vector<const species *> &sibs){
     for(const auto eevol : eevols){
       get_form_siblings(*eevol, sibs);
     }
+  }
+  // FIXME just use get_family() above, too...
+  std::forward_list<species> store;
+  std::vector<const species*> fam;
+  const auto *base = s.base_evolution();
+  get_family(*base, fam, store);
+  for(const auto f : fam){
+    bool done = false;
+    do{
+      const auto i = std::find_if(sibs.begin(), sibs.end(), [=](const species *c){ return c->name == f->name; });
+      if(i == sibs.end()){
+        done = true;
+      }else{
+        sibs.erase(i);
+      }
+    }while(!done);
   }
 }
 

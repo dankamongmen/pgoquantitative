@@ -1207,6 +1207,9 @@ struct species {
   // does the species s specify a mega form (according to its name)?
   bool ismega_p() const;
 
+  // get the earliest form of the family (which might be us)
+  const species *base_evolution() const;
+
  private:
   bool name_in_list(const char **l) const;
 

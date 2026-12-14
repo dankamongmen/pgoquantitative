@@ -920,10 +920,10 @@ static void
 write_evol(std::ostream &fp, const species &s){
   fp << "<div id=\"transitions\">";
   fp << "<h2>family</h2>" << std::endl;
-  const auto base = get_base_evolution(s);
+  const auto *base = s.base_evolution();
   std::forward_list<species> store;
   std::vector<const species*> fam;
-  get_family(base, fam, store);
+  get_family(*base, fam, store);
   unsigned length;
   unsigned forkcolumn, forkidx;
   auto rows = family_geom(fam, length, forkcolumn, forkidx);
@@ -1031,7 +1031,7 @@ write_mon_page(const species &s){
   std::string script;
   if(!pvp_banned_p(s)){
     std::ostringstream encfamss;
-    encode_name_uri(encfamss, get_base_evolution(s).name);
+    encode_name_uri(encfamss, s.base_evolution()->name);
     const auto encfam = encfamss.str();
     script = ivsearchscript(&encfam);
   }

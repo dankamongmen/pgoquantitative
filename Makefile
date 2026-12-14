@@ -1,6 +1,6 @@
 .DELETE_ON_ERROR:
 .PHONY: all preview testsimul clean test testdb testsimullong testweb testweblong web graphs upload testlowmem
-.DEFAULT_GOAL:=web
+.DEFAULT_GOAL:=test
 
 CPP:=clang++
 CPPFLAGS:=-std=c++23 -Wall -W -Wshadow

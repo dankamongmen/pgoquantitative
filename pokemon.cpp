@@ -4247,3 +4247,15 @@ const char *species::regionstr(species::mon_region monregion){
     default: throw std::exception();
   }
 }
+
+const species *species::base_evolution() const {
+  const auto *root = previous_evolution();
+  while(root){
+    const auto *tmp = root->previous_evolution();
+    if(!tmp){
+      return root;
+    }
+    root = tmp;
+  }
+  return this;
+}
