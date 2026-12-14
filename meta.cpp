@@ -140,13 +140,18 @@ void print_sol_set(std::ostream &fp, const stats &sols){
   link_to_name(fp, sols.s->name, 1, 1);
   fp << "</td><td>";
   sols.emit_config(fp);
+  fp << "</td><td>";
+  fp << sols.cp;
+  fp << "</td><td>";
+  fp << sols.geommean;
   fp << "</td></tr>";
 }
 
 void write_stats(std::ostream &fp, const cup &c, std::vector<const species *> &pop){
+  std::cout << std::fixed << std::setprecision(2);
   fp << "<h2>by stats</h2>";
   fp << "<table class=\"evenshade\" id=\"stats\">";
-  // FIXME table headers
+  fp << "<tr><th/><th>Form</th><th>Config</th><th>CP</th><th>Gmean</th></tr>";
   std::vector<stats> sols;
   leaguestats lstats;
   for(const auto p : pop){
@@ -169,6 +174,7 @@ void write_stats(std::ostream &fp, const cup &c, std::vector<const species *> &p
 }
 
 void write_dras(std::ostream &fp, const std::vector<typing> &typings){
+  std::cout << std::fixed << std::setprecision(3);
   fp << "<h2>by typings</h2>";
   fp << "<table class=\"evenshade\" id=\"typings\">";
   fp << "<tr>";
@@ -224,11 +230,11 @@ int write_format(std::ostream &fp, const cup &c){
 "table#stats tr>:nth-child(1) { text-align: center; }"
 "table#stats tr>:nth-child(2) { text-align: left; }"
 "table#stats tr>:nth-child(3) { text-align: right; }"
+"table#stats tr>:nth-child(n+4) { text-align: right; padding: 0 0 0 1em; }"
 "table#typings tr>:nth-child(n-7) { text-align: center; }"
 "table#typings tr>:nth-child(8) { text-align: right; }"
 "table#typings tr>:nth-child(9) { text-align: left; padding: 0 0 0 1em; }"
 "</style>";
-  std::cout << std::fixed << std::setprecision(3);
   write_header(fp, c.longname, style, 1, "");
   fp << "<h1>" << c.longname << "</h1>";
   tarray intypes, outtypes;
