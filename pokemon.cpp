@@ -5,6 +5,40 @@
 #include <forward_list>
 #include "pokemon.h"
 
+// eternatus is always caught at level 15, and levels beyond 40 do not require
+// any (regular) candy.
+constexpr unsigned eternatus_candy_costs[MAX_HALFLEVEL_BASIC - 50 + 1] = {
+  // 60 for levels 15.5--21
+  60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60,
+  // 90 for levels 21.5--26
+  90, 90, 90, 90, 90, 90, 90, 90, 90, 90,
+  // 120 for levels 26.5--31
+  120, 120, 120, 120, 120, 120, 120, 120, 120, 120,
+  // 175 for levels 31.5--33
+  175, 175, 175, 175,
+  // 225 for levels 33.5--35
+  225, 225, 225, 225,
+  // 300 for levels 35.5--37
+  300, 300, 300, 300,
+  // 375 for levels 37.5--39
+  375, 375, 375, 375,
+  // 890 for levels 39.5--40
+  890, 890,
+};
+
+constexpr unsigned eternatus_xl_candy_costs[20] = {
+  // 100 for levels 40.5--42
+  100, 100, 100, 100,
+  // 200 for levels 42.5--44
+  200, 200, 200, 200,
+  // 400 for levels 44.5--46
+  400, 400, 400, 400,
+  // 635 for levels 46.5--48
+  635, 635, 635, 635,
+  // 890 for levels 48.5--50
+  890, 890, 890, 890,
+};
+
 static const std::vector<species> sdex = {
   // the Seed Pokemon
   {  1, "Bulbasaur", TYPE_GRASS, TYPE_POISON, 118, 111, 128, "",
