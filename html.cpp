@@ -1523,3 +1523,24 @@ int write_family_iv_pages(const species &base, const std::string &prefix){
   }
   return 0;
 }
+
+void html_emit_effectiveness(std::ostream &fp, pgo_types_e t1, pgo_types_e t2){
+  for(int i = -3 ; i < 3 ; ++i){
+    fp << "<td class=\"" << reversecss[i + 3] << "\">";
+    unsigned printed = 0;
+    for(pgo_types_e t = TYPESTART ; t < TYPECOUNT ; ++t){
+      if(typing_relation(t, t1, t2) == i){
+        html_type(fp, t, true);
+        if(++printed % 3 == 0){
+          fp << "<br/>";
+        }else{
+          fp << ' ';
+        }
+      }
+    }
+    if(printed == 0){
+      fp << "X";
+    }
+    fp << "</td>";
+  }
+}

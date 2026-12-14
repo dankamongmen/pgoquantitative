@@ -619,24 +619,7 @@ write_atk_effectiveness(std::ostream &fp, const species &s){
   }
   fp << "</tr>" << std::endl;
   fp << "<tr>";
-  for(int i = -3 ; i < 3 ; ++i){
-    fp << "<td class=\"" << reversecss[i + 3] << "\">";
-    unsigned printed = 0;
-    for(pgo_types_e t = TYPESTART ; t < TYPECOUNT ; ++t){
-      if(typing_relation(t, s.t1, s.t2) == i){
-        html_type(fp, t, true);
-        if(++printed % 3 == 0){
-          fp << "<br/>";
-        }else{
-          fp << ' ';
-        }
-      }
-    }
-    if(printed == 0){
-      fp << "X";
-    }
-    fp << "</td>";
-  }
+  html_emit_effectiveness(fp, s.t1, s.t2);
   fp << "</tr>" << std::endl;
   fp << "<caption>dra: " << calc_dra(s.t1, s.t2) << "</caption>";
   fp << "</table>" << std::endl;

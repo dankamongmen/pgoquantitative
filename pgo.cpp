@@ -958,6 +958,7 @@ void generate_population(const tarray &want, const tarray &exclude,
                          const std::vector<const species *> &informs,
                          const std::vector<const species *> &outforms,
                          const std::vector<species::species_cat> &outcats,
+                         bool (*usable_predicate)(const species &),
                          std::vector<const species *> &pop,
                          std::forward_list<species> &store){
   auto mfind = std::find(outcats.begin(), outcats.end(), species::CAT_MEGA);
@@ -965,16 +966,36 @@ void generate_population(const tarray &want, const tarray &exclude,
   for(auto s = species_begin() ; s != species_end() ; ++s){
     if(std::find(outcats.begin(), outcats.end(), s->category) == outcats.end()){
       if(check_pop_for_form(want, exclude, informs, outforms, *s)){
-        pop.emplace_back(&*s);
+        if(usable_predicate && usable_predicate(*s)){
+          pop.emplace_back(&*s);
+        }
       }
     }
     if(megas){
       for(const auto &m : s->mforms){
         auto &smeg = store.emplace_front(&*s, m);
         if(check_pop_for_form(want, exclude, informs, outforms, smeg)){
-          pop.emplace_back(&smeg);
+          if(usable_predicate && usable_predicate(smeg)){
+            pop.emplace_back(&smeg);
+          }
         }
       }
+    }
+  }
+}
+
+void generate_targtypes(const std::vector<const species *> &pop,
+                        std::vector<std::pair<pgo_types_e, pgo_types_e>> &typepop){
+  for(const auto *s : pop){
+    bool found = false;
+    for(const auto &p : typepop){
+      if((s->t1 == p.first && s->t2 == p.second) || (s->t1 == p.second && s->t2 == p.first)){
+        found = true;
+        break;
+      }
+    }
+    if(!found){
+      typepop.emplace_back(s->t1, s->t2);
     }
   }
 }

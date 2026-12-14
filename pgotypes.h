@@ -1464,7 +1464,8 @@ inline bool usable_in_ml(const species &s){
 // exclude: types to exclude, has priority over want (in)
 // inspec: forms to include, has priority over want+exclude (in)
 // outspec: forms to exclude, has priority over everything (in)
-// outcats: excluded categories (CAT_MEGA is often set)
+// outcats: excluded categories (CAT_MEGA is often set) (in)
+// usable_predicate: just what it sounds like (in)
 // pop: resulting collection of forms (out)
 // store: backing store for pop (out)
 using tarray = std::array<bool, TYPECOUNT>;
@@ -1472,7 +1473,13 @@ void generate_population(const tarray &want, const tarray &exclude,
                          const std::vector<const species *> &informs,
                          const std::vector<const species *> &outforms,
                          const std::vector<species::species_cat> &outcats,
+                         bool (*usable_predicate)(const species &),
                          std::vector<const species *> &pop,
                          std::forward_list<species> &store);
+
+// extract all the typings from the generated population.
+// typepop will be a set of them with no duplicates.
+void generate_targtypes(const std::vector<const species *> &pop,
+                        std::vector<std::pair<pgo_types_e, pgo_types_e>> &typepop);
 
 #endif

@@ -219,25 +219,6 @@ print_participant(const species &s){
   std::cout << std::endl;
 }
 
-// extract all the typings from the generated population.
-// typepop will be a set of them with no duplicates.
-static void
-generate_targtypes(const std::vector<const species *> &pop,
-                   std::vector<std::pair<pgo_types_e, pgo_types_e>> &typepop){
-  for(const auto *s : pop){
-    bool found = false;
-    for(const auto &p : typepop){
-      if((s->t1 == p.first && s->t2 == p.second) || (s->t1 == p.second && s->t2 == p.first)){
-        found = true;
-        break;
-      }
-    }
-    if(!found){
-      typepop.emplace_back(s->t1, s->t2);
-    }
-  }
-}
-
 // print coverset of all specified typings. t is a
 // TYPECOUNT sized vector with 1 for the typings we care about, 0 otherwise.
 static int
@@ -442,7 +423,7 @@ int main(int argc, char* const* argv){
   if(!usemegas){
     outcats.push_back(species::CAT_MEGA);
   }
-  generate_population(kern, outkern, {}, excludelist, outcats, pop, store);
+  generate_population(kern, outkern, {}, excludelist, outcats, nullptr, pop, store);
   generate_targtypes(pop, typepop);
   print_coversets_duals(title, pop, typepop, level, html);
   return EXIT_SUCCESS;

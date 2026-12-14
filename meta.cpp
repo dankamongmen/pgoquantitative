@@ -114,7 +114,83 @@ bool strings_to_specvec(const std::vector<std::string> &strs, std::vector<const 
   return true;
 }
 
+struct typing {
+  pgo_types_e t1, t2;
+  float dra;
+  std::vector<const species *> pop;
+
+  typing(pgo_types_e T1, pgo_types_e T2, const std::vector<const species *> &GenPop) :
+    t1(T1),
+    t2(T2)
+  {
+    dra = calc_dra(t1, t2);
+    for(const auto s : GenPop){
+      if((s->t1 == t1 && s->t2 == t2) || (s->t1 == t2 && s->t2 == t1)){
+        pop.push_back(s);
+      }
+    }
+  }
+};
+
+void write_dras(std::ostream &fp, const std::vector<typing> &typings){
+  fp << "<table class=\"evenshade\" id=\"typings\">";
+  fp << "<tr>";
+  fp << "<th/>";
+  for(int i = -3 ; i < 3 ; ++i){
+    fp << "<th class=\"" << reversecss[i + 3] << "\">" << i << "</th>";
+  }
+  fp << "<th>DRA</th>";
+  fp << "<th>";
+  fp << "Population";
+  fp << "</th>";
+  fp << "</tr>";
+  for(const auto &t : typings){
+    fp << "<tr>";
+    fp << "<td>";
+    html_types(t.t1, t.t2, 1);
+    fp << "</td>";
+    html_emit_effectiveness(fp, t.t1, t.t2);
+    fp << "<td>" << t.dra << "</td>";
+    fp << "<td>";
+    for(const auto s : t.pop){
+      link_to_name(fp, s->name, 1, 1);
+      fp << "<br/>";
+    }
+    fp << "</td>";
+    fp << "</tr>";
+  }
+  fp << "</table>";
+}
+
+void generate_typings(const std::vector<const species *> &pop,
+                      const std::vector<std::pair<pgo_types_e, pgo_types_e>> &targtypings,
+                      std::vector<typing> &typings){
+  for(auto &tt : targtypings){
+    typings.emplace_back(tt.first, tt.second, pop);
+  }
+  std::sort(typings.begin(), typings.end(), [](const typing &lhs, const typing &rhs){
+        if(lhs.dra < rhs.dra){
+          return true;
+        }else if(lhs.dra > rhs.dra){
+          return false;
+        }else if(lhs.t1 < rhs.t1){
+          return true;
+        }else if(lhs.t1 > rhs.t1){
+          return false;
+        }
+        return false;
+      });
+}
+
 int write_format(std::ostream &fp, const cup &c){
+  const std::string style = "<style>"
+"table#typings tr>:nth-child(n-7) { text-align: center; }"
+"table#typings tr>:nth-child(8) { text-align: right; }"
+"table#typings tr>:nth-child(9) { text-align: left; padding: 0 0 0 1em; }"
+"</style>";
+  std::cout << std::fixed << std::setprecision(3);
+  write_header(fp, c.longname, style, 1, "");
+  fp << "<h1>" << c.longname << "</h1>";
   tarray intypes, outtypes;
   vec_to_tarray(c.intypes, intypes, true);
   vec_to_tarray(c.outtypes, outtypes, false);
@@ -128,9 +204,15 @@ int write_format(std::ostream &fp, const cup &c){
   }
   std::vector<const species *> pop;
   std::forward_list<species> store;
-  generate_population(intypes, outtypes, informs, outforms, c.outcats, pop, store);
-  write_header(fp, c.longname, "", 1, "");
-  fp << "popsize: " << pop.size() << std::endl;
+  bool (*usable_pred)(const species &) = c.cpbound == 0 ? usable_in_ml :
+    c.cpbound == ULCPCAP ? usable_in_ul :
+    c.cpbound == GLCPCAP ? usable_in_gl : nullptr;
+  generate_population(intypes, outtypes, informs, outforms, c.outcats, usable_pred, pop, store);
+  std::vector<std::pair<pgo_types_e, pgo_types_e>> targtypings;
+  generate_targtypes(pop, targtypings);
+  std::vector<typing> typings;
+  generate_typings(pop, targtypings, typings);
+  write_dras(fp, typings);
   // FIXME
   write_footer(fp, false);
   return 0;

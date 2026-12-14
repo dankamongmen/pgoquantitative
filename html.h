@@ -311,4 +311,7 @@ int write_family_iv_pages(const species &base, const std::string &prefix);
 // pass nullptr as encfam to remain in the current directory.
 std::string ivsearchscript(const std::string *encfam);
 
+// emit six table cells showing attack effectiveness of each type on this typing
+void html_emit_effectiveness(std::ostream &fp, pgo_types_e t1, pgo_types_e t2);
+
 #endif
