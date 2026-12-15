@@ -966,7 +966,7 @@ void generate_population(const tarray &want, const tarray &exclude,
   for(auto s = species_begin() ; s != species_end() ; ++s){
     if(std::find(outcats.begin(), outcats.end(), s->category) == outcats.end()){
       if(check_pop_for_form(want, exclude, informs, outforms, *s)){
-        if(usable_predicate && usable_predicate(*s)){
+        if(!usable_predicate || usable_predicate(*s)){
           pop.emplace_back(&*s);
         }
       }
@@ -975,7 +975,7 @@ void generate_population(const tarray &want, const tarray &exclude,
       for(const auto &m : s->mforms){
         auto &smeg = store.emplace_front(&*s, m);
         if(check_pop_for_form(want, exclude, informs, outforms, smeg)){
-          if(usable_predicate && usable_predicate(smeg)){
+          if(!usable_predicate || usable_predicate(smeg)){
             pop.emplace_back(&smeg);
           }
         }
