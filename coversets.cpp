@@ -229,7 +229,7 @@ print_coversets_duals(const std::string &title, const std::vector<const species 
   for(int j = 1 ; j <= TYPECOUNT ; ++j){
     int min = gen_coversets(j, tpop, level, setvec);
     if(min){
-      fprintf(stderr, "%d dual coversets of size %d\n", min, j);
+      std::cerr << min << " dual coversets of size " << j << std::endl;
       if(!html){
         for(const auto *s : pop){
           print_participant(*s);
@@ -238,7 +238,7 @@ print_coversets_duals(const std::string &title, const std::vector<const species 
       emit_coversets(setvec, title, pop.size(), html);
       return 0;
     }else{
-      fprintf(stderr, "no dual coversets of size %d\n", j);
+      std::cerr << "no dual coversets of size " << j << std::endl;
     }
   }
   std::cout << "couldn't find coverset" << std::endl;
@@ -255,7 +255,6 @@ usage(const char *argv0){
   std::cerr << " -l type effectiveness filter (default 0)" << std::endl;
   std::cerr << " -h: generate html" << std::endl;
   std::cerr << " -m: allow mega evolutions" << std::endl;
-  std::cerr << " -t charged: require a charged attack of this type" << std::endl;
   exit(EXIT_FAILURE);
 }
 
@@ -318,11 +317,10 @@ lex_typelist(const char* arg, tarray &tlist){
 }
 
 int main(int argc, char* const* argv){
-  tarray kern, outkern{}, reqchargedtype;
+  tarray kern, outkern{};
   const char *title = nullptr;
   const char *argv0 = argv[0];
   bool exclude = false;
-  bool reqcharged = false; // FIXME not yet implemented
   bool usemegas = false;
   bool html = false;
   int level = 0;
@@ -362,17 +360,6 @@ int main(int argc, char* const* argv){
           std::cerr << "invalid level: " << optarg << std::endl;
           usage(argv0); break;
         }
-        break;
-      case 't': // show population members that can use these types of charged attacks
-        fprintf(stderr, "-t is not yet supported\n"); // FIXME
-        if(reqcharged){
-          std::cerr << "can't provide -t twice" << std::endl;
-          usage(argv0); break;
-        }
-        if(lex_typelist(optarg, reqchargedtype)){
-          usage(argv0); break;
-        }
-        reqcharged = true;
         break;
       case 'n':
         if(title){
