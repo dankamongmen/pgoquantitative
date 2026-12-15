@@ -173,6 +173,31 @@ void write_stats(std::ostream &fp, const cup &c, std::vector<const species *> &p
   fp << "</table>";
 }
 
+void write_rankings(std::ostream &fp){
+  std::cout << std::fixed << std::setprecision(3);
+  fp << "<h2>rankings</h2>";
+  fp << "<table class=\"evenshade\" id=\"rankings\">";
+  // FIXME
+  fp << "</table>";
+}
+
+void write_saras(std::ostream &fp, const std::vector<const species *> &pop){
+  std::cout << std::fixed << std::setprecision(3);
+  fp << "<h2>by type effectiveness</h2>";
+  fp << "<table class=\"evenshade\" id=\"saras\">";
+  fp << "<tr>";
+  fp << "<th/>";
+  for(int i = -3 ; i < 3 ; ++i){
+    fp << "<th class=\"" << reversecss[i + 3] << "\">" << i << "</th>";
+  }
+  fp << "<th>mARA</th>";
+  fp << "<th>smARA</th>";
+  fp << "<th>Population</th>";
+  fp << "</tr>";
+  // FIXME
+  fp << "</table>";
+}
+
 void write_dras(std::ostream &fp, const std::vector<typing> &typings){
   std::cout << std::fixed << std::setprecision(3);
   fp << "<h2>by typings</h2>";
@@ -227,6 +252,7 @@ void generate_typings(const std::vector<const species *> &pop,
 
 int write_format(std::ostream &fp, const cup &c){
   const std::string style = "<style>"
+"table#rankings tr>:nth-child(1) { text-align: center; }"
 "table#stats tr>:nth-child(1) { text-align: center; }"
 "table#stats tr>:nth-child(2) { text-align: left; }"
 "table#stats tr>:nth-child(3) { text-align: right; }"
@@ -234,6 +260,10 @@ int write_format(std::ostream &fp, const cup &c){
 "table#typings tr>:nth-child(n-7) { text-align: center; }"
 "table#typings tr>:nth-child(8) { text-align: right; }"
 "table#typings tr>:nth-child(9) { text-align: left; padding: 0 0 0 1em; }"
+"table#saras tr>:nth-child(n-7) { text-align: center; }"
+"table#saras tr>:nth-child(8) { text-align: right; }"
+"table#saras tr>:nth-child(9) { text-align: right; }"
+"table#saras tr>:nth-child(10) { text-align: left; padding: 0 0 0 1em; }"
 "</style>";
   write_header(fp, c.longname, style, 1, "");
   fp << "<h1>" << c.longname << "</h1>";
@@ -260,7 +290,8 @@ int write_format(std::ostream &fp, const cup &c){
   std::vector<typing> typings;
   generate_typings(pop, targtypings, typings);
   write_dras(fp, typings);
-  // FIXME
+  write_saras(fp, pop);
+  write_rankings(fp);
   write_footer(fp, false);
   return 0;
 }
