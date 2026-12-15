@@ -1270,20 +1270,14 @@ private:
 
 };
 
-// build the 155 diadic typings or the 18 monotypes
+// build the 155 diadic typings
 static inline void
-build_tsets(std::vector<typeset> &tsets, bool monomode){
+build_tsets(std::vector<typeset> &tsets){
   for(pgo_types_e t0 = TYPESTART ; t0 < TYPECOUNT ; ++t0){
     pgo_types_e lbound, ubound;
-    if(monomode){
-      lbound = t0;
-      ubound = t0;
-      ++ubound;
-    }else{
-      lbound = t0;
-      ++lbound;
-      ubound = TYPECOUNT;
-    }
+    lbound = t0;
+    ++lbound;
+    ubound = TYPECOUNT;
     for(pgo_types_e t1 = lbound ; t1 < ubound ; ++t1){
       tsets.emplace_back(t0, t1, TYPECOUNT, TYPECOUNT, TYPECOUNT);
     }

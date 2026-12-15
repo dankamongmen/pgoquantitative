@@ -492,10 +492,6 @@ $(OUT)/%.tex: $(OUT)/%
 	@mkdir -p $(@D)
 	$(<) > $@
 
-$(DUALCHARGEDTEX): $(DUALCHARGED)
-	@mkdir -p $(@D)
-	$(<) d > $@
-
 $(BREAKPOINTSDAT): $(basename $(BREAKPOINTSDAT))
 	@mkdir -p $(@D)
 	$< clodsire max "poison sting" "megahorn/earthquake" \

@@ -2,26 +2,18 @@
 
 [[noreturn]] static void
 usage(const char *a0){
-  fprintf(stderr, "usage: %s m | d\n", a0);
+  fprintf(stderr, "usage: %s\n", a0);
   exit(EXIT_FAILURE);
 }
 
 // this misnamed program generates either a longtable of all pairs of types
 // and their ARAs ('d'), or a regular table of all types and their ARAs ('m')
 int main(int argc, char **argv){
-  if(argc != 2){
-    usage(argv[0]);
-  }
-  bool monomode;
-  if(strcmp(argv[1], "m") == 0){
-    monomode = true;
-  }else if(strcmp(argv[1], "d") == 0){
-    monomode = false;
-  }else{
+  if(argc != 1){
     usage(argv[0]);
   }
   std::vector<typeset> tsets;
-  build_tsets(tsets, monomode);
+  build_tsets(tsets);
   std::sort(tsets.begin(), tsets.end(), std::greater<typeset>());
   printf("\\begingroup\\footnotesize");
   printf("\\begin{longtable}{crrrrrrrr}\\footnotesize");
