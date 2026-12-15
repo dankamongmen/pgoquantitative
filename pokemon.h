@@ -921,6 +921,8 @@ static const attack ATK_Weather_Ball_Normal{ "Weather Ball", TYPE_NORMAL, 60, -3
 	60, 33, 3, false, };
 static const attack ATK_Weather_Ball_Water{ "Weather Ball 🌊", TYPE_WATER, 60, -35, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	55, 33, 3, false, };
+static const attack ATK_Weather_Ball_Plus{ "Weather Ball+", TYPE_ICE, 50, -35, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	125, 100, 3, false, };
 static const attack ATK_Wild_Charge{ "Wild Charge", TYPE_ELECTRIC, 100, -45, 0, 0, 1000, 0, 0, 0, -2, 0, 0,
 	90, 50, 5, false, };
 static const attack ATK_Wildbolt_Storm{ "Wildbolt Storm", TYPE_ELECTRIC, 70, -45, 0, 0, 0, 1000, 0, 0, 0, -1, 0,

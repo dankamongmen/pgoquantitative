@@ -2004,8 +2004,7 @@ static const std::vector<species> sdex = {
   {  478, "Froslass", TYPE_ICE, TYPE_GHOST, 171, 150, 172, "Snorunt",
 		{ &ATK_Powder_Snow, &ATK_Hex, &ATK_Shadow_Ball, &ATK_Avalanche, &ATK_Crunch, &ATK_Triple_Axel, },
 		true, true, 0, { }, species::CAT_NORMAL, 50, species::EVOL_SINNOHSTONE, species::REGION_ALL, 0,
-    // FIXME verify stats and mega cost. gets Weather Ball Ice+
-    { { "Mega Froslass", TYPE_ICE, TYPE_GHOST, 289, 194, 172, 200, nullptr, }, }, },
+    { { "Mega Froslass", TYPE_ICE, TYPE_GHOST, 289, 194, 172, 200, &ATK_Weather_Ball_Plus, }, }, },
   {  479, "Rotom", TYPE_ELECTRIC, TYPE_GHOST, 185, 159, 137, "",
 		{ &ATK_Thunder_Shock, &ATK_Astonish, &ATK_Ominous_Wind, &ATK_Thunder, &ATK_Thunderbolt, },
 		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
