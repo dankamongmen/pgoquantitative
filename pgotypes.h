@@ -1272,6 +1272,9 @@ private:
 
 };
 
+// build all attack sets effected by the population iterated over through begin..end.
+void build_pop_typesets(speciesit begin, speciesit end, std::vector<typeset> &tsets);
+
 // return count of shadow forms and shadow forms with normal type
 static inline unsigned
 shadow_count(unsigned* shadnormals){
@@ -1463,19 +1466,17 @@ inline bool usable_in_ml(const species &s){
 // outcats: excluded categories (CAT_MEGA is often set) (in)
 // usable_predicate: just what it sounds like (in)
 // pop: resulting collection of forms (out)
-// store: backing store for pop (out)
 using tarray = std::array<bool, TYPECOUNT>;
 void generate_population(const tarray &want, const tarray &exclude,
                          const std::vector<const species *> &informs,
                          const std::vector<const species *> &outforms,
                          const std::vector<species::species_cat> &outcats,
                          bool (*usable_predicate)(const species &),
-                         std::vector<const species *> &pop,
-                         std::forward_list<species> &store);
+                         std::vector<species> &pop);
 
 // extract all the typings from the generated population.
 // typepop will be a set of them with no duplicates.
-void generate_targtypes(const std::vector<const species *> &pop,
+void generate_targtypes(const std::vector<species> &pop,
                         std::vector<std::pair<pgo_types_e, pgo_types_e>> &typepop);
 
 #endif

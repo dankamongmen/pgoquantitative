@@ -117,15 +117,15 @@ bool strings_to_specvec(const std::vector<std::string> &strs, std::vector<const 
 struct typing {
   pgo_types_e t1, t2;
   float dra;
-  std::vector<const species *> pop;
+  std::vector<species> pop;
 
-  typing(pgo_types_e T1, pgo_types_e T2, const std::vector<const species *> &GenPop) :
+  typing(pgo_types_e T1, pgo_types_e T2, const std::vector<species> &GenPop) :
     t1(T1),
     t2(T2)
   {
     dra = calc_dra(t1, t2);
-    for(const auto s : GenPop){
-      if((s->t1 == t1 && s->t2 == t2) || (s->t1 == t2 && s->t2 == t1)){
+    for(const auto &s : GenPop){
+      if((s.t1 == t1 && s.t2 == t2) || (s.t1 == t2 && s.t2 == t1)){
         pop.push_back(s);
       }
     }
@@ -147,15 +147,15 @@ void print_sol_set(std::ostream &fp, const stats &sols){
   fp << "</td></tr>";
 }
 
-void write_stats(std::ostream &fp, const cup &c, std::vector<const species *> &pop){
+void write_stats(std::ostream &fp, const cup &c, std::vector<species> &pop){
   std::cout << std::fixed << std::setprecision(2);
   fp << "<h2>by stats</h2>";
   fp << "<table class=\"evenshade\" id=\"stats\">";
   fp << "<tr><th/><th>Form</th><th>Config</th><th>CP</th><th>Gmean</th></tr>";
   std::vector<stats> sols;
   leaguestats lstats;
-  for(const auto p : pop){
-    auto s = find_optimal_set(*p, c.cpbound, 0, false, calc_pok_sprod);
+  for(const auto &p : pop){
+    auto s = find_optimal_set(p, c.cpbound, 0, false, calc_pok_sprod);
     sols.push_back(*s);
     delete s;
   }
@@ -181,8 +181,11 @@ void write_rankings(std::ostream &fp){
   fp << "</table>";
 }
 
-void write_saras(std::ostream &fp, const std::vector<const species *> &pop){
+void write_saras(std::ostream &fp, const std::vector<species> &pop){
   std::cout << std::fixed << std::setprecision(3);
+  std::vector<typeset> tsets;
+  build_pop_typesets(pop.begin(), pop.end(), tsets);
+  std::sort(tsets.begin(), tsets.end(), std::greater<typeset>());
   fp << "<h2>by type effectiveness</h2>";
   fp << "<table class=\"evenshade\" id=\"saras\">";
   fp << "<tr>";
@@ -194,7 +197,9 @@ void write_saras(std::ostream &fp, const std::vector<const species *> &pop){
   fp << "<th>smARA</th>";
   fp << "<th>Population</th>";
   fp << "</tr>";
-  // FIXME
+  for(const auto &t : tsets){
+    t.emit_with_pop(fp, 1, 1);
+  }
   fp << "</table>";
 }
 
@@ -220,8 +225,8 @@ void write_dras(std::ostream &fp, const std::vector<typing> &typings){
     html_emit_effectiveness(fp, t.t1, t.t2);
     fp << "<td>" << t.dra << "</td>";
     fp << "<td>";
-    for(const auto s : t.pop){
-      link_to_name(fp, s->name, 1, 1);
+    for(const auto &s : t.pop){
+      link_to_name(fp, s.name, 1, 1);
       fp << "<br/>";
     }
     fp << "</td>";
@@ -230,7 +235,7 @@ void write_dras(std::ostream &fp, const std::vector<typing> &typings){
   fp << "</table>";
 }
 
-void generate_typings(const std::vector<const species *> &pop,
+void generate_typings(const std::vector<species> &pop,
                       const std::vector<std::pair<pgo_types_e, pgo_types_e>> &targtypings,
                       std::vector<typing> &typings){
   for(auto &tt : targtypings){
@@ -252,6 +257,7 @@ void generate_typings(const std::vector<const species *> &pop,
 
 int write_format(std::ostream &fp, const cup &c){
   const std::string style = "<style>"
+"a { white-space: nowrap; }"
 "table#rankings tr>:nth-child(1) { text-align: center; }"
 "table#stats tr>:nth-child(1) { text-align: center; }"
 "table#stats tr>:nth-child(2) { text-align: left; }"
@@ -260,9 +266,10 @@ int write_format(std::ostream &fp, const cup &c){
 "table#typings tr>:nth-child(n-7) { text-align: center; }"
 "table#typings tr>:nth-child(8) { text-align: right; }"
 "table#typings tr>:nth-child(9) { text-align: left; padding: 0 0 0 1em; }"
-"table#saras tr>:nth-child(n-7) { text-align: center; }"
-"table#saras tr>:nth-child(8) { text-align: right; }"
-"table#saras tr>:nth-child(9) { text-align: right; }"
+"table#saras tr>:nth-child(1) { white-space: nowrap; text-align: center; }"
+"table#saras tr>:nth-child(n+2):nth-child(-n+7) { text-align: right; padding: 0 0 0 1em; }"
+"table#saras tr>:nth-child(8) { text-align: right; padding: 0 0 0 1em; }"
+"table#saras tr>:nth-child(9) { text-align: right; padding: 0 0 0 1em; }"
 "table#saras tr>:nth-child(10) { text-align: left; padding: 0 0 0 1em; }"
 "</style>";
   write_header(fp, c.longname, style, 1, "");
@@ -278,12 +285,11 @@ int write_format(std::ostream &fp, const cup &c){
   if(!strings_to_specvec(c.outforms, outforms)){
     return -1;
   }
-  std::vector<const species *> pop;
-  std::forward_list<species> store;
+  std::vector<species> pop;
   bool (*usable_pred)(const species &) = c.cpbound == 0 ? usable_in_ml :
     c.cpbound == ULCPCAP ? usable_in_ul :
     c.cpbound == GLCPCAP ? usable_in_gl : nullptr;
-  generate_population(intypes, outtypes, informs, outforms, c.outcats, usable_pred, pop, store);
+  generate_population(intypes, outtypes, informs, outforms, c.outcats, usable_pred, pop);
   write_stats(fp, c, pop);
   std::vector<std::pair<pgo_types_e, pgo_types_e>> targtypings;
   generate_targtypes(pop, targtypings);

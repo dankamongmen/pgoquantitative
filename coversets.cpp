@@ -222,7 +222,7 @@ print_participant(const species &s){
 // print coverset of all specified typings. t is a
 // TYPECOUNT sized vector with 1 for the typings we care about, 0 otherwise.
 static int
-print_coversets_duals(const std::string &title, const std::vector<const species *> &pop,
+print_coversets_duals(const std::string &title, const std::vector<species> &pop,
                       const std::vector<std::pair<pgo_types_e, pgo_types_e>> &tpop,
                       int level, bool html){
   std::vector<tarray> setvec;
@@ -231,8 +231,8 @@ print_coversets_duals(const std::string &title, const std::vector<const species 
     if(min){
       std::cerr << min << " dual coversets of size " << j << std::endl;
       if(!html){
-        for(const auto *s : pop){
-          print_participant(*s);
+        for(const auto &s : pop){
+          print_participant(s);
         }
       }
       emit_coversets(setvec, title, pop.size(), html);
@@ -403,14 +403,13 @@ int main(int argc, char* const* argv){
   if(!title){
     title = "Custom";
   }
-  std::forward_list<species> store;
-  std::vector<const species *> pop;
+  std::vector<species> pop;
   std::vector<std::pair<pgo_types_e, pgo_types_e>> typepop;
   std::vector<species::species_cat> outcats{};
   if(!usemegas){
     outcats.push_back(species::CAT_MEGA);
   }
-  generate_population(kern, outkern, {}, excludelist, outcats, nullptr, pop, store);
+  generate_population(kern, outkern, {}, excludelist, outcats, nullptr, pop);
   generate_targtypes(pop, typepop);
   print_coversets_duals(title, pop, typepop, level, html);
   return EXIT_SUCCESS;
