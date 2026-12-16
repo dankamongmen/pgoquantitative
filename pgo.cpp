@@ -354,6 +354,14 @@ bool pvp_banned_p(const species &s){
   return false;
 }
 
+// is the form banned from all Nx1?
+bool pve_banned_p(const species &s){
+  if(!battle_forms(s).empty()){
+    return true;
+  }
+  return false;
+}
+
 bool plus_attack_p(const attack &a){
   if(a.name.back() == '+'){
     return true;

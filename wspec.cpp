@@ -1013,6 +1013,7 @@ write_mon_page(const species &s){
   fp << std::setprecision(3);
   std::string script;
   if(!pvp_banned_p(s)){
+    // FIXME strip leading GMax!
     std::ostringstream encfamss;
     encode_name_uri(encfamss, s.base_evolution()->name);
     const auto encfam = encfamss.str();
@@ -1038,12 +1039,16 @@ write_mon_page(const species &s){
   if(!pvp_banned_p(s)){
     write_mon_attacks_3x3(fp, s, atks);
   }
-  write_mon_attacks_nx1(fp, s, atks);
+  if(!pve_banned_p(s)){
+    write_mon_attacks_nx1(fp, s, atks);
+  }
   write_mon_apairs(fp, s);
   if(!pvp_banned_p(s)){
     write_iv_tables(fp, s);
   }
-  write_counters(fp, s);
+  if(!pve_banned_p(s)){
+    write_counters(fp, s);
+  }
   if(!pvp_banned_p(s)){
     write_pacing_charts(fp, s);
   }

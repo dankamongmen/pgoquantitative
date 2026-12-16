@@ -1364,6 +1364,7 @@ struct maxcandidate {
 };
 
 bool pvp_banned_p(const species &s);
+bool pve_banned_p(const species &s);
 void emit_max_cand(const maxcandidate& c, unsigned maxp);
 void print_species_latex(const species &s, bool overzoom, bool bg, bool mainform);
 void filter_by_types(int t1, int t2, bool overzoom, bool mainform);
