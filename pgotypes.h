@@ -1516,4 +1516,7 @@ void generate_population(const tarray &want, const tarray &exclude,
 void generate_targtypes(speciesit begin, speciesit end,
                         std::vector<std::pair<pgo_types_e, pgo_types_e>> &typepop);
 
+bool compute_coversets(const std::vector<std::pair<pgo_types_e, pgo_types_e>> &tpop, int level,
+                       std::vector<std::vector<pgo_types_e>> &out);
+
 #endif

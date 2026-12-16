@@ -3,8 +3,6 @@
 #include <memory>
 #include <algorithm>
 
-using typingvec = std::vector<std::pair<pgo_types_e, pgo_types_e>>;
-
 // coverset detection algorithm:
 //
 // generate all typings in the population
@@ -39,58 +37,6 @@ emit_coverset(const std::vector<pgo_types_e> &tocc, int setidx, bool html){
   }
 }
 
-// sort the coversets so that the most common types are to the left and ideally
-// in a single column. in particular, any type that shows up in all the coversets
-// must be in the same column in all of them.
-// out is a set of size equal to tarrays, but vectors of types having size equal
-// to the coverset size (i.e. number of occupied elements in the tarrays), sorted.
-// at the conclusion, out is populated, and tarrays is reset to all 0s.
-static void
-organize_coversets(std::vector<tarray> &tarrays, std::vector<std::vector<pgo_types_e>> &out){
-  int counts[TYPECOUNT]{};
-  int maxcount = 0; // count of whichever type shows up the most, <= tarrays.size
-  pgo_types_e bigtype = TYPECOUNT; // type corresponding to maxcount
-  unsigned setsize = 0;
-  for(const auto &t : tarrays){
-    for(pgo_types_e p = TYPESTART ; p < TYPECOUNT ; ++p){
-      if(t[p]){
-        ++setsize;
-        if(++counts[p] > maxcount){
-          maxcount = counts[p];
-          bigtype = p;
-        }
-      }
-    }
-  }
-  if(!setsize){
-    std::cerr << "coversets were empty" << std::endl;
-    throw std::exception();
-  }
-  if(setsize % tarrays.size()){
-    std::cerr << "coversets varied in size" << std::endl;
-    throw std::exception();
-  }
-  setsize /= tarrays.size();
-  // bubble each column. first will be bigtype.
-  while(bigtype != TYPECOUNT){
-//std::cerr << tname_capitalized(bigtype) << " count: " << counts[bigtype] << std::endl;
-    for(unsigned i = 0 ; i < tarrays.size() ; ++i){
-      if(tarrays[i][bigtype]){
-        out[i].push_back(bigtype);
-      }
-    }
-    counts[bigtype] = 0;
-    maxcount = 0;
-    bigtype = TYPECOUNT;
-    for(pgo_types_e p = TYPESTART ; p < TYPECOUNT ; ++p){
-      if(counts[p] > maxcount){
-        maxcount = counts[p];
-        bigtype = p;
-      }
-    }
-  }
-}
-
 static void
 emit_coversets(std::vector<std::vector<pgo_types_e>> &setvec, const std::string &title, unsigned pop, bool html){
   if(html){
@@ -108,63 +54,6 @@ emit_coversets(std::vector<std::vector<pgo_types_e>> &setvec, const std::string 
   if(html){
     std::cout << "</table>" << std::endl;
   }
-}
-
-// level is the filter of effectiveness -- we must be greater
-// tocc: TYPECOUNT-sized vector of ints -- our attacking types
-//  print tocc iff it covers tvec
-// tvec is a v-sized vector of 2-vectors of ints (2v total elements) -- our target typings
-//  if the first int is TYPECOUNT, it's not populated (we don't care)
-//  we must cover each valid typing at level + 1
-static int
-print_coverset(const tarray &tocc, const typingvec &tvec, int level,
-               std::vector<tarray> &setvec){
-  for(unsigned i = 0 ; i < tvec.size() ; ++i){
-    if(tvec[i].first != TYPECOUNT){ // it's populated; ensure we cover
-      int covered = 0;
-      for(pgo_types_e j = TYPESTART ; j < TYPECOUNT ; ++j){
-        if(tocc[j]){ // we have this attacking type; check the typing relation
-          int tr = typing_relation(j, tvec[i].first, tvec[i].second);
-          if(tr > level){
-            covered = 1;
-            break;
-          }
-        }
-      }
-      if(!covered){
-        return 0;
-      }
-    }
-  }
-  // we found a coverset, yay
-  setvec.emplace_back(tocc);
-  return 1;
-}
-
-// we are placing n 1s among the last m slots of tocc
-static int
-place_n_in_m(int n, int m, const tarray &tocc, const typingvec &tvec,
-             int level, std::vector<tarray> &setvec){
-  tarray tcopy(tocc);
-  // base case m == 1
-  if(m == 1){
-    if(n){
-      tcopy[TYPECOUNT - m] = 1;
-    }
-    int r = print_coverset(tcopy, tvec, level, setvec);
-    return r;
-  }
-  int ret = 0;
-  // test with our bit off unless we must place this bit
-  if(n < m){
-    ret += place_n_in_m(n, m - 1, tcopy, tvec, level, setvec);
-  }
-  // test with our bit on if we have a bit to place
-  if(n){
-    tcopy[TYPECOUNT - m] = 1;
-    ret += place_n_in_m(n - 1, m - 1, tcopy, tvec, level, setvec);
-  }
-  return ret;
 }
 
 static void
@@ -193,19 +82,6 @@ print_participant_attacks(const species &s, bool fast){
   }
 }
 
-bool compute_coversets(const typingvec &tpop, int level, std::vector<tarray> &setvec){
-  for(int j = 1 ; j <= TYPECOUNT ; ++j){
-    // generate the sets of size j or less which cover the specified vector
-    tarray tocc{};
-    if(place_n_in_m(j, TYPECOUNT, tocc, tpop, level, setvec)){
-      return true;
-    }else{
-      std::cerr << "no dual coversets of size " << j << std::endl;
-    }
-  }
-  return false;
-}
-
 static void
 print_participant(const species &s){
   std::cout << " " << s.name << " (" << tname_capitalized(s.t1);
@@ -225,19 +101,17 @@ static int
 print_coversets_duals(const std::string &title, const std::vector<species> &pop,
                       const std::vector<std::pair<pgo_types_e, pgo_types_e>> &tpop,
                       int level, bool html){
-  std::vector<tarray> setvec;
-  if(!compute_coversets(tpop, level, setvec)){
+  std::vector<std::vector<pgo_types_e>> out;
+  if(!compute_coversets(tpop, level, out)){
     std::cerr << "couldn't find coverset" << std::endl;
     return -1;
   }
-  std::cerr << setvec.size() << " dual coversets of size " << setvec[0].size() << std::endl;
+  std::cerr << out.size() << " dual coversets of size " << out[0].size() << std::endl;
   if(!html){
     for(const auto &s : pop){
       print_participant(s);
     }
   }
-  std::vector<std::vector<pgo_types_e>> out(setvec.size());
-  organize_coversets(setvec, out);
   emit_coversets(out, title, pop.size(), html);
   return 0;
 }
