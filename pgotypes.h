@@ -1209,7 +1209,10 @@ struct typeset {
           }
           if((m.t1 == tt0 && m.t2 == tt1) || (m.t2 == tt0 && m.t1 == tt1)
               || (s->t1 == tt0 && tt1 == TYPECOUNT) || (tt0 == TYPECOUNT)){
-            learnpopm.emplace_back(&m);
+            // need to ensure this derived mega is actually in our population
+            if(std::find_if(begin, end, [=](const species &s){ return s.name == m.name; }) != end){
+              learnpopm.emplace_back(&m);
+            }
           }
         }
       }

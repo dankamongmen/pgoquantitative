@@ -1,9 +1,20 @@
 #include "html.h"
 #include <set>
 
+void species_with_megas(std::vector<species> &pop){
+  for(auto s = species_begin() ; s != species_end() ; ++s){
+    pop.push_back(*s);
+    for(const auto &m : s->mforms){
+      pop.emplace_back(&*s, m);
+    }
+  }
+}
+
 int main(){
   std::vector<typeset> tsets;
-  build_pop_typesets(species_begin(), species_end(), tsets, {});
+  std::vector<species> megapop;
+  species_with_megas(megapop);
+  build_pop_typesets(megapop.begin(), megapop.end(), tsets, {});
   std::sort(tsets.begin(), tsets.end(), std::greater<typeset>());
   combine_typesets(tsets);
   std::cout << std::fixed << std::setprecision(3);

@@ -16,7 +16,7 @@ build_tsets(std::vector<typeset> &tsets){
     ubound = TYPECOUNT;
     for(pgo_types_e t1 = lbound ; t1 < ubound ; ++t1){
       tsets.emplace_back(t0, t1, TYPECOUNT, TYPECOUNT, TYPECOUNT,
-                         species_begin(), species_end());
+                         species_begin(), species_end(), std::vector<typing>());
     }
   }
 }
