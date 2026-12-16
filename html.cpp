@@ -637,7 +637,7 @@ void typeset::emitcore(std::ostream &fp, bool pdir) const {
   }
   fp << "</td>";
   for(unsigned i = 0 ; i < sizeof(totals) / sizeof(*totals) ; ++i){
-    fp << "<td>";
+    fp << "<td class=\"" << css[i] << "\">";
     if(totals[i]){
       fp << totals[i];
     }

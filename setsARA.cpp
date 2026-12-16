@@ -10,12 +10,9 @@ int main(){
   std::cout << "<table class=\"evenshade\" id=\"setsara\">" << std::endl;
   std::cout << "<tr>";
   std::cout << "<th/>";
-  std::cout << "<th>E<sub>-3</sub></th>";
-  std::cout << "<th>E<sub>-2</sub></th>";
-  std::cout << "<th>E<sub>-1</sub></th>";
-  std::cout << "<th>E<sub>0</sub></th>";
-  std::cout << "<th>E<sub>1</sub></th>";
-  std::cout << "<th>E<sub>2</sub></th>";
+  for(int i = -3 ; i < 3 ; ++i){
+    std::cout << "<th class=\"" << css[i + 3] << "\">" << i << "</th>";
+  }
   std::cout << "<th>ARA</th>";
   std::cout << "<th>sARA</th>";
   std::cout << "<th style=\"width: 80%\">Pop</th>";

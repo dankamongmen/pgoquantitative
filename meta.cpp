@@ -192,7 +192,7 @@ void write_saras(std::ostream &fp, const std::vector<species> &pop){
   fp << "<tr>";
   fp << "<th/>";
   for(int i = -3 ; i < 3 ; ++i){
-    fp << "<th class=\"" << reversecss[i + 3] << "\">" << i << "</th>";
+    fp << "<th class=\"" << css[i + 3] << "\">" << i << "</th>";
   }
   fp << "<th>mARA</th>";
   fp << "<th>smARA</th>";
