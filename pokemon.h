@@ -1217,8 +1217,10 @@ struct species {
 
 };
 
-std::vector<species>::const_iterator species_begin(void);
-std::vector<species>::const_iterator species_end(void);
+using speciesit = std::vector<species>::const_iterator;
+
+speciesit species_begin(void);
+speciesit species_end(void);
 
 // the behemoth blade adventure effect boosts max battle attacks by 5%, and
 // raid attacks by 10%.

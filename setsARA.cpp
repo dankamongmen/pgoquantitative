@@ -24,7 +24,7 @@ void split_tset(std::vector<typeset> &tsets, const typeset &t){
 
 // build the 171 typesets. for each one, generate the typeset having wildcard
 // typing. then break it down into distinct typings so we have accurate sARAs.
-void build_tsets_full(std::vector<typeset> &tsets){
+void build_pop_typesets(std::vector<typeset> &tsets){
   // first, build the 171 functionally distinct typings of 1 or 2 types...
   for(pgo_types_e t0 = TYPESTART ; t0 < TYPECOUNT ; ++t0){
     for(pgo_types_e t1 = t0 ; t1 < TYPECOUNT ; ++t1){
@@ -44,7 +44,7 @@ void build_tsets_full(std::vector<typeset> &tsets){
 
 int main(){
   std::vector<typeset> tsets;
-  build_tsets_full(tsets);
+  build_pop_typesets(tsets);
   std::sort(tsets.begin(), tsets.end(), std::greater<typeset>());
   bool removed;
   do{
