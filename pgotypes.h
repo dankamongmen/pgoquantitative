@@ -1275,6 +1275,9 @@ private:
 // build all attack sets effected by the population iterated over through begin..end.
 void build_pop_typesets(speciesit begin, speciesit end, std::vector<typeset> &tsets);
 
+// combine typesets having the same effectiveness tables.
+void combine_typesets(std::vector<typeset> &tsets);
+
 // return count of shadow forms and shadow forms with normal type
 static inline unsigned
 shadow_count(unsigned* shadnormals){

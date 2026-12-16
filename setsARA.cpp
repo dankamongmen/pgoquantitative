@@ -5,30 +5,7 @@ int main(){
   std::vector<typeset> tsets;
   build_pop_typesets(species_begin(), species_end(), tsets);
   std::sort(tsets.begin(), tsets.end(), std::greater<typeset>());
-  bool removed;
-  do{
-    removed = false;
-    auto t = tsets.begin();
-    while(tsets.size() > 1 && t != tsets.end()){
-      auto tnext = t + 1;
-      if(tnext != tsets.end() && *t == *tnext){
-        for(const auto s : tnext->learnpop){
-          if(std::find(t->learnpop.begin(), t->learnpop.end(), s) == t->learnpop.end()){
-            t->learnpop.push_back(s);
-          }
-        }
-        for(const auto &m : tnext->learnpopm){
-          if(std::find(t->learnpopm.begin(), t->learnpopm.end(), m) == t->learnpopm.end()){
-            t->learnpopm.push_back(m);
-          }
-        }
-        tsets.erase(tnext);
-        removed = true;
-        break;
-      }
-      ++t;
-    }
-  }while(removed);
+  combine_typesets(tsets);
   std::cout << std::fixed << std::setprecision(3);
   std::cout << "<table class=\"evenshade\" id=\"setsara\">" << std::endl;
   std::cout << "<tr>";

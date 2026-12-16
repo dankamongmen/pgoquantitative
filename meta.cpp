@@ -186,6 +186,7 @@ void write_saras(std::ostream &fp, const std::vector<species> &pop){
   std::vector<typeset> tsets;
   build_pop_typesets(pop.begin(), pop.end(), tsets);
   std::sort(tsets.begin(), tsets.end(), std::greater<typeset>());
+  combine_typesets(tsets);
   fp << "<h2>by type effectiveness</h2>";
   fp << "<table class=\"evenshade\" id=\"saras\">";
   fp << "<tr>";
