@@ -1013,14 +1013,16 @@ void stats::emit_config(std::ostream &fp) const {
 }
 
 // split t up into distinct typing populations
-void split_tset(std::vector<typeset> &tsets, const typeset &t, speciesit begin, speciesit end){
+void split_tset(std::vector<typeset> &tsets, const typeset &t,
+                speciesit begin, speciesit end,
+                const std::vector<typing> &typings){
   std::set<std::pair<pgo_types_e, pgo_types_e>> pops;
   for(const auto *s : t.learnpop){
     std::pair<pgo_types_e, pgo_types_e> p0{s->t1, s->t2};
     std::pair<pgo_types_e, pgo_types_e> p1{s->t2, s->t1};
     if(pops.find(p0) == pops.end() && pops.find(p1) == pops.end()){
       pops.emplace(s->t1, s->t2);
-      tsets.emplace_back(t.t0, t.t1, t.plustype, s->t1, s->t2, begin, end);
+      tsets.emplace_back(t.t0, t.t1, t.plustype, s->t1, s->t2, begin, end, typings);
     }
   }
   for(const auto m : t.learnpopm){
@@ -1028,22 +1030,23 @@ void split_tset(std::vector<typeset> &tsets, const typeset &t, speciesit begin, 
     std::pair<pgo_types_e, pgo_types_e> p1{m->t2, m->t1};
     if(pops.find(p0) == pops.end() && pops.find(p1) == pops.end()){
       pops.emplace(m->t1, m->t2);
-      tsets.emplace_back(t.t0, t.t1, t.plustype, m->t1, m->t2, begin, end);
+      tsets.emplace_back(t.t0, t.t1, t.plustype, m->t1, m->t2, begin, end, typings);
     }
   }
 }
 
-void build_pop_typesets(speciesit begin, speciesit end, std::vector<typeset> &tsets){
+void build_pop_typesets(speciesit begin, speciesit end, std::vector<typeset> &tsets,
+                        const std::vector<typing> &typings){
   // first, build the 171 functionally distinct typings of 1 or 2 types...
   for(pgo_types_e t0 = TYPESTART ; t0 < TYPECOUNT ; ++t0){
     for(pgo_types_e t1 = t0 ; t1 < TYPECOUNT ; ++t1){
-      typeset t{t0, t1, TYPECOUNT, TYPECOUNT, TYPECOUNT, begin, end};
-      split_tset(tsets, t, begin, end);
+      typeset t{t0, t1, TYPECOUNT, TYPECOUNT, TYPECOUNT, begin, end, typings};
+      split_tset(tsets, t, begin, end, typings);
       if(t1 != t0){
         for(pgo_types_e plust = TYPESTART ; plust < TYPECOUNT ; ++plust){
           if(plust != t0 && plust != t1){
-            typeset mt{t0, t1, plust, TYPECOUNT, TYPECOUNT, begin, end};
-            split_tset(tsets, mt, begin, end);
+            typeset mt{t0, t1, plust, TYPECOUNT, TYPECOUNT, begin, end, typings};
+            split_tset(tsets, mt, begin, end, typings);
           }
         }
       }
@@ -1051,73 +1054,80 @@ void build_pop_typesets(speciesit begin, speciesit end, std::vector<typeset> &ts
   }
 }
 
-float calc_ara(pgo_types_e t0, pgo_types_e t1, pgo_types_e plustype, int totals[TEFFECTRANGE]){
+float calc_mara(pgo_types_e t0, pgo_types_e t1, pgo_types_e plustype,
+                int totals[TEFFECTRANGE], const std::vector<typing> &typings){
   memset(totals, 0, sizeof(*totals) * TEFFECTRANGE);
-  for(int tt0 = 0 ; tt0 < TYPECOUNT ; ++tt0){
-    for(int tt1 = tt0 ; tt1 < TYPECOUNT ; ++tt1){
-      auto e0 = typing_relation(t0, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1));
-      auto e = e0;
-      if(t1 != TYPECOUNT){
-        auto e1 = typing_relation(t1, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1));
-        if(e1 > e){
-          e = e1;
-        }
+  for(const auto &t : typings){
+    auto e0 = typing_relation(t0, static_cast<pgo_types_e>(t.t1), static_cast<pgo_types_e>(t.t2));
+    auto e = e0;
+    if(t1 != TYPECOUNT){
+      auto e1 = typing_relation(t1, static_cast<pgo_types_e>(t.t1), static_cast<pgo_types_e>(t.t2));
+      if(e1 > e){
+        e = e1;
       }
-      if(plustype != TYPECOUNT){
-        int e2 = typing_relation(plustype, static_cast<pgo_types_e>(tt0), static_cast<pgo_types_e>(tt1));
-        if(e2 > e){
-          e = e2;
-        }
-      }
-      ++totals[e + 3];
     }
+    if(plustype != TYPECOUNT){
+      int e2 = typing_relation(plustype, static_cast<pgo_types_e>(t.t1), static_cast<pgo_types_e>(t.t2));
+      if(e2 > e){
+        e = e2;
+      }
+    }
+    ++totals[e + 3];
   }
-  float ara = 0;
+  float mara = 0;
   for(unsigned i = 0 ; i < TEFFECTRANGE ; ++i){
-    ara += type_effectiveness_mult(static_cast<int>(i) - 3) * totals[i];
+    mara += type_effectiveness_mult(static_cast<int>(i) - 3) * totals[i];
   }
-  ara /= TYPINGCOUNT;
-  return ara;
+  mara /= typings.size();
+  return mara;
 }
 
-float typeset::sARA(void) const {
+void typeset::all_typings(std::vector<typing> &typings, speciesit begin, speciesit end){
+  for(pgo_types_e i0 = TYPESTART ; i0 < TYPECOUNT ; ++i0){
+    for(pgo_types_e i1 = i0 ; i1 < TYPECOUNT ; ++i1){
+      typings.emplace_back(i0, i1, begin, end);
+    }
+  }
+}
+
+float typeset::sARA(const std::vector<typing> &typings) const {
   // to calculate sARA, we keep 2 * TEFFECTRANGE buckets, with the odd buckets
   // tracking a typing effectiveness plus STAB.
   int stots[TEFFECTRANGE * 2]{};
-  for(int i0 = TYPESTART ; i0 < TYPECOUNT ; ++i0){
-    for(int i1 = i0 ; i1 < TYPECOUNT ; ++i1){
-      auto e0 = 2 * (3 + typing_relation(t0, static_cast<pgo_types_e>(i0), static_cast<pgo_types_e>(i1)));
-      if(has_stab_rawest_p(tt0, tt1, t0)){
-        ++e0;
-      }
-      auto e = e0;
-      if(t1 != TYPECOUNT){
-        auto e1 = 2 * (3 + typing_relation(t1, static_cast<pgo_types_e>(i0), static_cast<pgo_types_e>(i1)));
-        if(has_stab_rawest_p(tt0, tt1, t1)){
-          ++e1;
-        }
-        if(e1 > e0){
-          e = e1;
-        }
-      }
-      if(plustype != TYPECOUNT){
-        auto e2 = 2 * (3 + typing_relation(plustype, static_cast<pgo_types_e>(i0), static_cast<pgo_types_e>(i1)));
-        if(has_stab_rawest_p(tt0, tt1, plustype)){
-          ++e2;
-        }
-        if(e2 > e){
-          e = e2;
-        }
-      }
-      ++stots[e];
+  for(const auto &t : typings){
+    pgo_types_e i0 = t.t1;
+    pgo_types_e i1 = t.t2;
+    auto e0 = 2 * (3 + typing_relation(t0, static_cast<pgo_types_e>(i0), static_cast<pgo_types_e>(i1)));
+    if(has_stab_rawest_p(tt0, tt1, t0)){
+      ++e0;
     }
+    auto e = e0;
+    if(t1 != TYPECOUNT){
+      auto e1 = 2 * (3 + typing_relation(t1, static_cast<pgo_types_e>(i0), static_cast<pgo_types_e>(i1)));
+      if(has_stab_rawest_p(tt0, tt1, t1)){
+        ++e1;
+      }
+      if(e1 > e0){
+        e = e1;
+      }
+    }
+    if(plustype != TYPECOUNT){
+      auto e2 = 2 * (3 + typing_relation(plustype, static_cast<pgo_types_e>(i0), static_cast<pgo_types_e>(i1)));
+      if(has_stab_rawest_p(tt0, tt1, plustype)){
+        ++e2;
+      }
+      if(e2 > e){
+        e = e2;
+      }
+    }
+    ++stots[e];
   }
   float wsara = 0;
   for(unsigned i = 0 ; i < TEFFECTRANGE ; ++i){
     wsara += type_effectiveness_mult(static_cast<int>(i) - 3) * stots[i * 2];
     wsara += calc_stab(type_effectiveness_mult(static_cast<int>(i) - 3) * stots[i * 2 + 1]);
   }
-  wsara /= TYPINGCOUNT;
+  wsara /= typings.size();
   return wsara;
 }
 

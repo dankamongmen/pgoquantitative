@@ -36,14 +36,14 @@ print_pop(pgo_types_e t1, pgo_types_e t2){
   }
 }
 
-struct typing {
+struct ttyping {
   pgo_types_e t1, t2; // for monotypes, t2 == t1
   std::vector<pgo_types_e> tras[6];   // attack types with typing relation [ -3 .. 2 ]
   float dra;
   unsigned pop1, pop2;// population of {t1, t2} and {t2, t1}
                       // pop2 == 0 for all monotypes
 
-  typing(pgo_types_e T1, pgo_types_e T2) :
+  ttyping(pgo_types_e T1, pgo_types_e T2) :
     t1(T1),
     t2(T2) {
     for(pgo_types_e at = TYPESTART ; at < TYPECOUNT ; ++at){
@@ -96,7 +96,7 @@ struct typing {
     std::cout << "</tr>" << std::endl;
   }
 
-  inline bool operator<(const typing &rhs){
+  inline bool operator<(const ttyping &rhs){
     if(dra < rhs.dra){
       return true;
     }else if(dra == rhs.dra){
@@ -115,7 +115,7 @@ struct typing {
 
 // table of typings sorted by DRA
 int main(){
-  std::vector<typing> typings;
+  std::vector<ttyping> typings;
   for(pgo_types_e t1 = TYPESTART ; t1 < TYPECOUNT ; ++t1){
     for(pgo_types_e t2 = t1 ; t2 < TYPECOUNT ; ++t2){
       typings.emplace_back(t1, t2);

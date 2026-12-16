@@ -16,10 +16,10 @@ melt_column(int* vec, const int* col){
 }
 
 // represents some typing, either a dualtype or monotype.
-typedef struct typing {
+typedef struct ttyping {
   pgo_types_e types[2];           // our types; both are the same for monotypes
   int atypes[TYPECOUNT];  // reaction to attack type, ranging from -3 to 2
-} typing;
+} ttyping;
 
 // convert a type effectiveness exponent {-4..2} to a float
 static float
@@ -35,8 +35,8 @@ static int
 typing_compare(const void* a, const void* b){
   float atot = 0;
   float btot = 0;
-  const typing* ta = static_cast<const typing*>(a);
-  const typing* tb = static_cast<const typing*>(b);
+  const ttyping* ta = static_cast<const ttyping*>(a);
+  const ttyping* tb = static_cast<const ttyping*>(b);
   for(int i = 0 ; i < TYPECOUNT ; ++i){
     atot += typeeff_multiplier(ta->atypes[i]);
     btot += typeeff_multiplier(tb->atypes[i]);
@@ -50,9 +50,9 @@ typing_compare(const void* a, const void* b){
 }
 
 // create an array of TYPINGCOUNT typings, sorted by type resistance
-static std::unique_ptr<typing[]>
+static std::unique_ptr<ttyping[]>
 setup_typings(void){
-  auto dtypes = std::make_unique<typing[]>(TYPINGCOUNT);
+  auto dtypes = std::make_unique<ttyping[]>(TYPINGCOUNT);
   int pos = 0;
   for(int i = 0 ; i < TYPECOUNT ; ++i){
     for(int j = i ; j < TYPECOUNT ; ++j){
@@ -73,9 +73,9 @@ setup_typings(void){
 }
 
 // create an array of TYPECOUNTSQUARED partially redundant typings, sorted by DRA
-static std::unique_ptr<typing[]>
+static std::unique_ptr<ttyping[]>
 setup_redundant_typings(void){
-  auto dtypes = std::make_unique<typing[]>(TYPECOUNTSQUARED);
+  auto dtypes = std::make_unique<ttyping[]>(TYPECOUNTSQUARED);
   int pos = 0;
   for(int i = 0 ; i < TYPECOUNT ; ++i){
     for(int j = 0 ; j < TYPECOUNT ; ++j){
@@ -96,7 +96,7 @@ setup_redundant_typings(void){
 }
 
 static void
-defensive_summaries_latex(const typing* t){
+defensive_summaries_latex(const ttyping* t){
   printf("\\begingroup\n");
   printf("\\setlength{\\tabcolsep}{0.5em}");
   int totals[6];
@@ -181,7 +181,7 @@ defensive_summaries_latex(const typing* t){
 }
 
 static void
-defensive_relations_latex(const typing* t){
+defensive_relations_latex(const ttyping* t){
   printf("\\begingroup\n");
   printf("\\setlength{\\tabcolsep}{1pt}");
   printf("\\begin{longtable}{cgcgcgcgcgcgcgcgcgc}\n");
@@ -294,7 +294,7 @@ int main(int argc, const char** argv){
       usage(argv[0]);
     }
     auto t = setup_redundant_typings();
-    qsort(t.get(), TYPECOUNTSQUARED, sizeof(typing), typing_compare);
+    qsort(t.get(), TYPECOUNTSQUARED, sizeof(ttyping), typing_compare);
     defensive_summaries_latex(t.get());
     return EXIT_SUCCESS;
   }else if(argc != 1){

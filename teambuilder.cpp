@@ -102,7 +102,7 @@ static void
 summarize_aset(const pmon &p){
   std::vector<typeset> tsets;
   tsets.emplace_back(p.ca1->type, p.ca2 ? p.ca2->type : p.ca1->type, TYPECOUNT,
-                     p.s.s->t1, p.s.s->t2, species_begin(), species_end());
+                     p.s.s->t1, p.s.s->t2, species_begin(), species_end(), std::vector<typing>());
   std::cout << "(" << tname_capitalized(p.fa->type) << ") " << p.fa->name;
   std::cout << " (" << tname_capitalized(p.ca1->type) << ") " << p.ca1->name;
   if(p.ca2){

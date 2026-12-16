@@ -1134,7 +1134,33 @@ species_can_throw_p(const species *s, pgo_types_e t0, pgo_types_e t1){
   return aset_can_throw_p(s->attacks, t0, t1);
 }
 
-float calc_ara(pgo_types_e t0, pgo_types_e t1, pgo_types_e plustype, int totals[TEFFECTRANGE]);
+// calculate DRA for the given typing
+float calc_dra(pgo_types_e t1, pgo_types_e t2);
+
+// track typing sets and DRA
+struct typing {
+  pgo_types_e t1, t2;
+  float dra;
+  std::vector<species> pop;
+
+  typing(pgo_types_e T1, pgo_types_e T2, speciesit begin, speciesit end) :
+    t1(T1),
+    t2(T2)
+  {
+    dra = calc_dra(t1, t2);
+    for(auto s = begin ; s != end ; ++s){
+      if((s->t1 == t1 && s->t2 == t2) || (s->t1 == t2 && s->t2 == t1)){
+        pop.push_back(*s);
+      }
+    }
+  }
+};
+
+// calculate Attack Relation Average--the average attack multiplier achived by
+// the provided attack type set, considering all possible target typings (even
+// those which are unpopulated).
+float calc_mara(pgo_types_e t0, pgo_types_e t1, pgo_types_e plustype,
+                int totals[TEFFECTRANGE], const std::vector<typing> &typings);
 
 // track attack sets and firing typings by ARA/sARA
 struct typeset {
@@ -1148,19 +1174,26 @@ struct typeset {
   // population that can learn charged attacks of these types, and have the specified typing
   std::vector<const species*> learnpop;
   std::vector<const mega*> learnpopm;
-  float ara;
-  float sara;
+  float ara;      // either ARA or mARA, depending on whether we got an empty target typing set
+  float sara;     // likewise either sARA or smARA
 
   typeset(pgo_types_e T0, pgo_types_e T1, pgo_types_e Plustype,
           pgo_types_e TT0, pgo_types_e TT1,
-          speciesit begin, speciesit end) :
+          speciesit begin, speciesit end,
+          const std::vector<typing> &typings) :
       t0(T0),
       t1(T1),
       plustype(Plustype),
       tt0(TT0),
       tt1(TT1)
   {
-    ara = calc_ara(t0, t1, plustype, totals);
+    const std::vector<typing> *ourtypes = &typings;
+    std::vector<typing> alltypes;
+    if(typings.empty()){
+      all_typings(alltypes, begin, end);
+      ourtypes = &alltypes;
+    }
+    ara = calc_mara(t0, t1, plustype, totals, *ourtypes);
     if(plustype != TYPECOUNT){
       // for 3-sets, only consider the megas
       for(auto s = begin ; s != end ; ++s){
@@ -1192,7 +1225,7 @@ struct typeset {
         }
       }
     }
-    sara = sARA();
+    sara = sARA(*ourtypes);
   }
 
   // only emits if there is a population
@@ -1269,12 +1302,14 @@ struct typeset {
 
 private:
   void emitcore(std::ostream &fp, bool pdir) const;
-  float sARA(void) const;
+  void all_typings(std::vector<typing> &typings, speciesit begin, speciesit end);
+  float sARA(const std::vector<typing> &typings) const;
 
 };
 
 // build all attack sets effected by the population iterated over through begin..end.
-void build_pop_typesets(speciesit begin, speciesit end, std::vector<typeset> &tsets);
+void build_pop_typesets(speciesit begin, speciesit end, std::vector<typeset> &tsets,
+                        const std::vector<typing> &typings);
 
 // combine typesets having the same effectiveness tables.
 void combine_typesets(std::vector<typeset> &tsets);
@@ -1443,9 +1478,6 @@ unsigned evolcost(const species &s);
 
 // emit a string fit for a latex file label
 int label_string(const char *s);
-
-// calculate DRA for the given typing
-float calc_dra(pgo_types_e t1, pgo_types_e t2);
 
 // is species s usable, given the specified minimum and maximum cp? it must
 // have at least one IV+level configuration within the range. specify 0 as

@@ -3,7 +3,7 @@
 
 int main(){
   std::vector<typeset> tsets;
-  build_pop_typesets(species_begin(), species_end(), tsets);
+  build_pop_typesets(species_begin(), species_end(), tsets, {});
   std::sort(tsets.begin(), tsets.end(), std::greater<typeset>());
   combine_typesets(tsets);
   std::cout << std::fixed << std::setprecision(3);

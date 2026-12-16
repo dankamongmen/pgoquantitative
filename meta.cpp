@@ -114,24 +114,6 @@ bool strings_to_specvec(const std::vector<std::string> &strs, std::vector<const 
   return true;
 }
 
-struct typing {
-  pgo_types_e t1, t2;
-  float dra;
-  std::vector<species> pop;
-
-  typing(pgo_types_e T1, pgo_types_e T2, const std::vector<species> &GenPop) :
-    t1(T1),
-    t2(T2)
-  {
-    dra = calc_dra(t1, t2);
-    for(const auto &s : GenPop){
-      if((s.t1 == t1 && s.t2 == t2) || (s.t1 == t2 && s.t2 == t1)){
-        pop.push_back(s);
-      }
-    }
-  }
-};
-
 void print_sol_set(std::ostream &fp, const stats &sols){
   fp << "<tr><td>";
   html_types(fp, sols.s->t1, sols.s->t2, 1);
@@ -181,10 +163,11 @@ void write_rankings(std::ostream &fp){
   fp << "</table>";
 }
 
-void write_saras(std::ostream &fp, const std::vector<species> &pop){
+void write_saras(std::ostream &fp, const std::vector<species> &pop,
+                 const std::vector<typing> &typings){
   std::cout << std::fixed << std::setprecision(3);
   std::vector<typeset> tsets;
-  build_pop_typesets(pop.begin(), pop.end(), tsets);
+  build_pop_typesets(pop.begin(), pop.end(), tsets, typings);
   std::sort(tsets.begin(), tsets.end(), std::greater<typeset>());
   combine_typesets(tsets);
   fp << "<h2>by type effectiveness</h2>";
@@ -206,7 +189,7 @@ void write_saras(std::ostream &fp, const std::vector<species> &pop){
 
 void write_dras(std::ostream &fp, const std::vector<typing> &typings){
   std::cout << std::fixed << std::setprecision(3);
-  fp << "<h2>by typings</h2>";
+  fp << "<h2>by typing</h2>";
   fp << "<table class=\"evenshade\" id=\"typings\">";
   fp << "<tr>";
   fp << "<th/>";
@@ -240,7 +223,7 @@ void generate_typings(const std::vector<species> &pop,
                       const std::vector<std::pair<pgo_types_e, pgo_types_e>> &targtypings,
                       std::vector<typing> &typings){
   for(auto &tt : targtypings){
-    typings.emplace_back(tt.first, tt.second, pop);
+    typings.emplace_back(tt.first, tt.second, pop.begin(), pop.end());
   }
   std::sort(typings.begin(), typings.end(), [](const typing &lhs, const typing &rhs){
         if(lhs.dra < rhs.dra){
@@ -297,7 +280,7 @@ int write_format(std::ostream &fp, const cup &c){
   std::vector<typing> typings;
   generate_typings(pop, targtypings, typings);
   write_dras(fp, typings);
-  write_saras(fp, pop);
+  write_saras(fp, pop, typings);
   write_rankings(fp);
   write_footer(fp, false);
   return 0;

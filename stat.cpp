@@ -100,7 +100,7 @@ calctimespecies(const species &s, std::vector<ttfs> &ttfs, int lbound, int uboun
   if(lbound > 0 || ubound > 0){
     st = find_optimal_set(s, ubound, lbound, false, calc_pok_sprod);
     if(!st){
-      std::cerr << "couldn't find optimal config for " << s.name << " with " << lbound << " lbound, " << ubound << " ubound" << std::endl;
+      //std::cerr << "couldn't find optimal config for " << s.name << " with " << lbound << " lbound, " << ubound << " ubound" << std::endl;
       return;
     }
   }else{
