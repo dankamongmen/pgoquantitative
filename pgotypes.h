@@ -1161,13 +1161,13 @@ struct typeset {
       tt1(TT1)
   {
     ara = calc_ara(t0, t1, plustype, totals);
-    // for 3-sets, only consider the megas
     if(plustype != TYPECOUNT){
-      for(auto t = begin ; t != end ; ++t){
-        if(!species_can_throw_p(&*t, t0, t1)){
+      // for 3-sets, only consider the megas
+      for(auto s = begin ; s != end ; ++s){
+        if(!species_can_throw_p(&*s, t0, t1)){
           continue;
         }
-        for(const auto &m : t->mforms){
+        for(const auto &m : s->mforms){
           if(!m.plusatk){
             continue;
           }
@@ -1175,18 +1175,19 @@ struct typeset {
             continue;
           }
           if((m.t1 == tt0 && m.t2 == tt1) || (m.t2 == tt0 && m.t1 == tt1)
-              || (t->t1 == tt0 && tt1 == TYPECOUNT) || (tt0 == TYPECOUNT)){
+              || (s->t1 == tt0 && tt1 == TYPECOUNT) || (tt0 == TYPECOUNT)){
             learnpopm.emplace_back(&m);
           }
         }
       }
     }else{
       // do *not* check the megas; mega evolution doesn't otherwise change attack sets
-      for(auto t = begin ; t != end ; ++t){
-        if(species_can_throw_p(&*t, t0, t1)){
-          if((t->t1 == tt0 && t->t2 == tt1) || (t->t2 == tt0 && t->t1 == tt1)
-              || (t->t1 == tt0 && tt1 == TYPECOUNT) || (tt0 == TYPECOUNT)){
-            learnpop.emplace_back(&*t);
+      // FIXME this seems incorrect in an age of sARAs?
+      for(auto s = begin ; s != end ; ++s){
+        if(species_can_throw_p(&*s, t0, t1)){
+          if((s->t1 == tt0 && s->t2 == tt1) || (s->t2 == tt0 && s->t1 == tt1)
+              || (s->t1 == tt0 && tt1 == TYPECOUNT) || (tt0 == TYPECOUNT)){
+            learnpop.emplace_back(&*s);
           }
         }
       }

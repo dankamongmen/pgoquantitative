@@ -1013,15 +1013,14 @@ void stats::emit_config(std::ostream &fp) const {
 }
 
 // split t up into distinct typing populations
-void split_tset(std::vector<typeset> &tsets, const typeset &t){
+void split_tset(std::vector<typeset> &tsets, const typeset &t, speciesit begin, speciesit end){
   std::set<std::pair<pgo_types_e, pgo_types_e>> pops;
   for(const auto *s : t.learnpop){
     std::pair<pgo_types_e, pgo_types_e> p0{s->t1, s->t2};
     std::pair<pgo_types_e, pgo_types_e> p1{s->t2, s->t1};
     if(pops.find(p0) == pops.end() && pops.find(p1) == pops.end()){
       pops.emplace(s->t1, s->t2);
-      tsets.emplace_back(t.t0, t.t1, t.plustype, s->t1, s->t2,
-                         species_begin(), species_end());
+      tsets.emplace_back(t.t0, t.t1, t.plustype, s->t1, s->t2, begin, end);
     }
   }
   for(const auto m : t.learnpopm){
@@ -1029,8 +1028,7 @@ void split_tset(std::vector<typeset> &tsets, const typeset &t){
     std::pair<pgo_types_e, pgo_types_e> p1{m->t2, m->t1};
     if(pops.find(p0) == pops.end() && pops.find(p1) == pops.end()){
       pops.emplace(m->t1, m->t2);
-      tsets.emplace_back(t.t0, t.t1, t.plustype, m->t1, m->t2,
-                         species_begin(), species_end());
+      tsets.emplace_back(t.t0, t.t1, t.plustype, m->t1, m->t2, begin, end);
     }
   }
 }
@@ -1040,12 +1038,12 @@ void build_pop_typesets(speciesit begin, speciesit end, std::vector<typeset> &ts
   for(pgo_types_e t0 = TYPESTART ; t0 < TYPECOUNT ; ++t0){
     for(pgo_types_e t1 = t0 ; t1 < TYPECOUNT ; ++t1){
       typeset t{t0, t1, TYPECOUNT, TYPECOUNT, TYPECOUNT, begin, end};
-      split_tset(tsets, t);
+      split_tset(tsets, t, begin, end);
       if(t1 != t0){
         for(pgo_types_e plust = TYPESTART ; plust < TYPECOUNT ; ++plust){
           if(plust != t0 && plust != t1){
             typeset mt{t0, t1, plust, TYPECOUNT, TYPECOUNT, begin, end};
-            split_tset(tsets, mt);
+            split_tset(tsets, mt, begin, end);
           }
         }
       }
