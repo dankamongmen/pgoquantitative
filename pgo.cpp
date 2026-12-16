@@ -927,6 +927,7 @@ void get_siblings(const species &s, std::vector<const species *> &sibs){
 bool check_pop_for_form(const tarray &want, const tarray &exclude,
                         const std::vector<const species *> &informs,
                         const std::vector<const species *> &outforms,
+                        bool (*usable_predicate)(const species &),
                         const species &s){
   if(pvp_banned_p(s)){
     return false;
@@ -942,6 +943,9 @@ bool check_pop_for_form(const tarray &want, const tarray &exclude,
     if(s.name == in->name){
       return true;
     }
+  }
+  if(usable_predicate && !usable_predicate(s)){
+    return false;
   }
   // check exclude against both of s's types
   if(exclude[s.t1] || (s.t2 != TYPECOUNT && exclude[s.t2])){
@@ -964,19 +968,15 @@ void generate_population(const tarray &want, const tarray &exclude,
   bool megas = mfind == outcats.end();
   for(auto s = species_begin() ; s != species_end() ; ++s){
     if(std::find(outcats.begin(), outcats.end(), s->category) == outcats.end()){
-      if(check_pop_for_form(want, exclude, informs, outforms, *s)){
-        if(!usable_predicate || usable_predicate(*s)){
-          pop.emplace_back(*s);
-        }
+      if(check_pop_for_form(want, exclude, informs, outforms, usable_predicate, *s)){
+        pop.emplace_back(*s);
       }
     }
     if(megas){
       for(const auto &m : s->mforms){
         species smeg{&*s, m};
-        if(check_pop_for_form(want, exclude, informs, outforms, smeg)){
-          if(!usable_predicate || usable_predicate(smeg)){
-            pop.emplace_back(smeg);
-          }
+        if(check_pop_for_form(want, exclude, informs, outforms, usable_predicate, smeg)){
+          pop.emplace_back(smeg);
         }
       }
     }
