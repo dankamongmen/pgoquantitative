@@ -93,7 +93,7 @@ void write_iv_table(std::ostream &fp, const species &s, const char *div,
       break;
     }
   }
-  if(!found && s.name != "Aegislash"){
+  if(!found){
     return;
   }
   auto bpmax = sets[ivcount - 1].statprod();

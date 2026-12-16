@@ -1460,7 +1460,7 @@ inline bool usable_in_ul(const species &s){
 }
 
 inline bool usable_in_ml(const species &s){
-  return (s.name == "Aegislash") || usable_in_league(s, ULCPCAP, 0);
+  return usable_in_league(s, ULCPCAP, 0);
 }
 
 // want: types to include (in)
