@@ -2847,9 +2847,6 @@ static const std::vector<species> sdex = {
   {  680, "Doublade", TYPE_STEEL, TYPE_GHOST, 188, 206, 153, "Honedge",
 		{ &ATK_Fury_Cutter, &ATK_Psycho_Cut, &ATK_Shadow_Claw, &ATK_Iron_Head, &ATK_Gyro_Ball, &ATK_Sacred_Sword, },
 		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
-  /*{  681, "Aegislash Blade", TYPE_STEEL, TYPE_GHOST, 272, 97, 155, "",
-		{ &ATK_Fury_Cutter, &ATK_Psycho_Cut, &ATK_Flash_Cannon, &ATK_Shadow_Ball, &ATK_Gyro_Ball, },
-		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },*/
   // the royal sword
   {  681, "Aegislash", TYPE_STEEL, TYPE_GHOST, 97, 272, 155, "Doublade",
 		{ &ATK_Fury_Cutter, &ATK_Psycho_Cut, &ATK_Flash_Cannon, &ATK_Shadow_Ball, &ATK_Gyro_Ball, },
