@@ -155,6 +155,11 @@ void write_stats(std::ostream &fp, const cup &c, std::vector<species> &pop){
   fp << "</table>";
 }
 
+void write_basics(std::ostream &fp, const cup &c, std::vector<species> &pop){
+  fp << "<p class=\"intro\">Considering " << pop.size() << " participants.</p>" ;
+  // FIXME coverset
+}
+
 void write_rankings(std::ostream &fp){
   std::cout << std::fixed << std::setprecision(3);
   fp << "<h2>rankings</h2>";
@@ -274,9 +279,10 @@ int write_format(std::ostream &fp, const cup &c){
     c.cpbound == ULCPCAP ? usable_in_ul :
     c.cpbound == GLCPCAP ? usable_in_gl : nullptr;
   generate_population(intypes, outtypes, informs, outforms, c.outcats, usable_pred, pop);
+  write_basics(fp, c, pop);
   write_stats(fp, c, pop);
   std::vector<std::pair<pgo_types_e, pgo_types_e>> targtypings;
-  generate_targtypes(pop, targtypings);
+  generate_targtypes(pop.begin(), pop.end(), targtypings);
   std::vector<typing> typings;
   generate_typings(pop, targtypings, typings);
   write_dras(fp, typings);

@@ -991,18 +991,17 @@ void generate_population(const tarray &want, const tarray &exclude,
   }
 }
 
-void generate_targtypes(const std::vector<species> &pop,
-                        std::vector<std::pair<pgo_types_e, pgo_types_e>> &typepop){
-  for(const auto &s : pop){
+void generate_targtypes(speciesit begin, speciesit end, std::vector<std::pair<pgo_types_e, pgo_types_e>> &typepop){
+  for(auto s = begin ; s != end ; ++s){
     bool found = false;
     for(const auto &p : typepop){
-      if((s.t1 == p.first && s.t2 == p.second) || (s.t1 == p.second && s.t2 == p.first)){
+      if((s->t1 == p.first && s->t2 == p.second) || (s->t1 == p.second && s->t2 == p.first)){
         found = true;
         break;
       }
     }
     if(!found){
-      typepop.emplace_back(s.t1, s.t2);
+      typepop.emplace_back(s->t1, s->t2);
     }
   }
 }

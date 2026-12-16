@@ -1513,7 +1513,7 @@ void generate_population(const tarray &want, const tarray &exclude,
 
 // extract all the typings from the generated population.
 // typepop will be a set of them with no duplicates.
-void generate_targtypes(const std::vector<species> &pop,
+void generate_targtypes(speciesit begin, speciesit end,
                         std::vector<std::pair<pgo_types_e, pgo_types_e>> &typepop);
 
 #endif

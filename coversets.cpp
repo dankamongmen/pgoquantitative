@@ -92,12 +92,7 @@ organize_coversets(std::vector<tarray> &tarrays, std::vector<std::vector<pgo_typ
 }
 
 static void
-emit_coversets(std::vector<tarray> &tarrays, const std::string &title, unsigned pop, bool html){
-  if(tarrays.empty()){
-    return;
-  }
-  std::vector<std::vector<pgo_types_e>> out(tarrays.size());
-  organize_coversets(tarrays, out);
+emit_coversets(std::vector<std::vector<pgo_types_e>> &setvec, const std::string &title, unsigned pop, bool html){
   if(html){
     std::cout << "<h2>" << title << " (" << pop << " participants)</h2>" << std::endl;
     std::cout << "<table class=\"coverset\">" << std::endl;
@@ -106,7 +101,7 @@ emit_coversets(std::vector<tarray> &tarrays, const std::string &title, unsigned 
     std::cout << "population: " << pop << std::endl;
   }
   int setidx = 1;
-  for(const auto &clean : out){
+  for(const auto &clean : setvec){
     emit_coverset(clean, setidx, html);
     ++setidx;
   }
@@ -172,14 +167,6 @@ place_n_in_m(int n, int m, const tarray &tocc, const typingvec &tvec,
   return ret;
 }
 
-// print the sets of size n or less which cover the specified vector
-static int
-gen_coversets(int n, const typingvec &tvec, int level,
-              std::vector<tarray> &setvec){
-  tarray tocc{};
-  return place_n_in_m(n, TYPECOUNT, tocc, tvec, level, setvec);
-}
-
 static void
 print_participant_attacks(const species &s, bool fast){
   bool one = false;
@@ -206,6 +193,19 @@ print_participant_attacks(const species &s, bool fast){
   }
 }
 
+bool compute_coversets(const typingvec &tpop, int level, std::vector<tarray> &setvec){
+  for(int j = 1 ; j <= TYPECOUNT ; ++j){
+    // generate the sets of size j or less which cover the specified vector
+    tarray tocc{};
+    if(place_n_in_m(j, TYPECOUNT, tocc, tpop, level, setvec)){
+      return true;
+    }else{
+      std::cerr << "no dual coversets of size " << j << std::endl;
+    }
+  }
+  return false;
+}
+
 static void
 print_participant(const species &s){
   std::cout << " " << s.name << " (" << tname_capitalized(s.t1);
@@ -226,23 +226,20 @@ print_coversets_duals(const std::string &title, const std::vector<species> &pop,
                       const std::vector<std::pair<pgo_types_e, pgo_types_e>> &tpop,
                       int level, bool html){
   std::vector<tarray> setvec;
-  for(int j = 1 ; j <= TYPECOUNT ; ++j){
-    int min = gen_coversets(j, tpop, level, setvec);
-    if(min){
-      std::cerr << min << " dual coversets of size " << j << std::endl;
-      if(!html){
-        for(const auto &s : pop){
-          print_participant(s);
-        }
-      }
-      emit_coversets(setvec, title, pop.size(), html);
-      return 0;
-    }else{
-      std::cerr << "no dual coversets of size " << j << std::endl;
+  if(!compute_coversets(tpop, level, setvec)){
+    std::cerr << "couldn't find coverset" << std::endl;
+    return -1;
+  }
+  std::cerr << setvec.size() << " dual coversets of size " << setvec[0].size() << std::endl;
+  if(!html){
+    for(const auto &s : pop){
+      print_participant(s);
     }
   }
-  std::cout << "couldn't find coverset" << std::endl;
-  return -1;
+  std::vector<std::vector<pgo_types_e>> out(setvec.size());
+  organize_coversets(setvec, out);
+  emit_coversets(out, title, pop.size(), html);
+  return 0;
 }
 
 [[noreturn]] static void
@@ -410,7 +407,7 @@ int main(int argc, char* const* argv){
     outcats.push_back(species::CAT_MEGA);
   }
   generate_population(kern, outkern, {}, excludelist, outcats, nullptr, pop);
-  generate_targtypes(pop, typepop);
+  generate_targtypes(pop.begin(), pop.end(), typepop);
   print_coversets_duals(title, pop, typepop, level, html);
   return EXIT_SUCCESS;
 }
