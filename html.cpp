@@ -1017,7 +1017,7 @@ std::string unique_mechanics(const std::string& name){
       return
  "Aegislash has Sword and Shield forms with mutually reversed ATK and DEF stats. "
  "Outside of battle, it is always in the Shield form (97 ATK, 272 DEF). "
- "While in Shield form, its fast attacks have zero power (and thus inflict a single point of damage). "
+ "Its fast attacks have zero power, and thus inflict a single point of damage. "
  "Immediately before throwing a charged move, it takes on its Sword form. "
  "Upon using a shield, or being substituted, it reverts to Shield form. "
  "Since its Shield form (considered for League CP bounds) has much lower CP, this allows a high ATK to be snuck under a CP bound (though it will only be effective for charged attacks). "
