@@ -302,7 +302,7 @@ add_tset_if_new(std::vector<typeset> &tsets, pgo_types_e t0, pgo_types_e t1, pgo
       }
     }
   }
-  tsets.emplace_back(t0, t1, plust, s.t1, s.t2);
+  tsets.emplace_back(t0, t1, plust, s.t1, s.t2, species_begin(), species_end());
 }
 
 

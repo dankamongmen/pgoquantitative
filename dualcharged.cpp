@@ -6,6 +6,21 @@ usage(const char *a0){
   exit(EXIT_FAILURE);
 }
 
+// build the 155 diadic typings
+static inline void
+build_tsets(std::vector<typeset> &tsets){
+  for(pgo_types_e t0 = TYPESTART ; t0 < TYPECOUNT ; ++t0){
+    pgo_types_e lbound, ubound;
+    lbound = t0;
+    ++lbound;
+    ubound = TYPECOUNT;
+    for(pgo_types_e t1 = lbound ; t1 < ubound ; ++t1){
+      tsets.emplace_back(t0, t1, TYPECOUNT, TYPECOUNT, TYPECOUNT,
+                         species_begin(), species_end());
+    }
+  }
+}
+
 // this misnamed program generates either a longtable of all pairs of types
 // and their ARAs ('d'), or a regular table of all types and their ARAs ('m')
 int main(int argc, char **argv){

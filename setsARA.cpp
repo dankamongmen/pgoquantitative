@@ -9,7 +9,8 @@ void split_tset(std::vector<typeset> &tsets, const typeset &t){
     std::pair<pgo_types_e, pgo_types_e> p1{s->t2, s->t1};
     if(pops.find(p0) == pops.end() && pops.find(p1) == pops.end()){
       pops.emplace(s->t1, s->t2);
-      tsets.emplace_back(t.t0, t.t1, t.plustype, s->t1, s->t2);
+      tsets.emplace_back(t.t0, t.t1, t.plustype, s->t1, s->t2,
+                         species_begin(), species_end());
     }
   }
   for(const auto m : t.learnpopm){
@@ -17,23 +18,23 @@ void split_tset(std::vector<typeset> &tsets, const typeset &t){
     std::pair<pgo_types_e, pgo_types_e> p1{m->t2, m->t1};
     if(pops.find(p0) == pops.end() && pops.find(p1) == pops.end()){
       pops.emplace(m->t1, m->t2);
-      tsets.emplace_back(t.t0, t.t1, t.plustype, m->t1, m->t2);
+      tsets.emplace_back(t.t0, t.t1, t.plustype, m->t1, m->t2,
+                         species_begin(), species_end());
     }
   }
 }
 
-// build the 171 typesets. for each one, generate the typeset having wildcard
-// typing. then break it down into distinct typings so we have accurate sARAs.
-void build_pop_typesets(std::vector<typeset> &tsets){
+// build all attack sets effected by the population iterated over through begin..end.
+void build_pop_typesets(speciesit begin, speciesit end, std::vector<typeset> &tsets){
   // first, build the 171 functionally distinct typings of 1 or 2 types...
   for(pgo_types_e t0 = TYPESTART ; t0 < TYPECOUNT ; ++t0){
     for(pgo_types_e t1 = t0 ; t1 < TYPECOUNT ; ++t1){
-      typeset t{t0, t1, TYPECOUNT, TYPECOUNT, TYPECOUNT};
+      typeset t{t0, t1, TYPECOUNT, TYPECOUNT, TYPECOUNT, begin, end};
       split_tset(tsets, t);
       if(t1 != t0){
         for(pgo_types_e plust = TYPESTART ; plust < TYPECOUNT ; ++plust){
           if(plust != t0 && plust != t1){
-            typeset mt{t0, t1, plust, TYPECOUNT, TYPECOUNT};
+            typeset mt{t0, t1, plust, TYPECOUNT, TYPECOUNT, begin, end};
             split_tset(tsets, mt);
           }
         }
@@ -44,7 +45,7 @@ void build_pop_typesets(std::vector<typeset> &tsets){
 
 int main(){
   std::vector<typeset> tsets;
-  build_pop_typesets(tsets);
+  build_pop_typesets(species_begin(), species_end(), tsets);
   std::sort(tsets.begin(), tsets.end(), std::greater<typeset>());
   bool removed;
   do{

@@ -1151,7 +1151,9 @@ struct typeset {
   float ara;
   float sara;
 
-  typeset(pgo_types_e T0, pgo_types_e T1, pgo_types_e Plustype, pgo_types_e TT0, pgo_types_e TT1) :
+  typeset(pgo_types_e T0, pgo_types_e T1, pgo_types_e Plustype,
+          pgo_types_e TT0, pgo_types_e TT1,
+          speciesit begin, speciesit end) :
       t0(T0),
       t1(T1),
       plustype(Plustype),
@@ -1161,7 +1163,7 @@ struct typeset {
     ara = calc_ara(t0, t1, plustype, totals);
     // for 3-sets, only consider the megas
     if(plustype != TYPECOUNT){
-      for(auto t = species_begin() ; t != species_end() ; ++t){
+      for(auto t = begin ; t != end ; ++t){
         if(!species_can_throw_p(&*t, t0, t1)){
           continue;
         }
@@ -1180,7 +1182,7 @@ struct typeset {
       }
     }else{
       // do *not* check the megas; mega evolution doesn't otherwise change attack sets
-      for(auto t = species_begin() ; t != species_end() ; ++t){
+      for(auto t = begin ; t != end ; ++t){
         if(species_can_throw_p(&*t, t0, t1)){
           if((t->t1 == tt0 && t->t2 == tt1) || (t->t2 == tt0 && t->t1 == tt1)
               || (t->t1 == tt0 && tt1 == TYPECOUNT) || (tt0 == TYPECOUNT)){
@@ -1269,20 +1271,6 @@ private:
   float sARA(void) const;
 
 };
-
-// build the 155 diadic typings
-static inline void
-build_tsets(std::vector<typeset> &tsets){
-  for(pgo_types_e t0 = TYPESTART ; t0 < TYPECOUNT ; ++t0){
-    pgo_types_e lbound, ubound;
-    lbound = t0;
-    ++lbound;
-    ubound = TYPECOUNT;
-    for(pgo_types_e t1 = lbound ; t1 < ubound ; ++t1){
-      tsets.emplace_back(t0, t1, TYPECOUNT, TYPECOUNT, TYPECOUNT);
-    }
-  }
-}
 
 // return count of shadow forms and shadow forms with normal type
 static inline unsigned
