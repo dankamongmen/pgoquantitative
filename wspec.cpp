@@ -93,7 +93,7 @@ void write_iv_table(std::ostream &fp, const species &s, const char *div,
       break;
     }
   }
-  if(!found){
+  if(!found && s.name != "Aegislash"){
     return;
   }
   auto bpmax = sets[ivcount - 1].statprod();
@@ -682,6 +682,9 @@ write_stats(std::ostream &fp, const species &s){
   }
   if(pvp_banned_p(s)){
     fp << "Not permitted in 3x3<br/>";
+  }
+  if(pve_banned_p(s)){
+    fp << "Not permitted in Nx1<br/>";
   }
   fp << "</div>" << std::endl;
   return 0;
