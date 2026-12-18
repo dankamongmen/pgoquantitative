@@ -71,8 +71,7 @@ print_pmon(const pmon *p){
   }
 }
 
-static void
-print_team(int player){
+void print_team(int player){
   printf("TEAM %d\n", player + 1);
   for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
     if(pmons[player][i].s.s){
@@ -81,17 +80,18 @@ print_team(int player){
   }
 }
 
-static void
-print_intro(void){
-  printf("pokémon exhaustive simulator state is %zuB\n", sizeof(simulstate));
-}
-
 int main(int argc, char** argv){
   setlocale(LC_ALL, "");
   const char* argv0 = *argv;
   simulstate sstate = {};
   --argc;
   ++argv;
+  bool nomemo = false;
+  if(argc > 1 && !strcmp(argv[0], "--nomemo")){
+    nomemo = true;
+    --argc;
+    ++argv;
+  }
   for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
     if(!argc && i){
       break;
@@ -103,14 +103,14 @@ int main(int argc, char** argv){
       usage(argv0);
     }
   }
-  print_intro();
+  printf("pokémon exhaustive simulator state is %zuB\n", sizeof(simulstate));
   print_team(0);
   print_team(1);
   if(argc){
     std::cerr << "unexpected argument: " << *argv << std::endl;
     usage(argv0);
   }
-  if(init_cache()){
+  if(init_cache(nomemo)){
     exit(EXIT_FAILURE);
   }
   results r;

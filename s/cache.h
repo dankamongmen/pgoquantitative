@@ -23,23 +23,23 @@ static uint64_t cache_used;   // elements used
 // We use the lower two bits of both fast attack turn counters, the
 // lower five bits of each energy tally, and the lower six bits of
 // each HP to get a lookup. We must then verify that the full state matches.
-static inline uint32_t
-hash_simulstate(const simulstate *s){
-  uint32_t h;
-  lmmh_x86_32(s, sizeof(*s), 0, &h);
-  h &= MEMOMASK;
-  return h;
+inline uint32_t hash_simulstate(const simulstate *s){
+  uint64_t h[2];
+  lmmh_x64_128(s, sizeof(*s), 0, h);
+  h[1] &= MEMOMASK;
+  return h[1];
 }
 
-int init_cache(void){
-  elems = new cacheelem[CACHEELEMS];
-  memset(elems, 0, sizeof(*elems) * CACHEELEMS);
+int init_cache(bool nomemo){
+  if(!nomemo){
+    elems = new cacheelem[CACHEELEMS];
+    memset(elems, 0, sizeof(*elems) * CACHEELEMS);
+  }
   cache_opens = cache_hits = cache_misses = cache_late = cache_used = 0;
   return 0;
 }
 
-static void
-init_elem(cacheelem &elem, const simulstate *s, const results *r){
+void init_elem(cacheelem &elem, const simulstate *s, const results *r){
   memcpy(&elem.s, s, sizeof(*s));
   memcpy(&elem.r, r, sizeof(*r));
   elem.state = cacheelem::ELEMOPEN;
@@ -47,6 +47,9 @@ init_elem(cacheelem &elem, const simulstate *s, const results *r){
 }
 
 int check_cache(const simulstate *s, results *r, uint32_t *h){
+  if(!elems){
+    return -1;
+  }
   *h = hash_simulstate(s);
   if(*h >= CACHEELEMS){
     std::cerr << "specified element " << *h << " of " << CACHEELEMS << std::endl;
@@ -88,23 +91,27 @@ int check_cache(const simulstate *s, results *r, uint32_t *h){
 }
 
 void update_cache(uint32_t h, const results *r){
-  cacheelem &elem = elems[h];
-  if(elem.state != cacheelem::ELEMOPEN){
-    std::cerr << "error: state was " << elem.state << " for " << h << std::endl;
-    throw std::exception();
+  if(elems){
+    cacheelem &elem = elems[h];
+    if(elem.state != cacheelem::ELEMOPEN){
+      std::cerr << "error: state was " << elem.state << " for " << h << std::endl;
+      throw std::exception();
+    }
+    elem.r.wins[0] = r->wins[0] - elem.r.wins[0];
+    elem.r.wins[1] = r->wins[1] - elem.r.wins[1];
+    elem.r.ties = r->ties - elem.r.ties;
+    elem.state = cacheelem::ELEMSET;
   }
-  elem.r.wins[0] = r->wins[0] - elem.r.wins[0];
-  elem.r.wins[1] = r->wins[1] - elem.r.wins[1];
-  elem.r.ties = r->ties - elem.r.ties;
-  elem.state = cacheelem::ELEMSET;
 }
 
 int stop_cache(bool verbose){
-  if(verbose){
-    printf("hits: %'lu misses: %'lu opens: %'lu late: %'lu\n",
-            cache_hits, cache_misses, cache_opens, cache_late);
-    printf(" used: %'lu/%'lu\n", cache_used, CACHEELEMS);
+  if(elems){
+    if(verbose){
+      printf("hits: %'lu misses: %'lu opens: %'lu late: %'lu\n",
+              cache_hits, cache_misses, cache_opens, cache_late);
+      printf(" used: %'lu/%'lu\n", cache_used, CACHEELEMS);
+    }
+    delete[] elems;
   }
-  delete[] elems;
   return 0;
 }

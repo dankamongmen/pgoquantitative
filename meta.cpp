@@ -369,8 +369,7 @@ int write_index(std::ostream &fp){
   const std::string style = "<style>"
 "table#cups tr>:nth-child(1) { text-align: left; }"
 "table#cups tr>:nth-child(2) { text-align: right; }"
-"table#cups tr>:nth-child(3) { text-align: center; }"
-"table#cups tr>:nth-child(4) { text-align: left; }"
+"table#cups tr>:nth-child(n+3) { text-align: center; }"
 "</style>";
   write_header(fp, "Pokémon GO GBL formats", style, 1, "");
   fp << "<h1>GBL formats</h1>";
