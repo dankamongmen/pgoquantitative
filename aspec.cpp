@@ -330,12 +330,22 @@ write_atk_max(std::ostream &fp, const std::string &name, const unsigned *power, 
 
 static void
 write_atk_effects(std::ostream &fp, const attack &a){
-  auto ae = adventure_effect(a.name);
-  if(ae.empty()){
-    return;
+  std::string e;
+  if(a.name == "Hidden Power"){
+    e = "For each Pokémon, Hidden Power assumes some type other than Normal or Fairy."
+" This type cannot be changed, even with an Elite Fast TM."
+" If Hidden Power is relearned, the type will be the same."
+" This type does not change upon a trade."
+" The type is not indicated to opponents.";
+    fp << "<h2>unique mechanics</h2>" << std::endl;
+  }else{
+    e = adventure_effect(a.name);
+    if(e.empty()){
+     return;
+    }
+    fp << "<h2>adventure effect</h2>" << std::endl;
   }
-  fp << "<h2>adventure effect</h2>" << std::endl;
-  fp << "<div class=\"atktext\">" << ae << "</div>" << std::endl;
+  fp << "<div class=\"atktext\">" << e << "</div>" << std::endl;
 }
 
 static void
@@ -585,7 +595,6 @@ write_atk_page(const attack &a){
     if(plus_attack_p(a)){
       fp << " super mega";
     }
-    // FIXME dynamax cannon/bethemoth *
     if(a.name.contains("Behemoth")){
       fp << " charged/Max attack)";
     }else if(a.name.contains("Dynamax")){
@@ -646,7 +655,15 @@ emit_atk_typevec(std::ostream &fp, pgo_types_e t,
   for(const auto *a : fatks){
     emit_atk(fp, t, a);
   }
+  std::vector<const attack *> cpatks;
   for(const auto *a : catks){
+    if(plus_attack_p(*a)){
+      cpatks.push_back(a);
+    }else{
+      emit_atk(fp, t, a);
+    }
+  }
+  for(const auto *a : cpatks){
     emit_atk(fp, t, a);
   }
   for(const auto *a : matks){
