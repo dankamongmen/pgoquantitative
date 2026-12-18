@@ -307,10 +307,10 @@ const char *species::evolitemstr(species::evol_item eitem){
     case species::EVOL_INCENSE: return "use (regular) incense"; break;
     case species::EVOL_CROWNSHIELD1000: return "1000 Crown Shield energy, must know Iron Head"; break;
     case species::EVOL_CROWNSWORD1000: return "1000 Crown Sword energy, must known Iron Head"; break;
-    case species::EVOL_VOLT1000: return "1000 Volt Fusion energy"; break;
-    case species::EVOL_BLAZE1000: return "1000 Blaze Fusion energy"; break;
-    case species::EVOL_SOLAR1000: return "1000 Solar Fusion energy"; break;
-    case species::EVOL_LUNAR1000: return "1000 Lunar Fusion energy"; break;
+    case species::EVOL_VOLT1000: return "1000 Volt Fusion energy, 30 Zekrom candy"; break;
+    case species::EVOL_BLAZE1000: return "1000 Blaze Fusion energy, 30 Reshiram candy"; break;
+    case species::EVOL_SOLAR1000: return "1000 Solar Fusion energy, 30 Cosmog candy"; break;
+    case species::EVOL_LUNAR1000: return "1000 Lunar Fusion energy, 30 Cosmog candy"; break;
     case species::EVOL_DRAGONASCENT: return "must know Dragon Ascent"; break;
     default: throw std::exception();
   }
@@ -493,6 +493,10 @@ bool trade_assisted_evol_p(const species &s){
 unsigned evolcost(const species &s){
   if(s.ismega_p()){
     return 0;
+  }
+  // all fusions require 30 candy of their base type plus 30 of the fusion type
+  if(s.category == species::CAT_FUSION){
+    return 30;
   }
   int order = 0; // our position in family 0..3
   const auto *root = s.previous_evolution();
