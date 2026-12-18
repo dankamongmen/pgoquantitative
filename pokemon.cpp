@@ -4093,6 +4093,10 @@ void species::synth_mega_species(const species *s, const mega &m) {
 }
 
 bool species::tradable_p() const {
+  // fused and crowned cannot be traded as-is
+  if(category == CAT_FUSION || category == CAT_CROWNED){
+    return false;
+  }
   // mythical cannot be traded except for melmetal/meltan
   if(category == CAT_MYTHICAL){
     if(name.contains("Melmetal") || name.contains("Meltan")){
