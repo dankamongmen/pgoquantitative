@@ -1102,9 +1102,11 @@ write_summary(std::ostream &fp, const species &s){
     fp << "✓";
   }
   fp << "</td>";
-  fp << "<td><img loading=\"lazy\" src=\"../images/mon/";
+  fp << "<td><a href=\"";
   encode_name_uri(fp, s.name);
-  fp << ".png\" height=\"64\" width=\"64\" alt=\"" << s.name << "\"/></td>";
+  fp << ".html\"><img loading=\"lazy\" src=\"../images/mon/";
+  encode_name_uri(fp, s.name);
+  fp << ".png\" height=\"64\" width=\"64\" alt=\"" << s.name << "\"/></a></td>";
   fp << "</tr>" << std::endl;
   for(const auto &m : s.mforms){
     write_summary(fp, {&s, m});
