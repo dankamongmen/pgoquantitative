@@ -177,8 +177,7 @@ int generate_optstats(const cup &c, std::vector<species> &pop, std::vector<stats
   return 0;
 }
 
-void write_stats(std::ostream &fp, const cup &c, const std::vector<species> &pop,
-                 const std::vector<stats> &sols){
+void write_stats(std::ostream &fp, const std::vector<stats> &sols){
   std::cout << std::fixed << std::setprecision(2);
   fp << "<h2>by stats</h2>";
   fp << "<table class=\"evenshade\" id=\"stats\">";
@@ -203,7 +202,7 @@ int write_basics(std::ostream &fp, const cup &c, std::vector<species> &pop,
   }else{
     fp << "There are " << out.size() << " minimal coversets" ;
   }
-  fp << " of size " << out[0].size() << ":";
+  fp << " of size " << out[0].size() << ":</p>";
   fp << "<table class=\"coverset\">" << std::endl;
   fp << "<tr><th></th><th></th></tr>" << std::endl;
   int setidx = 1;
@@ -216,7 +215,7 @@ int write_basics(std::ostream &fp, const cup &c, std::vector<species> &pop,
     fp << "</td></tr>";
     ++setidx;
   }
-  fp << "</table></p>";
+  fp << "</table>";
   return 0;
 }
 
@@ -347,7 +346,7 @@ int write_format(std::ostream &fp, const cup &c){
   if(write_basics(fp, c, pop, targtypings)){
     return -1;
   }
-  write_stats(fp, c, pop, sols);
+  write_stats(fp, sols);
   std::vector<typing> typings;
   generate_typings(pop, targtypings, typings);
   write_dras(fp, typings);
