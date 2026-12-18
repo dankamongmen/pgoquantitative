@@ -1,5 +1,7 @@
 #!/bin/sh
 
+set -e
+
 BIN=out/coversets
 
 [ -x "$BIN" ] || { echo "can't execute $BIN" >&2 ; exit 1 ; }
