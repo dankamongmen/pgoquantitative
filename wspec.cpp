@@ -192,13 +192,32 @@ write_iv_tables(std::ostream &fp, const species &s){
 }
 
 static void
-write_fattacks_3x3(std::ostream &fp, const species &s, const std::vector<const attack*> &sortedatks){
+write_fattacks_3x3(std::ostream &fp, const species &s, const std::vector<const attack*> &atks){
   fp << "<table class=\"evenshade fastattacks\">" << std::endl;
   fp << "<tr><th>Attack</th><th>Turns</th><th>Power</th><th>Energy+</th><th>PPT</th><th>EPT</th></tr>" << std::endl;
-  for(const auto *a : sortedatks){
+  std::vector<const attack *> fattacks;
+  for(const auto *a : atks){
     if(!fast_attack_p(*a)){
       continue;
     }
+    fattacks.push_back(a);
+  }
+  std::sort(fattacks.begin(), fattacks.end(), [=](const attack *lhs, const attack *rhs){
+        auto l = calc_eff_power(s, lhs) / lhs->turns;
+        auto r = calc_eff_power(s, rhs) / rhs->turns;
+        auto le = lhs->energytrain / lhs->turns;
+        auto re = rhs->energytrain / rhs->turns;
+        if(l > r){ return true; }
+        else if(r > l){ return false; }
+        if(le > re){ return true; }
+        else if(re > le){ return false; }
+        else if(lhs->turns < rhs->turns){ return true; }
+        else if(rhs->turns < lhs->turns){ return false; }
+        else if(lhs->name < rhs->name){ return true; }
+        else if(rhs->name < lhs->name){ return false; }
+        return false;
+      });
+  for(const auto *a : fattacks){
     auto cpow = calc_eff_power(s, a);
     fp << "<tr>";
     fp << "<td>";
@@ -208,9 +227,7 @@ write_fattacks_3x3(std::ostream &fp, const species &s, const std::vector<const a
     emit_html_attack_fancy(fp, s, a, prefix, suffix, true, true);
     fp << "</td>";
     fp << "<td>";
-    if(a->turns){
-      fp << prefix << a->turns << suffix;
-    }
+    fp << prefix << a->turns << suffix;
     fp << "</td>";
     fp << "<td>" << prefix << cpow << suffix << "</td>";
     if(charged_attack_p(*a)){
@@ -226,13 +243,28 @@ write_fattacks_3x3(std::ostream &fp, const species &s, const std::vector<const a
 }
 
 static void
-write_cattacks_3x3(std::ostream &fp, const species &s, const std::vector<const attack*> &sortedatks){
+write_cattacks_3x3(std::ostream &fp, const species &s, const std::vector<const attack*> &atks){
   fp << "<table class=\"evenshade chargedattacks\">" << std::endl;
   fp << "<tr><th>Attack</th><th>Buffs</th><th>Power</th><th>Energy-</th><th>PPE</th></tr>" << std::endl;
-  for(const auto *a : sortedatks){
+  std::vector<const attack *> cattacks;
+  for(const auto *a : atks){
     if(!charged_attack_p(*a)){
       continue;
     }
+    cattacks.push_back(a);
+  }
+  std::sort(cattacks.begin(), cattacks.end(), [=](const attack *lhs, const attack *rhs){
+        auto l = calc_eff_power(s, lhs) / -lhs->energytrain;
+        auto r = calc_eff_power(s, rhs) / -rhs->energytrain;
+        if(l > r){ return true; }
+        else if(r > l){ return false; }
+        else if(lhs->energytrain < rhs->energytrain){ return true; }
+        else if(rhs->energytrain < lhs->energytrain){ return false; }
+        else if(lhs->name < rhs->name){ return true; }
+        else if(rhs->name < lhs->name){ return false; }
+        return false;
+      });
+  for(const auto *a : cattacks){
     auto cpow = calc_eff_power(s, a);
     fp << "<tr>";
     fp << "<td>";
@@ -475,45 +507,7 @@ write_mon_ttf_Nx1(std::ofstream &fp, const species &s){
 }
 
 static void
-write_mon_attacks_3x3(std::ofstream &fp, const species &s, std::vector<const attack *> &atks){
-  std::sort(atks.begin(), atks.end(), [s](const attack *lhs, const attack *rhs){
-      if(fast_attack_p(*lhs) && !fast_attack_p(*rhs)){
-        return true;
-      }else if(fast_attack_p(*rhs) && !fast_attack_p(*lhs)){
-        return false;
-      }
-      float aratio = calc_eff_power(s, lhs) * 100;
-      float bratio = calc_eff_power(s, rhs) * 100;
-      // next, compare ppt for fast moves and ppe for charged moves
-      if(fast_attack_p(*lhs)){
-        aratio /= lhs->turns; // ppt
-        bratio /= rhs->turns;
-      }else{
-        aratio /= -lhs->energytrain; // ppe
-        bratio /= -rhs->energytrain;
-      }
-      // we multiply by 100 to ensure the significant figures of the
-      // calculation are in the integer portion, then truncate, to kill
-      // off any floating point error in the less significant digits
-      aratio = trunc(aratio * 100);
-      bratio = trunc(bratio * 100);
-      if(aratio < bratio){
-        return true;
-      }else if(bratio < aratio){
-        return false;
-      }
-      // next, compare ept for fast moves and energy for charged moves
-      float ae = lhs->energytrain;
-      float be = rhs->energytrain;
-      if(fast_attack_p(*lhs)){
-        ae /= lhs->turns;
-        be /= rhs->turns;
-      }else{
-        ae = -ae;
-        be = -be;
-      }
-      return ae < be;
-      });
+write_mon_attacks_3x3(std::ofstream &fp, const species &s, const std::vector<const attack *> &atks){
   fp << "<div id=\"atks3x3\">";
   fp << "<h2>attacks (3x3 stats)</h2>" << std::endl;
   write_fattacks_3x3(fp, s, atks);
