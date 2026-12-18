@@ -1,4 +1,5 @@
 #include <cinttypes>
+#include <sys/resource.h>
 #include "simul.h"
 #include "cache.h"
 
@@ -113,6 +114,9 @@ int main(int argc, char** argv){
     std::cerr << "unexpected argument: " << *argv << std::endl;
     usage(argv0);
   }
+  // disable coredumps at this point, since we allocate a huge amount of memory
+  struct rlimit rlim{0, 0};
+  setrlimit(RLIMIT_CORE, &rlim);
   if(init_cache(nomemo)){
     exit(EXIT_FAILURE);
   }
