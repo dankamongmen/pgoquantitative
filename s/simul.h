@@ -5,7 +5,6 @@
 
 struct results {
   uint64_t wins[2], ties, timeouts; // win/tie counts
-  int dom;                          // dominator
 };
 
 struct simulstate { // dynamic elements
@@ -66,7 +65,7 @@ int tophalf(simulstate *s);
 // since "tales of transformation", the switch timer is 45s (90 turns)
 constexpr unsigned long SWITCH_TIMER_TURNS = 90;
 
-inline void simul(simulstate *s){
+inline int simul(simulstate *s){
   s->turns[0] = s->turns[1] = 0u;
   for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
     s->e[0][i] = s->e[1][i] = 0;
@@ -82,5 +81,5 @@ inline void simul(simulstate *s){
       printf("dam[%d][%u] = %d\n", p, i, s->dam[p][i]);
     }
   }*/
-  tophalf(s);
+  return tophalf(s);
 }

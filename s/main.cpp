@@ -85,7 +85,7 @@ pmon pmons[2][TEAMSIZE]{};
 results resglobal{};
 
 int main(int argc, char** argv){
-  setlocale(LC_ALL, "");
+  std::cout.imbue(std::locale("")); // for grouping
   const char* argv0 = *argv;
   simulstate sstate = {};
   --argc;
@@ -125,16 +125,15 @@ int main(int argc, char** argv){
   }
   results &r = resglobal;
   r.wins[0] = r.wins[1] = r.ties = r.timeouts = 0;
-  simul(&sstate);
+  int dom = simul(&sstate);
   stop_cache(true);
   auto total = r.wins[0] + r.wins[1] + r.ties;
-  printf("p0: %'" PRIu64 " p1: %'" PRIu64 " ties: %'" PRIu64 " tos: %'" PRIu64 "\n",
-          r.wins[0], r.wins[1], r.ties, r.timeouts);
-  printf(" total: %'" PRIu64 " p0 %.04f%% p1 %.04f%% t %.04f%%\n", total,
-        r.wins[0] * 100.0 / total, r.wins[1] * 100.0 / total, r.ties * 100.0 / total);
-  if(r.dom > 0){
+  std::cout << "p0: " << r.wins[0] << " p1: " << r.wins[1] << " ties: " << r.ties << " tos: " << r.timeouts << std::endl;
+  std::cout << " total: " << total << " p0 " << r.wins[0] * 100.0 / total
+    << "% p1 " << r.wins[1] * 100.0 / total << "% t " << r.ties * 100.0 / total << "%" << std::endl;
+  if(dom > 0){
     printf("p1 dominates\n");
-  }else if(r.dom < 0){
+  }else if(dom < 0){
     printf("p0 dominates\n");
   }else{
     printf("no dominator\n");

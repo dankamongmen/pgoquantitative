@@ -5,7 +5,6 @@
 #include "s/simul.h"
 #include "s/cache.h"
 
-static pmon pm[2];
 pmon pmons[2][TEAMSIZE]{};
 results resglobal{};
 
@@ -55,13 +54,13 @@ int main(int argc, char** argv){
   --argc;
   ++argv;
   uint16_t hp0, hp1;
-  if(lex_pmon(&pm[0], &hp0, &argc, &argv)){
+  if(lex_pmon(&pmons[0][0], &hp0, &argc, &argv)){
     usage(argv0);
   }
-  if(lex_pmon(&pm[1], &hp1, &argc, &argv)){
+  if(lex_pmon(&pmons[1][0], &hp1, &argc, &argv)){
     usage(argv0);
   }
-  print_dbreaks(&pm[1], &pm[0]);
+  print_dbreaks(&pmons[1][0], &pmons[0][0]);
   if(argc){
     std::cerr << "unexpected argument: " << *argv << std::endl;
     usage(argv0);

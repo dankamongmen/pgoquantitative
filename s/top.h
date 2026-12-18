@@ -33,7 +33,6 @@ int tophalf(simulstate *s){
   s->subtimer[0] = s->subtimer[0] ? s->subtimer[0] - 1 : 0;
   s->subtimer[1] = s->subtimer[1] ? s->subtimer[1] - 1 : 0;
   int dom;
-  // FIXME need continue to run following handle_*_ko{s}() unless dom is set!
   if(!hp0){
     if(hp1){
       dom = handle_one_ko(s, 0);
@@ -43,8 +42,10 @@ int tophalf(simulstate *s){
   }else if(!hp1){
     dom = handle_one_ko(s, 1);
   }else{
+    // handle_*_ko{s}() called through to tophalf(), so we only do this if we
+    // didn't take one of those paths.
     uint32_t h;
-    int ret = check_cache(s, &h);
+    int ret = check_cache(*s, &h, &dom);
     if(ret){
       const auto sh0 = s->shields[0];
       const auto sh1 = s->shields[1];
@@ -67,13 +68,10 @@ int tophalf(simulstate *s){
         dom = unite_doms(dom, bottomhalf_charged_fast(&scopy, 1, p1ca2, 2, sh0));
       } // always handle the fast-fast case
       dom = unite_doms(dom, bottomhalf_allfast(s));
-      resglobal.dom = dom;
       if(ret < 0){
-        update_cache(h);
+        update_cache(h, dom);
       }
-    }else{ // cache hit, skip the subtree
-      dom = resglobal.dom;
-    }
+    } // cache hit, skip the subtree
   }
   --s->ticks;
   return dom;

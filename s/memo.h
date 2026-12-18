@@ -12,9 +12,9 @@ int stop_cache(void);
 // to record the results delta. returns 1 if we were neither present nor
 // entered (this would be due to aliasing an open entry), in which case we
 // don't use the cache.
-int check_cache(const simulstate *s, uint32_t *h);
+int check_cache(const simulstate &s, uint32_t *h, int *dom);
 
 // close the open entry, recording the delta between results.
-void update_cache(uint32_t h);
+void update_cache(uint32_t h, int dom);
 
 #endif

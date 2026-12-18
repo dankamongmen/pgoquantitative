@@ -24,6 +24,6 @@ BIN=out/coversets
 "$BIN" normal,fire,grass,ground -h -n "Sunshine Cup"
 "$BIN" fire,water,ice,rock -h -n "Weather Cup"
 "$BIN" fighting,psychic,dark -h -n "Willpower Cup" -X gardevoir -X zorua -X zoroark
-"$BIN" -n "Open play w/ Megas" -h -m
+"$BIN" -n "Open GL play w/ Megas" -h -m
 "$BIN" fire,water,grass,electric -h -n "Mega Color Cup" -m
 "$BIN" bug,poison,ghost,dark,fairy -h -n "Mega Halloween Cup" -m
