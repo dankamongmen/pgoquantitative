@@ -3,8 +3,11 @@
 #include <cstdlib>
 #include "pgotypes.h"
 #include "s/simul.h"
+#include "s/cache.h"
 
 static pmon pm[2];
+pmon pmons[2][TEAMSIZE]{};
+results resglobal{};
 
 static void
 print_dbreak_table(pmon *p, pmon *atk, const attack *a, int tableno){

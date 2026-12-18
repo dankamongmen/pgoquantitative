@@ -3,7 +3,7 @@
 .DEFAULT_GOAL:=test
 
 CPP:=clang++
-CPPFLAGS:=-std=c++23 -Wall -W -Wshadow
+CPPFLAGS:=-std=c++23 -Wall -W -Wshadow -g
 PAPERBACK:=pgo-pb
 OUT:=out
 TEXCC:=lualatex
@@ -523,15 +523,19 @@ $(SIMUL3OUT): $(BOOKSIMUL)
 
 $(BOOKSIMUL): $(BOOKSIMULSRC) $(PGOOBJ) $(COREHEADERS)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -g -march=native -mtune=native -o $@ -O3 $(<) $(PGOOBJ) -lm -lmurmurhash
+	$(CPP) $(CPPFLAGS) -march=native -mtune=native -o $@ -O3 $(<) $(PGOOBJ) -lm -lmurmurhash
+
+$(BREAKPOINTS): breakpoints.cpp $(SIMULSRC) $(PGOOBJ) $(COREHEADERS)
+	@mkdir -p $(@D)
+	$(CPP) $(CPPFLAGS) -o $@ -O3 $(<) $(PGOOBJ) -lm -lmurmurhash
 
 $(SIMUL): $(SIMULSRC) $(PGOOBJ) $(COREHEADERS)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -g -march=native -mtune=native -o $@ -O3 $(<) $(PGOOBJ) -lm -lmurmurhash
+	$(CPP) $(CPPFLAGS) -march=native -mtune=native -o $@ -O3 $(<) $(PGOOBJ) -lm -lmurmurhash
 
 $(OUT)/%: %.cpp $(COREHEADERS) html.h $(LATEXOBJ) $(HTMLOBJ) $(PGOOBJ)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -g -o $@ -O2 $(<F) $(HTMLOBJ) $(LATEXOBJ) $(PGOOBJ) -lm
+	$(CPP) $(CPPFLAGS) -o $@ -O2 $(<F) $(HTMLOBJ) $(LATEXOBJ) $(PGOOBJ) -lm
 
 $(OUT)/effa%.svg: $(OUT)/effa $(HTMLOBJ) $(PGOOBJ)
 	@mkdir -p $(@D)
@@ -541,17 +545,17 @@ $(OUT)/effa%.svg: $(OUT)/effa $(HTMLOBJ) $(PGOOBJ)
 # kinda ridiculous, but that's life.
 $(OUT)/pokemon.o: pokemon.cpp $(POKEMONH)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -g -c -o $@ -O2 $(<F)
+	$(CPP) $(CPPFLAGS) -c -o $@ -O2 $(<F)
 
 $(OUT)/%.o: %.cpp $(COREHEADERS) html.h
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -g -c -o $@ -O2 $(<F)
+	$(CPP) $(CPPFLAGS) -c -o $@ -O2 $(<F)
 
 test: testsimul testlowmem
 
 testlowmem: $(TEAMBUILDER) testdb testweb
 	$< metagross -u 0-0-0@1 'zen headbutt' psychic
-	$< metagross -g 0-4-15@29 'zen headbutt' psychic
+	$< metagross 0-4-15@29 'zen headbutt' psychic
 	$< 'shadow metagross' 15-15-15@99 'zen headbutt' 'psychic/meteor mash'
 
 testweb: $(filter-out $(WEB)/select-options.html, $(filter %.html, $(WEBPAGES)))
