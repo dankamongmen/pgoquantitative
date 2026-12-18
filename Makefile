@@ -547,7 +547,7 @@ $(OUT)/%.o: %.cpp $(COREHEADERS) html.h
 	@mkdir -p $(@D)
 	$(CPP) $(CPPFLAGS) -g -c -o $@ -O2 $(<F)
 
-test: testlowmem testsimul
+test: testsimul testlowmem
 
 testlowmem: $(TEAMBUILDER) testdb testweb
 	$< metagross -u 0-0-0@1 'zen headbutt' psychic
