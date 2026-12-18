@@ -50,7 +50,7 @@ dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
   fp << "edge [fontname=\"sans-serif\"]" << std::endl;
   for(auto i : mods){
     // i is outstanding energy. 0 is starting node.
-    fp << "node" << i << " [ label=<" << i << " energy>";
+    fp << "node" << i << " [ label=<" << i << ">";
     if(i == 0){
       fp << ", peripheries=2";
     }
