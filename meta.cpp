@@ -129,54 +129,6 @@ void print_sol_set(std::ostream &fp, const stats &sols){
   fp << "</td></tr>";
 }
 
-// get the optimal stats for each member of the population, and sort them
-// according to gmean. remove any member of the population that is less than
-// 2/3 of the maximum.
-int generate_optstats(const cup &c, std::vector<species> &pop, std::vector<stats> &sols){
-  for(const auto &p : pop){
-    auto s = find_optimal_set(p, c.cpbound, 0, false, calc_pok_sprod);
-    sols.push_back(*s);
-    delete s;
-  }
-  if(sols.empty()){
-    return -1;
-  }
-  std::sort(sols.begin(), sols.end(), [](const stats &lhs, const stats &rhs){
-      if(lhs.geommean < rhs.geommean){
-        return false;
-      }else if(lhs.geommean > rhs.geommean){
-        return true;
-      }else if(lhs.s->name < rhs.s->name){
-        return false;
-      }else if(lhs.s->name > rhs.s->name){
-        return true;
-      }
-      return false;
-      });
-  auto thresh = sols[0].geommean * 2 / 3;
-  std::vector<std::string> tocut;
-  bool cut;
-  do{
-    cut = false;
-    auto &popped = sols.back();
-    if(popped.geommean < thresh){
-      tocut.push_back(popped.s->name);
-      sols.pop_back();
-      cut = true;
-    }
-  }while(cut && sols.size());
-  if(pop.size() != sols.size()){
-    while(!tocut.empty()){
-      auto it = std::find_if(pop.begin(), pop.end(), [=](const species &s){ return s.name == tocut.back(); });
-      pop.erase(it);
-      tocut.pop_back();
-    }
-    sols.clear(); // our old data is invalidated; toss and recompute
-    return generate_optstats(c, pop, sols); // find a fixed point
-  }
-  return 0;
-}
-
 void write_stats(std::ostream &fp, const std::vector<stats> &sols){
   std::cout << std::fixed << std::setprecision(2);
   fp << "<h2>by stats</h2>";
@@ -198,9 +150,9 @@ int write_basics(std::ostream &fp, const cup &c, std::vector<species> &pop,
     return -1;
   }
   if(out.size() == 1){
-    fp << "There is a single minimal coverset" ;
+    fp << "There is a single minimal <a href=\"../coversets.html\">cover set</a>" ;
   }else{
-    fp << "There are " << out.size() << " minimal coversets" ;
+    fp << "There are " << out.size() << " minimal <a href=\"../coversets.html\">cover sets</a>" ;
   }
   fp << " of size " << out[0].size() << ":</p>";
   fp << "<table class=\"coverset\">" << std::endl;
@@ -340,7 +292,9 @@ int write_format(std::ostream &fp, const cup &c){
     c.cpbound == GLCPCAP ? usable_in_gl : nullptr;
   generate_population(intypes, outtypes, informs, outforms, c.outcats, usable_pred, pop);
   std::vector<stats> sols;
-  generate_optstats(c, pop, sols);
+  if(generate_optstats(c.cpbound, pop, sols)){
+    return -1;
+  }
   std::vector<std::pair<pgo_types_e, pgo_types_e>> targtypings;
   generate_targtypes(pop.begin(), pop.end(), targtypings);
   if(write_basics(fp, c, pop, targtypings)){

@@ -1308,3 +1308,52 @@ bool compute_coversets(const std::vector<std::pair<pgo_types_e, pgo_types_e>> &t
   }
   return false;
 }
+
+int generate_optstats(int cpbound, std::vector<species> &pop, std::vector<stats> &sols){
+  std::vector<std::string> tocut;
+  for(const auto &p : pop){
+    auto s = find_optimal_set(p, cpbound, 0, false, calc_pok_sprod);
+    if(!s){
+      tocut.push_back(p.name);
+      continue;
+    }
+    sols.push_back(*s);
+    delete s;
+  }
+  if(sols.empty()){
+    return -1;
+  }
+  std::sort(sols.begin(), sols.end(), [](const stats &lhs, const stats &rhs){
+      if(lhs.geommean < rhs.geommean){
+        return false;
+      }else if(lhs.geommean > rhs.geommean){
+        return true;
+      }else if(lhs.s->name < rhs.s->name){
+        return false;
+      }else if(lhs.s->name > rhs.s->name){
+        return true;
+      }
+      return false;
+      });
+  auto thresh = sols[0].geommean * 2 / 3;
+  bool cut;
+  do{
+    cut = false;
+    auto &popped = sols.back();
+    if(popped.geommean < thresh){
+      tocut.push_back(popped.s->name);
+      sols.pop_back();
+      cut = true;
+    }
+  }while(cut && sols.size());
+  if(pop.size() != sols.size()){
+    while(!tocut.empty()){
+      auto it = std::find_if(pop.begin(), pop.end(), [=](const species &s){ return s.name == tocut.back(); });
+      pop.erase(it);
+      tocut.pop_back();
+    }
+    sols.clear(); // our old data is invalidated; toss and recompute
+    return generate_optstats(cpbound, pop, sols); // find a fixed point
+  }
+  return 0;
+}

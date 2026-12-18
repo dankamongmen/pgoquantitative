@@ -281,6 +281,10 @@ int main(int argc, char* const* argv){
     outcats.push_back(species::CAT_MEGA);
   }
   generate_population(kern, outkern, {}, excludelist, outcats, nullptr, pop);
+  std::vector<stats> sols;
+  if(generate_optstats(GLCPCAP, pop, sols)){
+    return EXIT_FAILURE;
+  }
   generate_targtypes(pop.begin(), pop.end(), typepop);
   print_coversets_duals(title, pop, typepop, level, html);
   return EXIT_SUCCESS;

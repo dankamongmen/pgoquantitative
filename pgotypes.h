@@ -1525,4 +1525,10 @@ void generate_targtypes(speciesit begin, speciesit end,
 bool compute_coversets(const std::vector<std::pair<pgo_types_e, pgo_types_e>> &tpop, int level,
                        std::vector<std::vector<pgo_types_e>> &out);
 
+
+// get the optimal stats for each member of the population, and sort them
+// according to gmean. remove any member of the population that is less than
+// 2/3 of the maximum. this selects "viable" participants for cups.
+int generate_optstats(int cpbound, std::vector<species> &pop, std::vector<stats> &sols);
+
 #endif

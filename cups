@@ -6,7 +6,7 @@ BIN=out/coversets
 
 [ -x "$BIN" ] || { echo "can't execute $BIN" >&2 ; exit 1 ; }
 
-"$BIN" -n "Open play" -h
+"$BIN" -n "Open GL play" -h
 "$BIN" electric -h -n "Electric Cup"
 "$BIN" fighting -x flying,psychic,ghost -h -n "Fighting Cup"
 "$BIN" flying -h -n "Flying Cup"
