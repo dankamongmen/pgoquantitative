@@ -608,10 +608,10 @@ write_atk_page(const attack &a){
   return 0;
 }
 
-static void
-emit_atk(std::ostream &fp, const attack *a){
+// pass type explicitly to override Hidden Power
+void emit_atk(std::ostream &fp, pgo_types_e t, const attack *a){
   fp << "<tr><td>";
-  html_type(fp, a->type, true);
+  html_type(fp, t, true);
   fp << "</td><td>";
   link_to_attack(fp, a->name, false, false);
   fp << "</td><td>";
@@ -636,12 +636,21 @@ emit_atk(std::ostream &fp, const attack *a){
 }
 
 static void
-emit_atk_typevec(std::ostream &fp, const std::vector<const attack *> &atks){
+emit_atk_typevec(std::ostream &fp, pgo_types_e t,
+                  const std::vector<const attack *> &fatks,
+                  const std::vector<const attack *> &catks,
+                  const std::vector<const attack *> &matks){
   fp << "<li>";
   fp << "<table class=\"allattacks\">" << std::endl;
   fp << "<tr><th/><th>Attack</th><th>Class</th></tr>" << std::endl;
-  for(const auto *a : atks){
-    emit_atk(fp, a);
+  for(const auto *a : fatks){
+    emit_atk(fp, t, a);
+  }
+  for(const auto *a : catks){
+    emit_atk(fp, t, a);
+  }
+  for(const auto *a : matks){
+    emit_atk(fp, t, a);
   }
   fp << "</table></li>" << std::endl;
 }
@@ -664,27 +673,42 @@ write_index(){
   write_header(fp, "Pokémon GO attacks", istyle, 1, "");
   fp << "<p class=\"intro\">The following attacks are available in Pokémon GO.</p>" << std::endl;
   std::forward_list<attack> synthed;
-  std::vector<const attack *> atktypes[TYPECOUNT + 1];
+  std::vector<const attack *> fatktypes[TYPECOUNT];
+  std::vector<const attack *> catktypes[TYPECOUNT];
+  std::vector<const attack *> matktypes[TYPECOUNT];
   attackslist alist;
   const attack *a;
   while( (a = alist.next()) ){
-    atktypes[a->type].push_back(a);
+    if(fast_attack_p(*a)){
+      if(a->type != TYPECOUNT){
+        fatktypes[a->type].push_back(a);
+      }
+    }else{
+      if(a->name.contains("Behemoth") || a->name.contains("Dynamax")){
+        matktypes[a->type].push_back(a);
+      }else{
+        catktypes[a->type].push_back(a);
+      }
+    }
     if(write_atk_page(*a)){
       return -1;
     }
   }
-  // one dynamax attack per type
+  // one dynamax attack per type, and Hidden Power for all but Normal/Fairy
   for(pgo_types_e t = TYPESTART ; t < TYPECOUNT ; ++t){
+    if(t != TYPE_NORMAL && t != TYPE_FAIRY){
+      fatktypes[t].push_back(&ATK_Hidden_Power);
+    }
     const auto name = max_attack_name(t);
     const auto *ma = &synthed.emplace_front(name, t);
-    atktypes[t].emplace_back(ma);
+    matktypes[t].emplace_back(ma);
     if(write_max_atk_page(name, t)){
       return -1;
     }
   }
   for(const auto *g = gmaxattacks_begin() ; g != gmaxattacks_end() ; ++g){
     const auto *ga = &synthed.emplace_front(*g);
-    atktypes[g->type].emplace_back(ga);
+    matktypes[g->type].emplace_back(ga);
     if(write_gmax_atk_page(g)){
       return -1;
     }
@@ -692,9 +716,8 @@ write_index(){
   fp << "<ul class=\"gridcol\">";
   // now that we've sorted into vectors per type, emit each in turn
   for(pgo_types_e t = TYPESTART ; t < TYPECOUNT ; ++t){
-    emit_atk_typevec(fp, atktypes[t]);
+    emit_atk_typevec(fp, t, fatktypes[t], catktypes[t], matktypes[t]);
   }
-  emit_atk_typevec(fp, atktypes[TYPECOUNT]);
   fp << "</ul>" << std::endl;
   write_footer_and_close(fp, true);
   return 0;
