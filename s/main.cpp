@@ -115,8 +115,11 @@ int main(int argc, char** argv){
     usage(argv0);
   }
   // disable coredumps at this point, since we allocate a huge amount of memory
+  // if not memoizing, leave them alone
   struct rlimit rlim{0, 0};
-  setrlimit(RLIMIT_CORE, &rlim);
+  if(!nomemo){
+    setrlimit(RLIMIT_CORE, &rlim);
+  }
   if(init_cache(nomemo)){
     exit(EXIT_FAILURE);
   }
