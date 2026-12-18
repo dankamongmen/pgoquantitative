@@ -518,40 +518,30 @@ write_mon_attacks_3x3(std::ofstream &fp, const species &s, const std::vector<con
 
 // atks duplicates s.attacks, but we can rearrange (sort) it
 static void
-write_mon_attacks_nx1(std::ofstream &fp, const species &s, std::vector<const attack *> &atks){
-  std::sort(atks.begin(), atks.end(), [s](const attack *lhs, const attack *rhs){
-        // next, compare ppt
-        float aratio = calc_eff_power_nx1(s, lhs);
-        float bratio = calc_eff_power_nx1(s, rhs);
-        aratio /= lhs->animdur;
-        bratio /= rhs->animdur;
-        aratio = trunc(aratio * 100);
-        bratio = trunc(bratio * 100);
-        if(aratio < bratio){
-          return true;
-        }else if(bratio < aratio){
-          return false;
-        }
-        // next, compare ept for fast moves and ppe for charged moves
-        float ae;
-        float be;
-        if(fast_attack_p(*lhs)){
-          ae = static_cast<float>(lhs->energyraid) / lhs->animdur;
-          be = static_cast<float>(rhs->energyraid) / rhs->animdur;
-        }else{
-          ae = calc_eff_power_nx1(s, lhs) / lhs->animdur;
-          be = calc_eff_power_nx1(s, rhs) / rhs->animdur;
-        }
-        return ae < be;
-      });
+write_mon_attacks_nx1(std::ofstream &fp, const species &s, const std::vector<const attack *> &atks){
   fp << "<div id=\"atksNx1\">";
   fp << "<h2>attacks (Nx1 stats)</h2>" << std::endl;
   fp << "<table class=\"evenshade fastattacks\">" << std::endl;
   fp << "<tr><th>Attack</th><th>Turns</th><th>Power</th><th>Energy+</th><th>PPT</th><th>EPT</th></tr>" << std::endl;
+  std::vector<const attack *> fattacks;
   for(const auto *a : atks){
     if(!fast_attack_p(*a)){
       continue;
     }
+    fattacks.push_back(a);
+  }
+  std::sort(fattacks.begin(), fattacks.end(), [s](const attack *lhs, const attack *rhs){
+        auto aratio = calc_eff_power_nx1(s, lhs) / lhs->animdur;
+        auto bratio = calc_eff_power_nx1(s, rhs) / rhs->animdur;
+        if(aratio > bratio){ return true; }
+        else if(bratio > aratio){ return false; }
+        auto ae = static_cast<float>(lhs->energyraid) / lhs->animdur;
+        auto be = static_cast<float>(rhs->energyraid) / rhs->animdur;
+        if(ae > be){ return true; }
+        else if(be > ae){ return false; }
+        return lhs->name < rhs->name;
+      });
+  for(const auto *a : fattacks){
     auto cpow = calc_eff_power_nx1(s, a);
     fp << "<tr>";
     fp << "<td>";
@@ -574,10 +564,25 @@ write_mon_attacks_nx1(std::ofstream &fp, const species &s, std::vector<const att
   fp << "</table>" << std::endl;
   fp << "<table class=\"evenshade chargedattacks\">" << std::endl;
   fp << "<tr><th>Attack</th><th>Turns</th><th>Power</th><th>Energy-</th><th>PPT</th><th>PPE</th></tr>" << std::endl;
+  std::vector<const attack *> cattacks;
   for(const auto a : atks){
     if(!charged_attack_p(*a)){
       continue;
     }
+    cattacks.push_back(a);
+  }
+  std::sort(cattacks.begin(), cattacks.end(), [s](const attack *lhs, const attack *rhs){
+        auto aratio = calc_eff_power_nx1(s, lhs) / lhs->animdur;
+        auto bratio = calc_eff_power_nx1(s, rhs) / rhs->animdur;
+        if(aratio > bratio){ return true; }
+        else if(bratio > aratio){ return false; }
+        auto ae = static_cast<float>(lhs->energyraid) / lhs->animdur;
+        auto be = static_cast<float>(rhs->energyraid) / rhs->animdur;
+        if(ae > be){ return true; }
+        else if(be > ae){ return false; }
+        return lhs->name < rhs->name;
+      });
+  for(const auto *a : cattacks){
     auto cpow = calc_eff_power_nx1(s, a);
     fp << "<tr>";
     fp << "<td>";
