@@ -498,6 +498,10 @@ unsigned evolcost(const species &s){
   if(s.category == species::CAT_FUSION){
     return 30;
   }
+  // all crownings require 30 candy
+  if(s.category == species::CAT_CROWNED){
+    return 30;
+  }
   int order = 0; // our position in family 0..3
   const auto *root = s.previous_evolution();
   while(root){
