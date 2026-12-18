@@ -1446,6 +1446,9 @@ struct attackslist {
 // can this species learn more than one charged attack?
 bool multiple_charged_attacks(const species &s);
 
+// look up any unique mechanics for the attack name
+std::string unique_attack_mechanics(const std::string &name);
+
 // look up any adventure effect for the attack name
 std::string adventure_effect(const std::string& name);
 

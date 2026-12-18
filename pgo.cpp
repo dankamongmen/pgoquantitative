@@ -316,7 +316,26 @@ const char *species::evolitemstr(species::evol_item eitem){
   }
 }
 
-std::string adventure_effect(const std::string& name){
+std::string unique_attack_mechanics(const std::string &name){
+  if(name == ATK_Hidden_Power.name){
+    return "For each Pokémon, Hidden Power assumes some type other than Normal or Fairy."
+" This type cannot be changed, even with an Elite Fast TM."
+" If Hidden Power is relearned, the type will be the same."
+" This type does not change upon a trade."
+" The type is not indicated to opponents.";
+  }else if(name == ATK_Return.name){
+    return "When a Pokémon is purified, it learns Return, replacing whatever charged move is in its first slot."
+" Return cannot be relearned if changed using a Charged TM.";
+  }else if(name == ATK_Frustration.name){
+    return "Shadow Pokémon know Frustration when caught."
+" Frustration cannot normally be changed with a Charged TM, though this is allowed during certain events."
+" Purifying the Pokémon will replace Frustration with <a href=\"Return.html\">Return</a>."
+" Once forgotten, Frustration cannot be relearned.";
+  }
+  return "";
+}
+
+std::string adventure_effect(const std::string &name){
   if(name == ATK_Roar_of_Time.name){
     return "Pause incense, Lucky Egg, and Star Piece timers.";
   }else if(name == ATK_Spacial_Rend.name){

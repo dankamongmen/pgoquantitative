@@ -330,20 +330,15 @@ write_atk_max(std::ostream &fp, const std::string &name, const unsigned *power, 
 
 static void
 write_atk_effects(std::ostream &fp, const attack &a){
-  std::string e;
-  if(a.name == "Hidden Power"){
-    e = "For each Pokémon, Hidden Power assumes some type other than Normal or Fairy."
-" This type cannot be changed, even with an Elite Fast TM."
-" If Hidden Power is relearned, the type will be the same."
-" This type does not change upon a trade."
-" The type is not indicated to opponents.";
-    fp << "<h2>unique mechanics</h2>" << std::endl;
-  }else{
+  std::string e = unique_attack_mechanics(a.name);
+  if(e.empty()){
     e = adventure_effect(a.name);
     if(e.empty()){
      return;
     }
     fp << "<h2>adventure effect</h2>" << std::endl;
+  }else{
+    fp << "<h2>unique mechanics</h2>" << std::endl;
   }
   fp << "<div class=\"atktext\">" << e << "</div>" << std::endl;
 }
