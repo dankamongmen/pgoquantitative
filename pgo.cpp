@@ -323,6 +323,9 @@ std::string unique_attack_mechanics(const std::string &name){
 " If Hidden Power is relearned, the type will be the same."
 " This type does not change upon a trade."
 " The type is not indicated to opponents.";
+  }else if(name == ATK_Dragon_Ascent.name){
+    return "Learning Dragon Ascent requires a Meteorite, which will be consumed."
+" Only Rayquaza which know Dragon Ascent can evolve into Mega Rayquaza.";
   }else if(name == ATK_Return.name){
     return "When a Pokémon is purified, it learns Return, replacing whatever charged move is in its first slot."
 " Return cannot be relearned if changed using a Charged TM.";
