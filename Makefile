@@ -1,5 +1,5 @@
 .DELETE_ON_ERROR:
-.PHONY: all preview testsimul clean test testdb testsimullong testweb testweblong web graphs upload testlowmem
+.PHONY: all preview testsimul clean test testdb testweb web graphs upload testlowmem
 .DEFAULT_GOAL:=test
 
 CPP:=clang++
