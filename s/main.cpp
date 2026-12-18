@@ -80,6 +80,9 @@ void print_team(int player){
   }
 }
 
+pmon pmons[2][TEAMSIZE]{};
+results resglobal{};
+
 int main(int argc, char** argv){
   setlocale(LC_ALL, "");
   const char* argv0 = *argv;
@@ -113,14 +116,21 @@ int main(int argc, char** argv){
   if(init_cache(nomemo)){
     exit(EXIT_FAILURE);
   }
-  results r;
+  results &r = resglobal;
   r.wins[0] = r.wins[1] = r.ties = r.timeouts = 0;
-  simul(&sstate, &r);
+  simul(&sstate);
   stop_cache(true);
   auto total = r.wins[0] + r.wins[1] + r.ties;
   printf("p0: %'" PRIu64 " p1: %'" PRIu64 " ties: %'" PRIu64 " tos: %'" PRIu64 "\n",
           r.wins[0], r.wins[1], r.ties, r.timeouts);
   printf(" total: %'" PRIu64 " p0 %.04f%% p1 %.04f%% t %.04f%%\n", total,
         r.wins[0] * 100.0 / total, r.wins[1] * 100.0 / total, r.ties * 100.0 / total);
+  if(r.dom > 0){
+    printf("p1 dominates\n");
+  }else if(r.dom < 0){
+    printf("p0 dominates\n");
+  }else{
+    printf("no dominator\n");
+  }
   return EXIT_SUCCESS;
 }

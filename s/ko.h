@@ -1,5 +1,5 @@
 // handle the case where one and only one player was knocked out.
-static void handle_one_ko(simulstate *s, results *r, int player){
+int handle_one_ko(simulstate *s, int player){
   bool replaced = false;
   if(s->turns[other_player(player)]){ // end fast move and credit any energy
     s->turns[other_player(player)] = 0;
@@ -10,17 +10,19 @@ static void handle_one_ko(simulstate *s, results *r, int player){
     if(s->hp[player][p]){
       simulstate snew = *s;
       subin(&snew, player, p);
-      tophalf(&snew, r);
+      tophalf(&snew);
       replaced = true;
     }
   }
   if(!replaced){
-    ++r->wins[other_player(player)];
+    ++resglobal.wins[other_player(player)];
+    return other_player(player) ? 1 : -1;
   }
+  return DOM_UNINIT;
 }
 
 // both active contestants just got knocked out
-static void handle_dual_kos(simulstate *s, results *r){
+int handle_dual_kos(simulstate *s){
   s->buffleva[0] = s->buffleva[1] = 0;
   s->bufflevd[0] = s->buffleva[1] = 0;
   bool foundq = false;
@@ -35,22 +37,25 @@ static void handle_dual_kos(simulstate *s, results *r){
           simulstate snew = *s;
           subin(&snew, 0, p);
           subin(&snew, 1, q); // runs calculate_damages twice =[
-          tophalf(&snew, r);
+          tophalf(&snew);
         }
       }
     }
   }
   if(foundp){ // player 0 had more
     if(!foundq){ // player 1 did not; p0 wins
-      ++r->wins[0];
+      ++resglobal.wins[0];
+      return -1;
     } // player 1 also had more, no result
   }else{ // need check to see if p1 had more
     for(unsigned q = 0 ; q < TEAMSIZE ; ++q){
       if(s->hp[1][q]){ // p1 did, they win
-        ++r->wins[1];
-        return;
+        ++resglobal.wins[1];
+        return 1;
       }
     }
-    ++r->ties; // zorn, all dead
+    ++resglobal.ties; // zorn, all dead
+    return 0;
   }
+  return DOM_UNINIT;
 }

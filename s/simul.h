@@ -5,6 +5,7 @@
 
 struct results {
   uint64_t wins[2], ties, timeouts; // win/tie counts
+  int dom;                          // dominator
 };
 
 struct simulstate { // dynamic elements
@@ -43,12 +44,13 @@ struct simulstate { // dynamic elements
 };
 
 extern pmon pmons[2][TEAMSIZE];
+extern results resglobal;
 
-static inline int other_player(int player){
+inline int other_player(int player){
   return !player; // player is always 0 or 1
 }
 
-static inline pmon *activemon(const simulstate *s, int p){
+inline pmon *activemon(const simulstate *s, int p){
   return &pmons[p][s->active[p]];
 }
 
@@ -56,18 +58,15 @@ static inline pmon *activemon(const simulstate *s, int p){
 #include "damage.h"
 #include "memo.h"
 #include "in.h"
-static void tophalf(simulstate *s, results *r);
+int tophalf(simulstate *s);
 #include "bottom.h"
 #include "ko.h"
 #include "top.h"
 
-pmon pmons[2][TEAMSIZE] = {};
-
 // since "tales of transformation", the switch timer is 45s (90 turns)
-static constexpr unsigned long SWITCH_TIMER_TURNS = 90;
+constexpr unsigned long SWITCH_TIMER_TURNS = 90;
 
-static inline void
-simul(simulstate *s, results *r){
+inline void simul(simulstate *s){
   s->turns[0] = s->turns[1] = 0u;
   for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
     s->e[0][i] = s->e[1][i] = 0;
@@ -83,5 +82,5 @@ simul(simulstate *s, results *r){
       printf("dam[%d][%u] = %d\n", p, i, s->dam[p][i]);
     }
   }*/
-  tophalf(s, r);
+  tophalf(s);
 }
