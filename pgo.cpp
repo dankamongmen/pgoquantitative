@@ -259,6 +259,7 @@ const char *species::categorystr(species::species_cat c){
 const char *species::evolitemstr(species::evol_item eitem){
   switch(eitem){
     case species::EVOL_NOITEM: return "";
+    case species::EVOL_FREEIFTRADED: return "no cost if previously traded"; break;
     case species::EVOL_FEMALE: return "must be female"; break;
     case species::EVOL_MALE: return "must be male"; break;
     case species::EVOL_SUNSTONE: return "Sun stone"; break;

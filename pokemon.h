@@ -1003,6 +1003,7 @@ struct species {
                       // or to purify { maps to 1, 3, 5, 20 }
   enum evol_item {    // item required to evolve *into* this mon
     EVOL_NOITEM,
+    EVOL_FREEIFTRADED,  // no candy cost if it has been traded
     EVOL_FEMALE,
     EVOL_MALE,
     EVOL_SUNSTONE,

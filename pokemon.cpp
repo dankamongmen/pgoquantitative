@@ -373,7 +373,8 @@ static const std::vector<species> sdex = {
 		true, true, UINT_MAX, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   {  65, "Alakazam", TYPE_PSYCHIC, TYPECOUNT, 271, 167, 146, "Kadabra",
 		{ &ATK_Psycho_Cut, &ATK_Confusion, &ATK_Counter, &ATK_Shadow_Ball, &ATK_Dazzling_Gleam, &ATK_Psychic, &ATK_Fire_Punch, &ATK_Focus_Blast, &ATK_Future_Sight, },
-		true, true, UINT_MAX, { &ATK_Counter, &ATK_Dazzling_Gleam, &ATK_Psychic, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0,
+		true, true, UINT_MAX, { &ATK_Counter, &ATK_Dazzling_Gleam, &ATK_Psychic, },
+    species::CAT_NORMAL, 50, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0,
     // gets Psyshock+
     { { "Mega Alakazam", TYPE_PSYCHIC, TYPECOUNT, 367, 207, 146, 200, nullptr, }, }, },
   // the Superpower
@@ -385,7 +386,8 @@ static const std::vector<species> sdex = {
 		true, true, UINT_MAX, { &ATK_Cross_Chop, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   {  68, "Machamp", TYPE_FIGHTING, TYPECOUNT, 234, 159, 207, "Machoke",
 		{ &ATK_Karate_Chop, &ATK_Bullet_Punch, &ATK_Counter, &ATK_Cross_Chop, &ATK_Stone_Edge, &ATK_Submission, &ATK_Rock_Slide, &ATK_Close_Combat, &ATK_Dynamic_Punch, &ATK_Heavy_Slam, &ATK_Payback, },
-		true, true, UINT_MAX, { &ATK_Karate_Chop, &ATK_Payback, &ATK_Stone_Edge, &ATK_Submission, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, UINT_MAX, { &ATK_Karate_Chop, &ATK_Payback, &ATK_Stone_Edge, &ATK_Submission, },
+    species::CAT_NORMAL, 50, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   // the Flower
   {  69, "Bellsprout", TYPE_GRASS, TYPE_POISON, 139, 61, 137, "",
 		{ &ATK_Vine_Whip, &ATK_Acid, &ATK_Wrap, &ATK_Sludge_Bomb, &ATK_Power_Whip, },
@@ -421,10 +423,10 @@ static const std::vector<species> sdex = {
   // the Megaton
   {  76, "Golem", TYPE_ROCK, TYPE_GROUND, 211, 198, 190, "Graveler",
 		{ &ATK_Mud_Shot, &ATK_Rock_Throw, &ATK_Mud_Slap, &ATK_Earthquake, &ATK_Stone_Edge, &ATK_Ancient_Power, &ATK_Rock_Blast, },
-		true, true, 0, { }, species::CAT_NORMAL, 10, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, 0, { }, species::CAT_NORMAL, 10, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   {  76, "Alolan Golem", TYPE_ROCK, TYPE_ELECTRIC, 211, 198, 190, "Alolan Graveler",
 		{ &ATK_Rock_Throw, &ATK_Volt_Switch, &ATK_Rollout, &ATK_Stone_Edge, &ATK_Wild_Charge, &ATK_Rock_Blast, &ATK_Brick_Break, &ATK_Rock_Slide, },
-		true, true, 0, { &ATK_Rollout, }, species::CAT_NORMAL, 10, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, 0, { &ATK_Rollout, }, species::CAT_NORMAL, 10, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   // the Fire Horse
   {  77, "Ponyta", TYPE_FIRE, TYPECOUNT, 170, 127, 137, "",
 		{ &ATK_Ember, &ATK_Tackle, &ATK_Flame_Wheel, &ATK_Flame_Charge, &ATK_Fire_Blast, &ATK_Stomp, },
@@ -513,7 +515,8 @@ static const std::vector<species> sdex = {
   // the Shadow
   {  94, "Gengar", TYPE_GHOST, TYPE_POISON, 261, 149, 155, "Haunter",
 		{ &ATK_Sucker_Punch, &ATK_Lick, &ATK_Shadow_Claw, &ATK_Hex, &ATK_Drain_Punch, &ATK_Dark_Pulse, &ATK_Shadow_Punch, &ATK_Shadow_Ball, &ATK_Sludge_Bomb, &ATK_Sludge_Wave, &ATK_Psychic, &ATK_Focus_Blast, },
-		true, true, UINT_MAX, { &ATK_Lick, &ATK_Dark_Pulse, &ATK_Psychic, &ATK_Shadow_Punch, &ATK_Sludge_Wave, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0,
+		true, true, UINT_MAX, { &ATK_Lick, &ATK_Dark_Pulse, &ATK_Psychic, &ATK_Shadow_Punch, &ATK_Sludge_Wave, },
+    species::CAT_NORMAL, 50, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0,
     // gets Shadow Ball+
     { { "Mega Gengar", TYPE_GHOST, TYPE_POISON, 349, 199, 155, 200, nullptr, }, }, },
   // the Rock Snake
@@ -2191,7 +2194,8 @@ static const std::vector<species> sdex = {
   // the compressed
   {  526, "Gigalith", TYPE_ROCK, TYPECOUNT, 226, 201, 198, "Boldore",
 		{ &ATK_Mud_Slap, &ATK_Smack_Down, &ATK_Lock_On, &ATK_Rock_Slide, &ATK_Solar_Beam, &ATK_Heavy_Slam, &ATK_Superpower, &ATK_Meteor_Beam, },
-		true, true, UINT_MAX, { &ATK_Meteor_Beam, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, UINT_MAX, { &ATK_Meteor_Beam, },
+    species::CAT_NORMAL, 50, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   // the bat
   {  527, "Woobat", TYPE_PSYCHIC, TYPE_FLYING, 107, 85, 163, "",
 		{ &ATK_Confusion, &ATK_Air_Slash, &ATK_Aerial_Ace, &ATK_Psyshock, &ATK_Air_Cutter, },
@@ -2225,7 +2229,8 @@ static const std::vector<species> sdex = {
   // the muscular
   {  534, "Conkeldurr", TYPE_FIGHTING, TYPECOUNT, 243, 158, 233, "Gurdurr",
 		{ &ATK_Poison_Jab, &ATK_Counter, &ATK_Force_Palm, &ATK_Stone_Edge, &ATK_Dynamic_Punch, &ATK_Focus_Blast, &ATK_Brutal_Swing, },
-		true, true, 0, { &ATK_Brutal_Swing, }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, 0, { &ATK_Brutal_Swing, },
+    species::CAT_NORMAL, 75, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   // the tadpole
   {  535, "Tympole", TYPE_WATER, TYPECOUNT, 98, 78, 137, "",
 		{ &ATK_Mud_Shot, &ATK_Bubble, &ATK_Sludge_Wave, &ATK_Mud_Bomb, &ATK_Water_Pulse, },
@@ -2473,7 +2478,8 @@ static const std::vector<species> sdex = {
   // the cavalry
   {  589, "Escavalier", TYPE_BUG, TYPE_STEEL, 223, 187, 172, "Karrablast",
 		{ &ATK_Bug_Bite, &ATK_Counter, &ATK_Megahorn, &ATK_Aerial_Ace, &ATK_Drill_Run, &ATK_Acid_Spray, &ATK_Razor_Shell, },
-		true, true, 0, { &ATK_Razor_Shell, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, 0, { &ATK_Razor_Shell, },
+    species::CAT_NORMAL, 50, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   // the mushroom
   {  590, "Foongus", TYPE_GRASS, TYPE_POISON, 97, 91, 170, "",
 		{ &ATK_Feint_Attack, &ATK_Astonish, &ATK_Body_Slam, &ATK_Grass_Knot, &ATK_Energy_Ball, },
@@ -2585,7 +2591,8 @@ static const std::vector<species> sdex = {
 		true, true, 0, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   {  617, "Accelgor", TYPE_BUG, TYPECOUNT, 220, 120, 190, "Shelmet",
 		{ &ATK_Acid, &ATK_Infestation, &ATK_Water_Shuriken, &ATK_Bug_Buzz, &ATK_Signal_Beam, &ATK_Focus_Blast, &ATK_Energy_Ball, &ATK_Acid_Spray, },
-		true, true, 0, { &ATK_Energy_Ball, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, 0, { &ATK_Energy_Ball, },
+    species::CAT_NORMAL, 50, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   {  618, "Stunfisk", TYPE_GROUND, TYPE_ELECTRIC, 144, 171, 240, "",
 		{ &ATK_Thunder_Shock, &ATK_Mud_Shot, &ATK_Discharge, &ATK_Mud_Bomb, &ATK_Muddy_Water, },
 		true, true, 0, { }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
@@ -2975,7 +2982,7 @@ static const std::vector<species> sdex = {
   // the elder tree
   {  709, "Trevenant", TYPE_GHOST, TYPE_GRASS, 201, 154, 198, "Phantump",
 		{ &ATK_Sucker_Punch, &ATK_Shadow_Claw, &ATK_Seed_Bomb, &ATK_Shadow_Ball, &ATK_Foul_Play, },
-		true, true, 0, { }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, 0, { }, species::CAT_NORMAL, 75, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   // the pumpkin
   {  710, "Pumpkaboo", TYPE_GHOST, TYPE_GRASS, 121, 123, 135, "",
 		{ &ATK_Razor_Leaf, &ATK_Astonish, &ATK_Shadow_Sneak, &ATK_Grass_Knot, &ATK_Foul_Play, },
@@ -2992,16 +2999,16 @@ static const std::vector<species> sdex = {
   // the pumpkin
   {  711, "Gourgeist", TYPE_GHOST, TYPE_GRASS, 175, 213, 163, "Pumpkaboo",
 		{ &ATK_Razor_Leaf, &ATK_Hex, &ATK_Incinerate, &ATK_Seed_Bomb, &ATK_Shadow_Ball, &ATK_Fire_Blast, &ATK_Foul_Play, &ATK_Poltergeist, },
-		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   {  711, "Gourgeist Small", TYPE_GHOST, TYPE_GRASS, 171, 219, 146, "Pumpkaboo Small",
 		{ &ATK_Razor_Leaf, &ATK_Hex, &ATK_Seed_Bomb, &ATK_Shadow_Ball, &ATK_Fire_Blast, &ATK_Foul_Play, &ATK_Poltergeist, },
-		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   {  711, "Gourgeist Large", TYPE_GHOST, TYPE_GRASS, 179, 206, 181, "Pumpkaboo Large",
 		{ &ATK_Razor_Leaf, &ATK_Hex, &ATK_Seed_Bomb, &ATK_Shadow_Ball, &ATK_Fire_Blast, &ATK_Foul_Play, &ATK_Poltergeist, },
-		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   {  711, "Gourgeist Super", TYPE_GHOST, TYPE_GRASS, 182, 200, 198, "Pumpkaboo Super",
 		{ &ATK_Razor_Leaf, &ATK_Hex, &ATK_Seed_Bomb, &ATK_Shadow_Ball, &ATK_Fire_Blast, &ATK_Foul_Play, &ATK_Poltergeist, },
-		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, false, 0, { }, species::CAT_NORMAL, 75, species::EVOL_FREEIFTRADED, species::REGION_ALL, 0, {}, },
   // the ice chunk
   {  712, "Bergmite", TYPE_ICE, TYPECOUNT, 117, 120, 146, "",
 		{ &ATK_Bite, &ATK_Tackle, &ATK_Icy_Wind, &ATK_Mirror_Coat, &ATK_Crunch, },
