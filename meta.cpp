@@ -295,6 +295,11 @@ int write_format(std::ostream &fp, const cup &c){
   if(generate_optstats(c.cpbound, pop, sols)){
     return -1;
   }
+  for(auto &s : pop){
+    if(s.shadow){
+      s.attacks.push_back(&ATK_Return);
+    }
+  }
   std::vector<std::pair<pgo_types_e, pgo_types_e>> targtypings;
   generate_targtypes(pop.begin(), pop.end(), targtypings);
   if(write_basics(fp, c, pop, targtypings)){
