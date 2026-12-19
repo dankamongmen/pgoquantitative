@@ -1217,9 +1217,22 @@ struct typeset {
       }
     }else{
       // do *not* check the megas; mega evolution doesn't otherwise change attack sets
-      // FIXME this seems incorrect in an age of sARAs?
+      // FIXME that seems incorrect in an age of sARAs?
       for(auto s = begin ; s != end ; ++s){
         if(species_can_throw_p(&*s, t0, t1)){
+          // only consider monadic attack sets if that's all we can do
+          if(t1 == t0){
+            bool monoattacktype = true;
+            for(const auto *a : s->attacks){
+              if(charged_attack_p(*a) && a->type != t0){
+                monoattacktype = false;
+                break;
+              }
+            }
+            if(!monoattacktype){
+              continue;
+            }
+          }
           if((s->t1 == tt0 && s->t2 == tt1) || (s->t2 == tt0 && s->t1 == tt1)
               || (s->t1 == tt0 && tt1 == TYPECOUNT) || (tt0 == TYPECOUNT)){
             learnpop.emplace_back(&*s);
