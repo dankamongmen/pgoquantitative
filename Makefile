@@ -224,7 +224,7 @@ $(WEB)/%.html: $(OUT)/%.html $(WEBSRC)/%.html $(OUT)/navbar.html $(OUT)/footer.h
 		-e '/^FOOTER$$/ {' -e 'r $(OUT)/footer.html' -e 'd' -e '}' \
 		-e '/^HEAD$$/ {' -e 'r $(WEBSRC)/head.html' -e 'd' -e '}' \
 		-e '/^SUBST$$/ {' -e 'r $<' -e 'd' -e '}' $(WEBSRC)/$*.html | \
-	tidy --fix-style-tags yes -q > $@ || { [ $$? -eq 1 ] || break ; } 
+	tidy --fix-style-tags yes --wrap 0 -q > $@ || { [ $$? -eq 1 ] || break ; }
 
 $(WEB)/select-options.html: $(OUT)/navbar
 	@mkdir -p $(@D)
