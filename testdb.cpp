@@ -608,6 +608,26 @@ bool test_attacks(void) {
   return true;
 }
 
+bool test_candy(void) {
+  std::vector<std::pair<std::string, std::string>> tests{
+    { "Elekid", "Electabuzz", },
+    { "Electabuzz", "Electabuzz", },
+    { "Electavire", "Electabuzz", },
+  };
+  for(const auto &t : tests){
+    const auto s = lookup_species(t.first);
+    if(!s){
+      throw std::exception();
+    }
+    const auto n = s->candy_name();
+    if(n != t.second){
+      std::cerr << "expected " << n << " got " << t.second << std::endl;
+      return false;
+    }
+  }
+  return true;
+}
+
 // sanity check the pgotypes db
 int main(void){
   if(!test_tnames()){
@@ -637,4 +657,8 @@ int main(void){
   if(!test_usable_league()){
     exit(EXIT_FAILURE);
   }
+  if(!test_candy()){
+    exit(EXIT_FAILURE);
+  }
+  return EXIT_SUCCESS;
 }

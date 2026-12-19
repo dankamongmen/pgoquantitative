@@ -4303,3 +4303,10 @@ const species *species::base_evolution() const {
   }
   return this;
 }
+
+// just find the family root, and then compare that against departures
+// (CAT_BABY is not generally the candy's namesake)
+std::string species::candy_name() const {
+  const auto *s = base_evolution();
+  return s->name;
+}
