@@ -362,6 +362,9 @@ std::string adventure_effect(const std::string &name){
     return "Indicate 3🟉+ Pokémon.";
   }else if(name == ATK_Dynamax_Cannon.name){
     return "Boost Max Move levels by one for Dynamax/G-Max Pokémon and Eternatus.";
+  }else if(name.contains("Multi-Attack")){
+    return "Enhance base attack by 15% when battling the Necrozma family or Ultra Beasts."
+" Significantly boosts catch rates for Pokémon sharing Silvally's current type.";
   }
   return "";
 }
