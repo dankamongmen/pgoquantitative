@@ -330,17 +330,16 @@ write_atk_max(std::ostream &fp, const std::string &name, const unsigned *power, 
 
 static void
 write_atk_effects(std::ostream &fp, const attack &a){
-  std::string e = unique_attack_mechanics(a.name);
-  if(e.empty()){
-    e = adventure_effect(a.name);
-    if(e.empty()){
-     return;
-    }
-    fp << "<h2>adventure effect</h2>" << std::endl;
-  }else{
+  std::string u = unique_attack_mechanics(a.name);
+  if(!u.empty()){
     fp << "<h2>unique mechanics</h2>" << std::endl;
+    fp << "<div class=\"atktext\">" << u << "</div>" << std::endl;
   }
-  fp << "<div class=\"atktext\">" << e << "</div>" << std::endl;
+  std::string e = adventure_effect(a.name);
+  if(!e.empty()){
+    fp << "<h2>adventure effect</h2>" << std::endl;
+    fp << "<div class=\"atktext\">" << e << "</div>" << std::endl;
+  }
 }
 
 static void
