@@ -184,8 +184,7 @@ int main(int argc, char **argv){
       pcount = i;
       break;
     }
-    uint16_t mhp;
-    if(lex_pmon(&tb.pmons[i], &mhp, &argc, &argv)){
+    if(lex_pmon(&tb.pmons[i], &argc, &argv)){
       usage(argv0);
     }
     if(tb.pmons[i].s.cp > tb.cpbound && tb.cpbound > 0){

@@ -1066,7 +1066,7 @@ fill_stats(stats* s, const species &sp, bool shadow){
 
 // pass in argv at the start of the pmon spec with argc downadjusted
 static inline int
-lex_pmon(pmon* p, uint16_t *hp, int *argc, char ***argv){
+lex_pmon(pmon* p, int *argc, char ***argv){
   if(*argc < 4){
     std::cerr << "expected 4 arguments, " << *argc << " left" << std::endl;
     return -1;
@@ -1103,7 +1103,6 @@ lex_pmon(pmon* p, uint16_t *hp, int *argc, char ***argv){
     return -1;
   }
   fill_stats(&p->s, *sp, shadow);
-  *hp = p->s.mhp;
   (*argv) += 4;
   *argc -= 4;
   return 0;

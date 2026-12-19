@@ -72,22 +72,36 @@ print_pmon(const pmon *p){
   }
 }
 
-void print_team(int player){
+void print_team(pmonstate pms, int player){
   printf("TEAM %d\n", player + 1);
   for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
-    if(pmons[player][i].s.s){
-      print_pmon(&pmons[player][i]);
+    if(pms[player][i].s.s){
+      print_pmon(&pms[player][i]);
     }
   }
 }
 
-pmon pmons[2][TEAMSIZE]{};
-results resglobal{};
+// FIXME ought be able to constify pm
+int simulcore(bool nomemo, results &r, pmonstate pm){
+  // disable coredumps at this point, since we allocate a huge amount of memory
+  // if not memoizing, leave them alone
+  struct rlimit rlim{0, 0};
+  if(!nomemo){
+    setrlimit(RLIMIT_CORE, &rlim);
+  }
+  if(init_cache(nomemo)){
+    return -1;
+  }
+  r.wins[0] = r.wins[1] = r.ties = r.timeouts = 0;
+  simulstate s{pm};
+  int dom = tophalf(&s, pm, r);
+  stop_cache(true);
+  return dom;
+}
 
 int main(int argc, char** argv){
   std::cout.imbue(std::locale("")); // for grouping
   const char* argv0 = *argv;
-  simulstate sstate = {};
   --argc;
   ++argv;
   bool nomemo = false;
@@ -96,37 +110,27 @@ int main(int argc, char** argv){
     --argc;
     ++argv;
   }
+  pmonstate pmons{};
   for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
     if(!argc && i){
       break;
     }
-    if(lex_pmon(&pmons[0][i], &sstate.hp[0][i], &argc, &argv)){
+    if(lex_pmon(&pmons[0][i], &argc, &argv)){
       usage(argv0);
     }
-    if(lex_pmon(&pmons[1][i], &sstate.hp[1][i], &argc, &argv)){
+    if(lex_pmon(&pmons[1][i], &argc, &argv)){
       usage(argv0);
     }
   }
   printf("pokémon exhaustive simulator state is %zuB\n", sizeof(simulstate));
-  print_team(0);
-  print_team(1);
+  print_team(pmons, 0);
+  print_team(pmons, 1);
   if(argc){
     std::cerr << "unexpected argument: " << *argv << std::endl;
     usage(argv0);
   }
-  // disable coredumps at this point, since we allocate a huge amount of memory
-  // if not memoizing, leave them alone
-  struct rlimit rlim{0, 0};
-  if(!nomemo){
-    setrlimit(RLIMIT_CORE, &rlim);
-  }
-  if(init_cache(nomemo)){
-    exit(EXIT_FAILURE);
-  }
-  results &r = resglobal;
-  r.wins[0] = r.wins[1] = r.ties = r.timeouts = 0;
-  int dom = simul(&sstate);
-  stop_cache(true);
+  results r;
+  int dom = simulcore(nomemo, r, pmons);
   auto total = r.wins[0] + r.wins[1] + r.ties;
   std::cout << "p0: " << r.wins[0] << " p1: " << r.wins[1] << " ties: " << r.ties << " tos: " << r.timeouts << std::endl;
   std::cout << " total: " << total << " p0 " << r.wins[0] * 100.0 / total

@@ -1,12 +1,12 @@
 // if no fast attack is ongoing, launch one. either way, decrement turns. if
 // the attack concludes as a result, inflict damage and add energy.
-void account_fast_move(simulstate *s, int player){
+void account_fast_move(simulstate *s, pmonstate pms, int player){
   if(!s->turns[player]){
-    s->turns[player] = activemon(s, player)->fa->turns;
+    s->turns[player] = activemon(s, pms, player)->fa->turns;
   }
   if(--s->turns[player] == 0){
     accumulate_energy(&s->e[player][s->active[player]],
-      activemon(s, player)->fa->energytrain);
+      activemon(s, pms, player)->fa->energytrain);
     int op = other_player(player);
     inflict_damage(&s->hp[op][s->active[op]], s->dam[player][0]);
   }
@@ -44,10 +44,10 @@ inline bool throw_charged_move(simulstate *s, int p, const attack *a, int aid, b
   return inflict_damage(&s->hp[op][s->active[op]], s->dam[p][aid]);
 }
 
-inline int bottomhalf_allfast(simulstate *s){
-  account_fast_move(s, 0);
-  account_fast_move(s, 1);
-  return tophalf(s);
+inline int bottomhalf_allfast(simulstate *s, pmonstate pms, results &r){
+  account_fast_move(s, pms, 0);
+  account_fast_move(s, pms, 1);
+  return tophalf(s, pms, r);
 }
 
 constexpr auto DOM_UNINIT = INT_MAX;
@@ -64,37 +64,40 @@ inline int unite_doms(int d0, int d1){
   return 0;
 }
 
-inline int bottomhalf_charged_fast(simulstate *s, int player, const attack *c,
+inline int bottomhalf_charged_fast(simulstate *s, pmonstate pms, results &r,
+                                   int player, const attack *c,
                                    int aid, int shielded){
   int dom = DOM_UNINIT;
   if(shielded){
     simulstate scopy = *s;
-    dom = bottomhalf_charged_fast(&scopy, player, c, aid, 0);
+    dom = bottomhalf_charged_fast(&scopy, pms, r, player, c, aid, 0);
   }
   if(!throw_charged_move(s, player, c, aid, shielded)){
     s->turns[other_player(player)] = 1; // charged concludes opposing fast move
-    account_fast_move(s, other_player(player));
+    account_fast_move(s, pms, other_player(player));
   }
-  return unite_doms(dom, tophalf(s));
+  return unite_doms(dom, tophalf(s, pms, r));
 }
 
 // pass three 2-vectors of player id, attacks used/aids, and shield state
-inline int bottomhalf_cc_ordered(simulstate *s, const int *ps,
-                                 const attack **as, const int *aids, const int *ss){
+inline int bottomhalf_cc_ordered(simulstate *s, pmonstate pms, results &r,
+                                 const int *ps, const attack **as,
+                                 const int *aids, const int *ss){
   int dom = DOM_UNINIT;
   if(ss[0]){
     simulstate scopy = *s;
     int sss[2] = { 0, ss[1] };
-    dom = bottomhalf_cc_ordered(&scopy, ps, as, aids, sss);
+    dom = bottomhalf_cc_ordered(&scopy, pms, r, ps, as, aids, sss);
   }
   if(!throw_charged_move(s, ps[0], as[0], aids[0], ss[0])){
     throw_charged_move(s, ps[1], as[1], aids[1], ss[1]);
   }
-  return unite_doms(dom, tophalf(s));
+  return unite_doms(dom, tophalf(s, pms, r));
 }
 
-inline int bottomhalf_charged_charged(simulstate *s, const attack *p0c,
-                                      const attack *p1c, int aid0, int aid1,
+inline int bottomhalf_charged_charged(simulstate *s, pmonstate pms, results &r,
+                                      const attack *p0c, const attack *p1c,
+                                      int aid0, int aid1,
                                       int p0shield, int p1shield){
   int ps[2], ss[2], aids[2];
   const attack *as[2];
@@ -106,7 +109,7 @@ inline int bottomhalf_charged_charged(simulstate *s, const attack *p0c,
   ps[0] = 0; ps[1] = 1;
   if(s->cmp == 0){ // simulate both paths
     simulstate s2 = *s;
-    dom = bottomhalf_cc_ordered(&s2, ps, as, aids, ss);
+    dom = bottomhalf_cc_ordered(&s2, pms, r, ps, as, aids, ss);
   }
   if(s->cmp >= 0){
     as[0] = p1c; as[1] = p0c;
@@ -114,5 +117,5 @@ inline int bottomhalf_charged_charged(simulstate *s, const attack *p0c,
     ss[0] = p0shield; ss[1] = p1shield;
     ps[0] = 1; ps[1] = 0;
   }
-  return unite_doms(dom, bottomhalf_cc_ordered(s, ps, as, aids, ss));
+  return unite_doms(dom, bottomhalf_cc_ordered(s, pms, r, ps, as, aids, ss));
 }

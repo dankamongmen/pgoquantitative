@@ -42,14 +42,14 @@ int init_cache(bool nomemo){
   return 0;
 }
 
-void init_elem(cacheelem &elem, const simulstate &s){
+void init_elem(cacheelem &elem, const simulstate &s, const results &r){
   memcpy(&elem.s, &s, sizeof(s));
-  memcpy(&elem.r, &resglobal, sizeof(resglobal));
+  memcpy(&elem.r, &r, sizeof(r));
   elem.state = cacheelem::ELEMOPEN;
   ++cache_opens;
 }
 
-int check_cache(const simulstate &s, uint32_t *h, int *dom){
+int check_cache(const simulstate &s, results &r, uint32_t *h, int *dom){
   if(!elems){
     return -1;
   }
@@ -60,7 +60,7 @@ int check_cache(const simulstate &s, uint32_t *h, int *dom){
   }
   cacheelem &elem = elems[*h];
   if(elem.state == cacheelem::ELEMINIT){
-    init_elem(elem, s);
+    init_elem(elem, s, r);
     ++cache_used;
     return -1;
   }
@@ -71,39 +71,39 @@ int check_cache(const simulstate &s, uint32_t *h, int *dom){
   // if we got here, element must be set. check if it's valid for us.
   if(elem.s != s){
     ++cache_misses;
-    init_elem(elem, s);
+    init_elem(elem, s, r);
     return -1;
   }
-  if(~0ULL - resglobal.wins[0] < elem.r.wins[0]){
+  if(~0ULL - r.wins[0] < elem.r.wins[0]){
     std::cerr << "team 0 wins overflowed" << std::endl;
     throw std::exception();
   }
-  resglobal.wins[0] += elem.r.wins[0];
-  if(~0ULL - resglobal.wins[1] < elem.r.wins[1]){
+  r.wins[0] += elem.r.wins[0];
+  if(~0ULL - r.wins[1] < elem.r.wins[1]){
     std::cerr << "team 1 wins overflowed" << std::endl;
     throw std::exception();
   }
-  resglobal.wins[1] += elem.r.wins[1];
-  if(~0ULL - resglobal.ties < elem.r.ties){
+  r.wins[1] += elem.r.wins[1];
+  if(~0ULL - r.ties < elem.r.ties){
     std::cerr << "ties overflowed" << std::endl;
     throw std::exception();
   }
-  resglobal.ties += elem.r.ties;
+  r.ties += elem.r.ties;
   *dom = elem.dom;
   ++cache_hits;
   return 0;
 }
 
-void update_cache(uint32_t h, int dom){
+void update_cache(results &r, uint32_t h, int dom){
   if(elems){
     cacheelem &elem = elems[h];
     if(elem.state != cacheelem::ELEMOPEN){
       std::cerr << "error: state was " << elem.state << " for " << h << std::endl;
       throw std::exception();
     }
-    elem.r.wins[0] = resglobal.wins[0] - elem.r.wins[0];
-    elem.r.wins[1] = resglobal.wins[1] - elem.r.wins[1];
-    elem.r.ties = resglobal.ties - elem.r.ties;
+    elem.r.wins[0] = r.wins[0] - elem.r.wins[0];
+    elem.r.wins[1] = r.wins[1] - elem.r.wins[1];
+    elem.r.ties = r.ties - elem.r.ties;
     elem.dom = dom;
     elem.state = cacheelem::ELEMSET;
   }

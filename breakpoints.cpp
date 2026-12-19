@@ -6,7 +6,6 @@
 #include "s/cache.h"
 
 pmon pmons[2][TEAMSIZE]{};
-results resglobal{};
 
 static void
 print_dbreak_table(pmon *p, pmon *atk, const attack *a, int tableno){
@@ -53,11 +52,10 @@ int main(int argc, char** argv){
   const char* argv0 = *argv;
   --argc;
   ++argv;
-  uint16_t hp0, hp1;
-  if(lex_pmon(&pmons[0][0], &hp0, &argc, &argv)){
+  if(lex_pmon(&pmons[0][0], &argc, &argv)){
     usage(argv0);
   }
-  if(lex_pmon(&pmons[1][0], &hp1, &argc, &argv)){
+  if(lex_pmon(&pmons[1][0], &argc, &argv)){
     usage(argv0);
   }
   print_dbreaks(&pmons[1][0], &pmons[0][0]);

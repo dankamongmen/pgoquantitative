@@ -1,12 +1,12 @@
-static inline bool inflict_damage(uint16_t *hp, unsigned damage){
+inline bool inflict_damage(uint16_t *hp, unsigned damage){
   *hp -= (*hp < damage ? *hp : damage);
   return !!*hp; // return true iff hp > 0
 }
 
 // calculate the damage inflicted by p with attack buff abuff on o with defense
 // buff dbuff using a, with no shield in play.
-static unsigned calc_damage(const pmon *p, const pmon *o, const attack *a,
-                            int abuff, int dbuff){
+unsigned calc_damage(const pmon *p, const pmon *o, const attack *a,
+                     int abuff, int dbuff){
   float d = p->s.effa * mapbuff(abuff);
   d *= a->powertrain;
   d *= 13; // first half of the 0.65 multiplier
