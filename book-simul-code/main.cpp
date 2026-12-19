@@ -96,10 +96,10 @@ int main(int argc, char** argv){
     if(!argc && i){
       break;
     }
-    if(lex_pmon(&pmons[0][i], &sstate.hp[0][i], &argc, &argv)){
+    if(lex_pmon(&pmons[0][i], &argc, &argv)){
       usage(argv0);
     }
-    if(lex_pmon(&pmons[1][i], &sstate.hp[1][i], &argc, &argv)){
+    if(lex_pmon(&pmons[1][i], &argc, &argv)){
       usage(argv0);
     }
   }

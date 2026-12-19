@@ -69,8 +69,11 @@ static constexpr unsigned long SWITCH_TIMER_TURNS = 90;
 static inline void
 simul(simulstate *s, results *r){
   s->turns[0] = s->turns[1] = 0u;
-  for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
-    s->e[0][i] = s->e[1][i] = 0;
+  for(unsigned p = 0 ; p < 2 ; ++p){
+    for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
+      s->hp[p][i] = pmons[p][i].s.mhp;
+      s->e[p][i] = 0;
+    }
   }
   s->buffleva[0] = s->buffleva[1] = 0;
   s->bufflevd[0] = s->bufflevd[1] = 0;
