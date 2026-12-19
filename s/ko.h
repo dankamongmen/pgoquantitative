@@ -6,11 +6,12 @@ int handle_one_ko(simulstate *s, pmonstate pms, results &r, int player){
     accumulate_energy(&s->e[other_player(player)][s->active[other_player(player)]],
       activemon(s, pms, other_player(player))->fa->energytrain);
   }
+  int dom = DOM_UNINIT;
   for(unsigned p = 0 ; p < TEAMSIZE ; ++p){
     if(s->hp[player][p]){
       simulstate snew = *s;
       subin(&snew, pms, player, p);
-      tophalf(&snew, pms, r);
+      dom = unite_doms(dom, tophalf(&snew, pms, r));
       replaced = true;
     }
   }
@@ -18,7 +19,7 @@ int handle_one_ko(simulstate *s, pmonstate pms, results &r, int player){
     ++r.wins[other_player(player)];
     return other_player(player) ? 1 : -1;
   }
-  return DOM_UNINIT;
+  return dom;
 }
 
 // both active contestants just got knocked out
@@ -28,6 +29,7 @@ int handle_dual_kos(simulstate *s, pmonstate pms, results &r){
   bool foundq = false;
   bool foundp = false;
   s->turns[0] = s->turns[1] = 0;
+  int dom = DOM_UNINIT;
   for(unsigned p = 0 ; p < TEAMSIZE ; ++p){
     if(s->hp[0][p]){
       foundp = true;
@@ -37,7 +39,7 @@ int handle_dual_kos(simulstate *s, pmonstate pms, results &r){
           simulstate snew = *s;
           subin(&snew, pms, 0, p);
           subin(&snew, pms, 1, q); // runs calculate_damages twice =[
-          tophalf(&snew, pms, r);
+          dom = unite_doms(dom, tophalf(&snew, pms, r));
         }
       }
     }
@@ -57,5 +59,5 @@ int handle_dual_kos(simulstate *s, pmonstate pms, results &r){
     ++r.ties; // zorn, all dead
     return 0;
   }
-  return DOM_UNINIT;
+  return dom;
 }
