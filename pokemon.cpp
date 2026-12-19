@@ -194,9 +194,10 @@ static const std::vector<species> sdex = {
 		{ &ATK_Mud_Shot, &ATK_Scratch, &ATK_Sand_Attack, &ATK_Dig, &ATK_Rock_Tomb, &ATK_Rock_Slide, &ATK_Sand_Tomb, },
 		true, true, 0, { &ATK_Rock_Tomb, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   // the mouse
+  // FIXME dmax comes out this season, get actual tier
   {  27, "Alolan Sandshrew", TYPE_ICE, TYPE_STEEL, 125, 129, 137, "",
 		{ &ATK_Metal_Claw, &ATK_Powder_Snow, &ATK_Blizzard, &ATK_Night_Slash, &ATK_Gyro_Ball, },
-		true, true, 0, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, 2, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   // the mouse
   {  28, "Sandslash", TYPE_GROUND, TYPECOUNT, 182, 175, 181, "Sandshrew",
 		{ &ATK_Mud_Shot, &ATK_Metal_Claw, &ATK_Sand_Attack, &ATK_Earthquake, &ATK_Night_Slash, &ATK_Rock_Tomb, &ATK_Bulldoze, &ATK_Scorching_Sands, },
@@ -204,7 +205,7 @@ static const std::vector<species> sdex = {
   // the mouse
   {  28, "Alolan Sandslash", TYPE_ICE, TYPE_STEEL, 177, 195, 181, "Alolan Sandshrew",
 		{ &ATK_Shadow_Claw, &ATK_Metal_Claw, &ATK_Powder_Snow, &ATK_Ice_Punch, &ATK_Blizzard, &ATK_Aerial_Ace, &ATK_Drill_Run, &ATK_Bulldoze, &ATK_Gyro_Ball, },
-		true, true, 0, { &ATK_Shadow_Claw, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, UINT_MAX, { &ATK_Shadow_Claw, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   // the Poison Pin
   {  29, "Nidoran♀", TYPE_POISON, TYPECOUNT, 86, 89, 146, "",
 		{ &ATK_Bite, &ATK_Poison_Sting, &ATK_Poison_Fang, &ATK_Sludge_Bomb, &ATK_Body_Slam, },
@@ -441,16 +442,17 @@ static const std::vector<species> sdex = {
 		{ &ATK_Low_Kick, &ATK_Psycho_Cut, &ATK_Fairy_Wind, &ATK_Megahorn, &ATK_Play_Rough, &ATK_Psychic, &ATK_Body_Slam, &ATK_Wild_Charge, &ATK_High_Horsepower, },
 		true, false, 0, { &ATK_Wild_Charge, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   // the Dopey
+  // FIXME dmax comes out this season, get actual tier
   {  79, "Slowpoke", TYPE_WATER, TYPE_PSYCHIC, 109, 98, 207, "",
 		{ &ATK_Water_Gun, &ATK_Confusion, &ATK_Psyshock, &ATK_Water_Pulse, &ATK_Psychic, },
-		true, true, 0, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, 1, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   {  79, "Galarian Slowpoke", TYPE_PSYCHIC, TYPECOUNT, 109, 98, 207, "",
 		{ &ATK_Confusion, &ATK_Iron_Tail, &ATK_Psyshock, &ATK_Psychic, &ATK_Surf, },
 		true, false, 0, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   // the Hermit Crab
   {  80, "Slowbro", TYPE_WATER, TYPE_PSYCHIC, 177, 180, 216, "Slowpoke",
 		{ &ATK_Water_Gun, &ATK_Confusion, &ATK_Drain_Punch, &ATK_Ice_Beam, &ATK_Water_Pulse, &ATK_Scald, &ATK_Psychic, &ATK_Surf, },
-		true, true, 0, { &ATK_Surf, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0,
+		true, true, UINT_MAX, { &ATK_Surf, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0,
     // gets Chilling Water+
     { { "Mega Slowbro", TYPE_WATER, TYPE_PSYCHIC, 224, 259, 216, 100, &ATK_Chilling_Water_Plus, }, }, },
   {  80, "Galarian Slowbro", TYPE_POISON, TYPE_PSYCHIC, 182, 156, 216, "Galarian Slowpoke",
@@ -977,7 +979,7 @@ static const std::vector<species> sdex = {
   // the royal
   {  199, "Slowking", TYPE_WATER, TYPE_PSYCHIC, 177, 180, 216, "Slowpoke",
 		{ &ATK_Water_Gun, &ATK_Confusion, &ATK_Blizzard, &ATK_Fire_Blast, &ATK_Scald, &ATK_Psychic, &ATK_Surf, },
-		true, true, 0, { &ATK_Surf, }, species::CAT_NORMAL, 50, species::EVOL_KINGSROCK, species::REGION_ALL, 0, {}, },
+		true, true, UINT_MAX, { &ATK_Surf, }, species::CAT_NORMAL, 50, species::EVOL_KINGSROCK, species::REGION_ALL, 0, {}, },
   // the hexpert
   {  199, "Galarian Slowking", TYPE_POISON, TYPE_PSYCHIC, 190, 180, 216, "Galarian Slowpoke",
 		{ &ATK_Acid, &ATK_Confusion, &ATK_Hex, &ATK_Psyshock, &ATK_Shadow_Ball, &ATK_Sludge_Wave, &ATK_Scald, &ATK_Future_Sight, &ATK_Surf, },
@@ -1503,12 +1505,13 @@ static const std::vector<species> sdex = {
   {  340, "Whiscash", TYPE_WATER, TYPE_GROUND, 151, 141, 242, "Barboach",
 		{ &ATK_Mud_Shot, &ATK_Water_Gun, &ATK_Blizzard, &ATK_Mud_Bomb, &ATK_Water_Pulse, &ATK_Scald, },
 		true, true, 0, { }, species::CAT_NORMAL, 10, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+  // FIXME dmax comes out this season, get actual tier
   {  341, "Corphish", TYPE_WATER, TYPECOUNT, 141, 99, 125, "",
 		{ &ATK_Bubble, &ATK_Rock_Smash, &ATK_Vise_Grip, &ATK_Bubble_Beam, &ATK_Aqua_Jet, &ATK_Scald, &ATK_Razor_Shell, },
-		true, true, 0, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, 1, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   {  342, "Crawdaunt", TYPE_WATER, TYPE_DARK, 224, 142, 160, "Corphish",
 		{ &ATK_Snarl, &ATK_Waterfall, &ATK_Vise_Grip, &ATK_Night_Slash, &ATK_Bubble_Beam, &ATK_Scald, &ATK_Crabhammer, &ATK_Razor_Shell, },
-		true, true, 0, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		true, true, UINT_MAX, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   {  343, "Baltoy", TYPE_GROUND, TYPE_PSYCHIC, 77, 124, 120, "",
 		{ &ATK_Confusion, &ATK_Extrasensory, &ATK_Dig, &ATK_Psybeam, &ATK_Gyro_Ball, },
 		true, true, 0, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
