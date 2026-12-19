@@ -3,7 +3,7 @@
   if(cond){ \
     const auto c = pms[0][s->active[0]].a; \
     simulstate scopy{*s}; \
-    bottomhalf_charged_fast(&scopy, pms, r, 0, c, cnum, sh1); \
+    dom = unite_doms(dom, bottomhalf_charged_fast(&scopy, pms, r, 0, c, cnum, sh1)); \
     if(p1c1){ \
       scopy = *s; \
       dom = unite_doms(dom, bottomhalf_charged_charged(&scopy, pms, r, c, p1ca1, cnum, 1, sh0, sh1)); \

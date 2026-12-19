@@ -55,10 +55,10 @@ constexpr auto DOM_UNINIT = INT_MAX;
 // combine two dominator values, where the first might be uninitialized
 // (DOM_UNINIT). unequal dominators cancel to 0.
 inline int unite_doms(int d0, int d1){
-  if(d0 == DOM_UNINIT){
-    return d1;
-  }else if(d1 == DOM_UNINIT){
+  if(d1 == DOM_UNINIT){
     return d0;
+  }else if(d0 == DOM_UNINIT){
+    return d1;
   }
   if(d0 == d1){
     return d1;
