@@ -1,5 +1,5 @@
 // handle the case where one and only one player was knocked out.
-int handle_one_ko(simulstate *s, pmonstate pms, results &r, int player){
+int handle_one_ko(simulstate *s, const pmonstate pms, results &r, int player){
   bool replaced = false;
   if(s->turns[other_player(player)]){ // end fast move and credit any energy
     s->turns[other_player(player)] = 0;
@@ -23,7 +23,7 @@ int handle_one_ko(simulstate *s, pmonstate pms, results &r, int player){
 }
 
 // both active contestants just got knocked out
-int handle_dual_kos(simulstate *s, pmonstate pms, results &r){
+int handle_dual_kos(simulstate *s, const pmonstate pms, results &r){
   s->buffleva[0] = s->buffleva[1] = 0;
   s->bufflevd[0] = s->buffleva[1] = 0;
   bool foundq = false;

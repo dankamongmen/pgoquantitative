@@ -67,8 +67,11 @@ struct simulstate { // dynamic elements
     cmp = a0 > a1 ? -1 : a1 > a0 ? 1 : 0;
   }
 
-  // don't compare cmp nor ticks (FIXME we probably should check ticks)
+  // don't compare cmp
   inline bool operator==(const simulstate& r) {
+    if(ticks != r.ticks){
+      return false;
+    }
     for(unsigned p = 0 ; p < 2 ; ++p){
       if(turns[p] != r.turns[p] ||
           subtimer[p] != r.subtimer[p] ||
@@ -94,7 +97,7 @@ inline int other_player(int player){
   return !player; // player is always 0 or 1
 }
 
-inline pmon *activemon(const simulstate *s, pmonstate pms, int p){
+inline const pmon *activemon(const simulstate *s, const pmonstate pms, int p){
   return &pms[p][s->active[p]];
 }
 
@@ -107,7 +110,7 @@ inline void subin(simulstate *s, const pmonstate pms, int player, int pos){
 
 #include "sift.h"
 #include "memo.h"
-int tophalf(simulstate *s, pmonstate pms, results &r);
+int tophalf(simulstate *s, const pmonstate pms, results &r);
 #include "bottom.h"
 #include "ko.h"
 #include "top.h"

@@ -1,6 +1,6 @@
 // if no fast attack is ongoing, launch one. either way, decrement turns. if
 // the attack concludes as a result, inflict damage and add energy.
-void account_fast_move(simulstate *s, pmonstate pms, int player){
+void account_fast_move(simulstate *s, const pmonstate pms, int player){
   if(!s->turns[player]){
     s->turns[player] = activemon(s, pms, player)->fa->turns;
   }
@@ -44,7 +44,7 @@ inline bool throw_charged_move(simulstate *s, int p, const attack *a, int aid, b
   return inflict_damage(&s->hp[op][s->active[op]], s->dam[p][aid]);
 }
 
-inline int bottomhalf_allfast(simulstate *s, pmonstate pms, results &r){
+inline int bottomhalf_allfast(simulstate *s, const pmonstate pms, results &r){
   account_fast_move(s, pms, 0);
   account_fast_move(s, pms, 1);
   return tophalf(s, pms, r);
@@ -66,7 +66,7 @@ inline int unite_doms(int d0, int d1){
   return 0;
 }
 
-inline int bottomhalf_charged_fast(simulstate *s, pmonstate pms, results &r,
+inline int bottomhalf_charged_fast(simulstate *s, const pmonstate pms, results &r,
                                    int player, const attack *c,
                                    int aid, int shielded){
   int dom = DOM_UNINIT;
@@ -82,7 +82,7 @@ inline int bottomhalf_charged_fast(simulstate *s, pmonstate pms, results &r,
 }
 
 // pass three 2-vectors of player id, attacks used/aids, and shield state
-inline int bottomhalf_cc_ordered(simulstate *s, pmonstate pms, results &r,
+inline int bottomhalf_cc_ordered(simulstate *s, const pmonstate pms, results &r,
                                  const int *ps, const attack **as,
                                  const int *aids, const int *ss){
   int dom = DOM_UNINIT;
@@ -97,7 +97,7 @@ inline int bottomhalf_cc_ordered(simulstate *s, pmonstate pms, results &r,
   return unite_doms(dom, tophalf(s, pms, r));
 }
 
-inline int bottomhalf_charged_charged(simulstate *s, pmonstate pms, results &r,
+inline int bottomhalf_charged_charged(simulstate *s, const pmonstate pms, results &r,
                                       const attack *p0c, const attack *p1c,
                                       int aid0, int aid1,
                                       int p0shield, int p1shield){

@@ -2,11 +2,11 @@ inline bool can_charged(const simulstate *s, int p, const attack *c){
   return !s->turns[p] && s->e[p][s->active[p]] >= -c->energytrain;
 }
 
-inline bool can_charged1(const simulstate *s, pmonstate pms, int p){
+inline bool can_charged1(const simulstate *s, const pmonstate pms, int p){
   return can_charged(s, p, activemon(s, pms, p)->ca1);
 }
 
-inline bool can_charged2(const simulstate *s, pmonstate pms, int p){
+inline bool can_charged2(const simulstate *s, const pmonstate pms, int p){
   if(!pms[p][s->active[p]].ca2){
     return false;
   }

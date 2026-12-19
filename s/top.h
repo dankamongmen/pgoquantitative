@@ -21,7 +21,7 @@
 // team 0, 0 for no dominator, and 1 for team 1 (it is obvious that one can
 // have a subtree with no dominator, e.g. that in which both players are
 // immediately kod).
-int tophalf(simulstate *s, pmonstate pms, results &r){
+int tophalf(simulstate *s, const pmonstate pms, results &r){
   constexpr uint16_t TICKSMAX = 270 * 2; // four and a half minutes
   const int hp0 = s->hp[0][s->active[0]];
   const int hp1 = s->hp[1][s->active[1]];
