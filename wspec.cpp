@@ -990,9 +990,10 @@ std::string styling(void){
 "table.chargedattacks tr>:nth-child(n+2) { text-align: right; padding: 0 0 0 1em; }"
 "table.monleaguestats { margin: 0 0 1em 0; }"
 ".monleaguestats tr>:nth-child(n+2) { text-align: right; padding: 0 0 0 1em; }"
+"div#atks { display: grid; grid-template-columns: repeat(auto-fit, minmax(20em, 1fr)) ; row-gap: 0px; overflow: hidden; }"
 /* overflow: hidden is necessary to eliminate blank space between these divs */
-"div#atks3x3 { background-color: rgba(255, 255, 208, 0.25); overflow: hidden; }"
-"div#atksNx1 { background-color: rgba(208, 255, 255, 0.25); overflow: hidden; }"
+"div#atks3x3 { max-width: fit-content; display: grid; background-color: rgba(255, 255, 208, 0.25); overflow: hidden; }"
+"div#atksNx1 { max-width: fit-content; display: grid; background-color: rgba(208, 255, 255, 0.25); overflow: hidden; }"
 "div#asets { background-color: rgba(255, 208, 255, 0.25); overflow: hidden; }"
 "div.glivs { background-color: rgba(208, 255, 208, 0.25); overflow: hidden; }"
 "div.ulivs { background-color: rgba(208, 208, 255, 0.25); overflow: hidden; }"
@@ -1038,12 +1039,14 @@ write_mon_page(const species &s){
   if(s.shadow){
     atks.emplace_back(&ATK_Return);
   }
+  fp << "<div id=\"atks\">";
   if(!pvp_banned_p(s)){
     write_mon_attacks_3x3(fp, s, atks);
   }
   if(!pve_banned_p(s)){
     write_mon_attacks_nx1(fp, s, atks);
   }
+  fp << "</div>";
   write_mon_apairs(fp, s);
   if(!pvp_banned_p(s)){
     write_iv_tables(fp, s);
