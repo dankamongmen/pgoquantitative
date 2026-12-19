@@ -308,10 +308,10 @@ const char *species::evolitemstr(species::evol_item eitem){
     case species::EVOL_INCENSE: return "use (regular) incense"; break;
     case species::EVOL_CROWNSHIELD1000: return "1000 Crown Shield energy, must know Iron Head"; break;
     case species::EVOL_CROWNSWORD1000: return "1000 Crown Sword energy, must known Iron Head"; break;
-    case species::EVOL_VOLT1000: return "1000 Volt Fusion energy, 30 Zekrom candy, <a href=\"Zekrom.html\">Zekrom</a>"; break;
-    case species::EVOL_BLAZE1000: return "1000 Blaze Fusion energy, 30 Reshiram candy, <a href=\"Reshiram.html\">Reshiram</a>"; break;
-    case species::EVOL_SOLAR1000: return "1000 Solar Fusion energy, 30 Cosmog candy, <a href=\"Solgaleo.html\">Solgaleo</a>"; break;
-    case species::EVOL_LUNAR1000: return "1000 Lunar Fusion energy, 30 Cosmog candy, <a href=\"Lunala.html\">Lunala</a>"; break;
+    case species::EVOL_VOLT1000: return "1000 Volt Fusion energy, 30 Zekrom candy, Zekrom"; break;
+    case species::EVOL_BLAZE1000: return "1000 Blaze Fusion energy, 30 Reshiram candy, Reshiram"; break;
+    case species::EVOL_SOLAR1000: return "1000 Solar Fusion energy, 30 Cosmog candy, Solgaleo>"; break;
+    case species::EVOL_LUNAR1000: return "1000 Lunar Fusion energy, 30 Cosmog candy, Lunala"; break;
     case species::EVOL_DRAGONASCENT: return "must know Dragon Ascent"; break;
     default: throw std::exception();
   }
