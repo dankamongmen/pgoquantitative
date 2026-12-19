@@ -1022,6 +1022,11 @@ std::string unique_mechanics(const std::string& name){
  "Upon using a shield, or being substituted, it reverts to Shield form. "
  "Since its Shield form (considered for League CP bounds) has much lower CP, this allows a high ATK to be snuck under a CP bound (though it will only be effective for charged attacks). "
  "Aegislash cannot defend gyms, assault gyms, or participate in raids.";
+    }else if(name == "Silvally"){
+      return
+"Upon evolving into Silvally, <a href=\"TypeNull.html\">Type: Null</a> learns <a href=\"../attacks/MultiAttack.html\">Multi-Attack</a>. "
+"Silvally can change into any other monotype using a Memory Disc of that type. "
+"Multi-Attack always matches Silvally's current type. ";
     }
     return "";
 }
