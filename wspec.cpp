@@ -742,7 +742,7 @@ emit_evol_cost(std::ostream &fp, const species &s){
   auto cost = evolcost(s);
   const auto *needs = species::evolitemstr(s.evolitem);
   if(cost){
-    fp << "<br/><i>" << cost << " " << s.candy_name() << " Candy";
+    fp << "<br/><i>" << cost << " Candy";
     if(strlen(needs)){
       fp << ", " << needs;
     }
@@ -904,7 +904,8 @@ emit_evol_table(std::ostream &fp, const std::string &us,
 static void
 write_evol(std::ostream &fp, const species &s){
   fp << "<div id=\"transitions\">";
-  fp << "<h2>family</h2>" << std::endl;
+  const auto famname = candy_name(s.name);
+  fp << "<h2>" << famname << " family</h2>" << std::endl;
   const auto *base = s.base_evolution();
   std::forward_list<species> store;
   std::vector<const species*> fam;
