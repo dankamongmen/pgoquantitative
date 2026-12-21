@@ -1323,20 +1323,21 @@ write_species_iv_summary(std::ostream &fp, int iva, int ivd, int ivs,
   return 0;
 }
 
-// each family has 4,096 IV pages. each one details:
+// each evolutionary line has 4,096 IV pages. each one details:
 //
 //  - for each species, that IV's rank and stats
 //  - if there are shadows, the same for purified stats
 //  - CP at each level for each species
 //
-// call with the base member of the family. we'll handle all upwards transitions.
+// call with the base member of the line. we'll handle all upwards transitions.
 int write_family_iv_page(std::ostream &fp, const species &base,
                          unsigned iva, unsigned ivd, unsigned ivs,
                          const std::vector<famstats> &fstats){
   const auto piva = iva > MAXIVELEM - 2 ? MAXIVELEM : iva + 2;
   const auto pivd = ivd > MAXIVELEM - 2 ? MAXIVELEM : ivd + 2;
   const auto pivs = ivs > MAXIVELEM - 2 ? MAXIVELEM : ivs + 2;
-  fp << "<h1>" << base.name << " family at " << iva << "-" << ivd << "-" << ivs << "</h1>" << std::endl;
+  // it's not the full "family", just the evolutionary line
+  fp << "<h1>" << base.name << " line at " << iva << "-" << ivd << "-" << ivs << "</h1>" << std::endl;
   fp << "<table class=\"evenshade famsummary\">";
   fp << "<tr>";
   fp << "<th/><th>Form</th><th>League</th><th>L</th><th>CP</th><th>Eff<sub>A</sub></th><th>Eff<sub>D</sub></th><th>HP</th><th>%</th>";

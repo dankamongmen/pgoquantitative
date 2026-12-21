@@ -61,7 +61,7 @@ print_attack_users(const attack *a){
     print_attack_users_sdex(a, &printed);
   }
   // FIXME improve subtitle or use something else
-  if(a->adveffect){
+  if(!adventure_effect(a->name).empty()){
     printf("\\tcbsubtitle{Adventure Effect}");
   }
   printf("\n\\end{attackbox}\n");
