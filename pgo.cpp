@@ -1430,7 +1430,10 @@ const species *species::base_evolution() const {
 // just find the family root, and then compare that against list of irregular
 // forms (CAT_BABY is not generally the candy's namesake, but sometimes is,
 // e.g. togepi)
-std::string species::candy_name() const {
+std::string candy_name(const std::string &name){
+  if(name.starts_with("G-Max ")){
+    return candy_name(name.substr(6));
+  }
   const std::vector<std::pair<std::string, std::string>> notbases = {
     { "Pichu", "Pikachu", },
     { "Cleffa", "Clefairy", },
@@ -1447,8 +1450,18 @@ std::string species::candy_name() const {
     { "Munchlax", "Snorlax", },
     { "Riolu", "Lucario", },
     { "Mantyke", "Mantine", },
+    { "Kleavor", "Scyther", }, // kleavor is technically part of the scyther family
   };
-  const auto *s = base_evolution();
+  species smeg;
+  const auto *form = lookup_species(name);
+  if(!form){
+    if(!lookup_mega(name, &smeg)){
+      std::cerr << "error looking up " << name << std::endl;
+      throw std::exception();
+    }
+    form = &smeg;
+  }
+  const auto *s = form->base_evolution();
   const auto nb = std::find_if(notbases.begin(), notbases.end(), [s](const std::pair<std::string, std::string> &p){
         return p.first == s->name;
       });
@@ -1460,12 +1473,15 @@ std::string species::candy_name() const {
   };
   for(const auto &p : prefixes){
     if(s->name.starts_with(p)){
-      return s->name.substr(p.length());
+      // need to recurse to handle e.g. alolan marowak which has a base form
+      // of alolan marowak, and gets cut to marowak here--we want cubone
+      return candy_name(s->name.substr(p.length()));
     }
   }
   const std::vector<std::string> common_prefixes = {
     "Genesect ", "Thundurus ", "Tornadus ", "Enamorus ", "Landorus ",
-    "Indeedee ",
+    "Indeedee ", "Zygarde ", "Pumpkaboo ", "Hoopa ", "Oricorio ",
+    "Rockruff ",
   };
   for(const auto &p : common_prefixes){
     if(s->name.starts_with(p)){

@@ -1543,4 +1543,8 @@ bool compute_coversets(const std::vector<std::pair<pgo_types_e, pgo_types_e>> &t
 // 2/3 of the maximum. this selects "viable" participants for cups.
 int generate_optstats(int cpbound, std::vector<species> &pop, std::vector<stats> &sols);
 
+// name of family candy, e.g. elekid/electabuzz/electivire all map to
+// electabuzz, eevee and all eevolutions map to eevee, etc.
+std::string candy_name(const std::string &form);
+
 #endif

@@ -1193,10 +1193,6 @@ struct species {
     return categorystr(category);
   }
 
-  // name of family candy, e.g. elekid/electabuzz/electivire all map to
-  // electabuzz, eevee and all eevolutions map to eevee, etc.
-  std::string candy_name() const;
-
   // some categories can only be caught at some minimum level
   unsigned category_min_level() const;
 

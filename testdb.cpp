@@ -620,14 +620,12 @@ bool test_candy(void) {
     { "Genesect Douse Drive", "Genesect", },
     { "Indeedee Female", "Indeedee", },
     { "Urshifu Rapid Strike", "Kubfu", },
+    { "Kleavor", "Scyther", },
+    { "Alolan Marowak", "Cubone", },
+    { "Mega Mewtwo X", "Mewtwo", },
   };
   for(const auto &t : tests){
-    const auto s = lookup_species(t.first);
-    if(!s){
-      std::cerr << "error looking up " << t.first << std::endl;
-      throw std::exception();
-    }
-    const auto n = s->candy_name();
+    const auto n = candy_name(t.first);
     if(n != t.second){
       std::cerr << "expected " << t.second << " got " << n << std::endl;
       return false;
