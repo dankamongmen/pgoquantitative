@@ -1,4 +1,5 @@
 #include "pgotypes.h"
+#include "s/simul.h"
 
 // returns non-zero corresponding to max battle cost if previous could dmax
 static unsigned
@@ -639,6 +640,33 @@ bool test_candy(void) {
   return true;
 }
 
+bool test_simul(){
+  results r;
+  pmonstate pm;
+  auto s = lookup_species("Greninja");
+  auto st = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
+  pm[0][0].s = *st;
+  pm[0][0].fa = lookup_attack("Water Shuriken");
+  pm[0][0].ca1 = lookup_attack("Hydro Cannon");
+  while(st){
+    auto tmp = st->next;
+    delete st;
+    st = tmp;
+  }
+  s = lookup_species("Skeledirge");
+  st = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
+  pm[1][0].s = *st;
+  pm[1][0].fa = lookup_attack("Incinerate");
+  pm[1][0].ca1 = lookup_attack("Blast Burn");
+  while(st){
+    auto tmp = st->next;
+    delete st;
+    st = tmp;
+  }
+  simulcore(true, r, pm);
+  return true;
+}
+
 // sanity check the pgotypes db
 int main(void){
   if(!test_tnames()){
@@ -669,6 +697,9 @@ int main(void){
     exit(EXIT_FAILURE);
   }
   if(!test_usable_league()){
+    exit(EXIT_FAILURE);
+  }
+  if(!test_simul()){
     exit(EXIT_FAILURE);
   }
   return EXIT_SUCCESS;

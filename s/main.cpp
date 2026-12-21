@@ -1,7 +1,5 @@
 #include <cinttypes>
-#include <sys/resource.h>
 #include "simul.h"
-#include "cache.h"
 
 static void
 usage(const char *argv0){
@@ -83,24 +81,6 @@ void print_team(pmonstate pms, int player){
       print_pmon(&pms[player][i]);
     }
   }
-}
-
-// FIXME ought be able to constify pm
-int simulcore(bool nomemo, results &r, pmonstate pm){
-  // disable coredumps at this point, since we allocate a huge amount of memory
-  // if not memoizing, leave them alone
-  struct rlimit rlim{0, 0};
-  if(!nomemo){
-    setrlimit(RLIMIT_CORE, &rlim);
-  }
-  if(init_cache(nomemo)){
-    return -1;
-  }
-  r.wins[0] = r.wins[1] = r.ties = r.timeouts = 0;
-  simulstate s{pm};
-  int dom = tophalf(&s, pm, r);
-  stop_cache(true);
-  return dom;
 }
 
 int main(int argc, char** argv){

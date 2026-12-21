@@ -153,8 +153,7 @@ print_evolution_table(const species &s){
 }
 
 // returns maximum actual cp subject to the ceiling
-static unsigned
-print_optimal_latex_cp(const species &sp, int maxcp){
+unsigned print_optimal_latex_cp(const species &sp, int maxcp){
   stats* s = find_optimal_set(sp, maxcp, 0, false, calc_pok_gmean);
   unsigned foundcp = 0;
   unsigned cp = 0;
@@ -180,8 +179,7 @@ print_optimal_latex_cp(const species &sp, int maxcp){
 }
 
 // used for species cards, always wants geometric mean
-static void
-print_optimal_latex(const species &sp){
+void print_optimal_latex(const species &sp){
   printf("\\raggedleft{}");
   unsigned maxcp;
   maxcp = print_optimal_latex_cp(sp, 0);

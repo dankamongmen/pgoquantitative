@@ -492,6 +492,13 @@ stats *order_ivs(const species &s, int cpceil, int cpfloor,
 struct pmon { // static elements
   struct stats s;
   const attack *fa, *ca1, *ca2;
+
+  pmon() :
+    fa(nullptr),
+    ca1(nullptr),
+    ca2(nullptr)
+  {}
+
 };
 
 static inline double
@@ -503,105 +510,10 @@ calc_fitfxn(double(*fitfxn)(const stats *), const species &s,
   return fitfxn(&st);
 }
 
-// optimize on comparable fitness function subject to floor
-static int
-update_optset(stats** osets, const species &s, unsigned ia, unsigned id,
-              unsigned is, unsigned hl, double* minfit,
-              bool isshadow, double(*fitfxn)(const stats *)){
-  stats **prev = osets;
-  stats *cur;
-  auto m = calc_fitfxn(fitfxn, s, ia, id, is, hl, isshadow);
-  unsigned moda = s.atk + ia;
-  unsigned modd = s.def + id;
-  auto effa = calc_eff_a(moda, hl, isshadow);
-  auto effd = calc_eff_d(modd, hl, isshadow);
-  unsigned mods = s.sta + is;
-  unsigned mhp = calc_mhp(mods, hl);
-  if(m < *minfit || *minfit <= 0){
-    *minfit = m;
-  }
-  while( (cur = *prev) ){
-    if(hl < cur->hlevel){
-      break; // we're a lower level than any on the list; insert
-    }
-    if(hl == cur->hlevel){ // need compare
-      if(effa == cur->effa && effd == cur->effd && mhp == cur->mhp){
-        // we're equal to something on the list; insert here
-        break;
-      }else if(effa <= cur->effa && effd <= cur->effd && mhp <= cur->mhp){
-        // we're strictly less than something on the list; exit
-        return 0;
-      }else if(effa >= cur->effa && effd >= cur->effd && mhp >= cur->mhp){
-        // we're strictly better than something on the list; remove it and continue
-        *prev = cur->next;
-        delete cur;
-      }else{
-        // we're not comparable; continue
-        prev = &cur->next;
-      }
-    }else{
-      prev = &cur->next;
-    }
-  }
-  cur = new stats(&s, hl, ia, id, is, isshadow);
-  cur->next = *prev;
-  *prev = cur;
-  return 0;
-}
-
 // returns the optimal levels+ivs (using provided comparable fitness function)
 // with a CP less than or equal to cpceil and greater than or equal to cpfloor.
-static stats *
-find_optimal_set(const species &s, int cpceil, int cpfloor, bool isshadow, double(*fitfxn)(const stats *)){
-  stats* optsets = nullptr;
-  double minfit = -1;
-  for(auto iva = s.category_min_iv() ; iva <= MAXIVELEM ; ++iva){
-    for(auto ivd = s.category_min_iv() ; ivd <= MAXIVELEM ; ++ivd){
-      for(auto ivs = s.category_min_iv() ; ivs <= MAXIVELEM ; ++ivs){
-        int cp;
-        unsigned hl = maxlevel_cp_bounded(s, s.atk + iva, s.def + ivd, s.sta + ivs, cpceil, cpfloor, &cp);
-        if(hl == 0){
-          continue;
-        }
-        if(update_optset(&optsets, s, iva, ivd, ivs, hl, &minfit, isshadow, fitfxn) < 0){
-          return nullptr;
-        }
-      }
-    }
-  }
-  stats* collectopt = nullptr;
-  stats** qopt = &collectopt;
-  double maxm = -1;
-  // extract the truly optimal sets (small) from the frontier (large)
-  while(optsets){
-    stats *cur;
-    cur = optsets;
-    optsets = cur->next;
-    auto m = fitfxn(cur);
-    if(m > maxm){ // new optimal
-      stats* c;
-      // clean out existing true optimals
-      while( (c = collectopt) ){
-        collectopt = c->next;
-        delete c;
-      }
-      collectopt = cur;
-      qopt = &cur->next;
-      cur->next = nullptr;
-      maxm = m;
-    }else if(m == maxm){
-      *qopt = cur;
-      qopt = &cur->next;
-      cur->next = nullptr;
-    }else{
-      delete cur;
-    }
-  }
-  for(stats *ss = collectopt ; ss ; ss = ss->next){
-    ss->apercent = (fitfxn(ss) / minfit - 1.0) * 100;
-  }
-  return collectopt;
-}
+stats *find_optimal_set(const species &s, int cpceil, int cpfloor,
+                        bool isshadow, double(*fitfxn)(const stats *));
 
 // t must match some type (case insensitive). there cannot be leading or trailing
 // characters, even whitespace.
@@ -971,157 +883,8 @@ species_fast_attack(const species *s, const char *aname){
   return nullptr;
 }
 
-// lex out iv and level in the form iva-ivd-ivs@l or optCP
-static int
-lex_ivlevel(const char* ivl, stats* s, const species &sp, bool shadow){
-  int r;
-  int cp;
-  // allow leading whitespace
-  while(isspace(*ivl)){
-    ++ivl;
-  }
-  if((r = sscanf(ivl, "opt%u", &cp)) == 1){
-    stats *st = find_optimal_set(sp, cp, 0, shadow, calc_pok_gmean);
-    if(!st){
-      fprintf(stderr, "couldn't find optimal config for cp %u\n", cp);
-      return -1;
-    }
-    s->ia = st->ia;
-    s->id = st->id;
-    s->is = st->is;
-    s->hlevel = st->hlevel;
-  }else if(strcmp(ivl, "max") == 0){
-    s->ia = s->id = s->is = MAXIVELEM;
-    s->hlevel = MAX_HALFLEVEL_BASIC;
-  }else if((r = sscanf(ivl, " %u-%u-%u@", &s->ia, &s->id, &s->is)) == 3){
-    ivl = strchr(ivl, '@');
-    if(!ivl || !isalnum(*++ivl)){
-      fprintf(stderr, "error lexing L from %s\n", ivl);
-      return -1;
-    }
-    if(strcmp(ivl, "gl") == 0){
-      s->hlevel = maxlevel_cp_bounded(sp, sp.atk + s->ia, sp.def + s->id, sp.sta + s->is, GLCPCAP, 0, &cp);
-    }else if(strcmp(ivl, "ul") == 0){
-      s->hlevel = maxlevel_cp_bounded(sp, sp.atk + s->ia, sp.def + s->id, sp.sta + s->is, ULCPCAP, GLCPCAP, &cp);
-    }else{
-      char *endptr;
-      s->hlevel = strtoul(ivl, &endptr, 10);
-      while(*endptr){
-        if(!isspace(*endptr)){
-          fprintf(stderr, "invalid characters after level %s\n", endptr);
-          return -1;
-        }
-        ++endptr;
-      }
-      if(s->hlevel == 0){
-        fprintf(stderr, "%s is not usable with these ivs\n", sp.name.c_str());
-        return -1;
-      }
-    }
-  }else{
-    fprintf(stderr, "error lexing A-D-S from %s (got %d)\n", ivl, r);
-    return -1;
-  }
-  if(s->ia > MAXIVELEM || s->id > MAXIVELEM || s->is > MAXIVELEM){
-    fprintf(stderr, "invalid iv %u-%u-%u\n", s->ia, s->id, s->is);
-    return -1;
-  }
-  if(s->hlevel < 1 || s->hlevel > MAX_HALFLEVEL){
-    fprintf(stderr, "invalid hlevel %u\n", s->hlevel);
-    return -1;
-  }
-  return 0;
-}
-
-static const attack *
-lex_species_charged_attacks(const species *s, const char *spec, const attack **ca2){
-  *ca2 = nullptr;
-  const char *sep = strchr(spec, '/');
-  if(sep){
-    char *fspec = strndup(spec, sep - spec);
-    const attack *ca1 = species_charged_attack(s, fspec);
-    *ca2 = species_charged_attack(s, sep + 1);
-    free(fspec);
-    if(*ca2 == nullptr){
-      return nullptr;
-    }
-    return ca1;
-  }
-  const attack *ca1 = species_charged_attack(s, spec);
-  return ca1;
-}
-
-// fill in a stats structure given only species, IVs, and level
-static void
-fill_stats(stats* s, const species &sp, bool shadow){
-  // these are actually a_raw and d_raw, used only for CMP (so can we kill effd?)
-  s->s = &sp;
-  s->effa = calc_eff_a(sp.atk + s->ia, s->hlevel, false);
-  s->effd = calc_eff_d(sp.def + s->id, s->hlevel, false);
-  s->mhp = calc_mhp(sp.sta + s->is, s->hlevel);
-  s->geommean = calc_gmean(s->effa, s->effd, s->mhp);
-  s->average = calc_amean(s->effa, s->effd, s->mhp);
-  s->cp = calccp(sp.atk + s->ia, sp.def + s->id, sp.sta + s->is, s->hlevel);
-  s->shadow = shadow;
-  s->next = nullptr;
-}
-
 // pass in argv at the start of the pmon spec with argc downadjusted
-static inline int
-lex_pmon(pmon* p, int *argc, char ***argv){
-  // even though we know we need 4, so long as we have at least one argument,
-  // extract it as the form name so we can provide help for it (attack list)
-  if(*argc == 0){
-    std::cerr << "expected a player definition" << std::endl;
-    return -1;
-  }
-  const char *spstr = **argv;
-  while(isspace(*spstr)){
-    ++spstr;
-  }
-  bool shadow = false;
-#define SHADOWSTR "shadow "
-  if(!strncasecmp(spstr, SHADOWSTR, strlen(SHADOWSTR))){
-    shadow = true;
-    spstr += strlen(SHADOWSTR);
-  }
-  const species *sp;
-  if((sp = lookup_species(spstr)) == nullptr){
-    std::cerr << "no such species: " << spstr << std::endl;
-    return -1;
-  }
-  if(shadow){
-    if(!sp->shadow){ // still allow it, but warn
-      std::cerr << "warning: " << spstr << " does not have a shadow form" << std::endl;
-    }
-  }
-  if(*argc < 2){
-    std::cerr << "expected 4 arguments, " << *argc << " left" << std::endl;
-    return -1;
-  }
-  if(lex_ivlevel((*argv)[1], &p->s, *sp, shadow)){
-    std::cerr << "invalid IV@level in " << (*argv)[1] << std::endl;
-    return -1;
-  }
-  p->fa = species_fast_attack(sp, (*argv)[2]);
-  p->ca1 = lex_species_charged_attacks(sp, (*argv)[3], &p->ca2);
-  if(!p->fa || !p->ca1){
-    std::cerr << "invalid attacks for " << sp->name << ": '" << (*argv)[2] << "' '" << (*argv)[3] << "'" << std::endl;
-    std::cerr << "attacks available:" << std::endl;
-    for(const auto *a : sp->attacks){
-      if(fast_attack_p(*a)){
-        std::cout << "f " << a->name << " (" << tnames[a->type] << ")" << std::endl;
-      }else{
-        std::cout << "c " << a->name << " (" << tnames[a->type] << ")" << std::endl;
-      }
-    }
-    return -1;
-  }
-  fill_stats(&p->s, *sp, shadow);
-  (*argv) += 4;
-  *argc -= 4;
-  return 0;
-}
+int lex_pmon(pmon* p, int *argc, char ***argv);
 
 static inline bool
 aset_can_throw_p(const std::vector<const attack*>& atks, pgo_types_e t0, pgo_types_e t1){

@@ -78,14 +78,13 @@ print_pmon(const pmon *p){
   }
 }
 
-static int
-run(void){
+int run(void){
   simulstate sstate = {};
   results r;
   r.wins[0] = r.wins[1] = r.ties = r.timeouts = 0;
   sstate.hp[0][0] = pmons[0][0].s.mhp;
   sstate.hp[1][0] = pmons[1][0].s.mhp;
-  if(init_cache()){
+  if(init_cache(false)){
     return -1;
   }
   try{
@@ -144,8 +143,7 @@ autofight_su(void){
   }
 }
 
-static void
-autofight(const species &su){
+void autofight(const species &su){
   stats *st = find_optimal_set(&su, 1500, 0, false, calc_pok_gmean);
   pmons[0][0].s.ia = st->ia;
   pmons[0][0].s.id = st->id;
@@ -178,8 +176,7 @@ autofight(const species &su){
   }
 }
 
-static void
-usage(const char *argv0){
+void usage(const char *argv0){
   std::cerr << "usage: " << argv0 << " [ pokémon ]" << std::endl;
   exit(EXIT_FAILURE);
 }

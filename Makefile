@@ -162,7 +162,8 @@ GENTEX:=$(DUALTYPESTEX) $(SPECIESTEX) $(MEGATEX) \
 SVGS:=$(addsuffix .svg, $(addprefix $(OUT)/effa, GL UL ML))
 GRAPHS:=$(addprefix $(OUT)/, $(addsuffix .png, $(CIRCO) $(DOT))) \
 	octave/greninja.png $(addsuffix .pdf, $(DPEVSE) $(EPTVST) $(PPTVST))
-SIMULSRC:=$(addprefix s/, main.cpp cache.h simul.h bottom.h damage.h ko.h sift.h memo.h simul.h top.h)
+SIMULINC:=$(addprefix s/, cache.h simul.h bottom.h damage.h ko.h sift.h memo.h simul.h top.h)
+SIMULSRC:=$(addprefix s/, main.cpp)
 BOOKSIMULSRC:=$(addprefix book-simul-code/, main.cpp cache.h simul.h bottom.h damage.h in.h ko.h sift.h memo.h simul.h top.h)
 TYPEIMGS:=$(addprefix images/, $(addsuffix .png, $(TYPES)))
 
@@ -523,15 +524,19 @@ $(SIMUL3OUT): $(BOOKSIMUL)
 
 $(BOOKSIMUL): $(BOOKSIMULSRC) $(PGOOBJ) $(COREHEADERS)
 	@mkdir -p $(@D)
+	$(CPP) $(CPPFLAGS) -o $@ -O2 $(<) $(PGOOBJ) -lm -lmurmurhash
+
+$(BREAKPOINTS): breakpoints.cpp $(SIMULSRC) $(SIMULINC) $(PGOOBJ) $(COREHEADERS)
+	@mkdir -p $(@D)
+	$(CPP) $(CPPFLAGS) -o $@ -O2 $(<) $(PGOOBJ) -lm -lmurmurhash
+
+$(SIMUL): $(SIMULSRC) $(SIMULINC) $(PGOOBJ) $(COREHEADERS)
+	@mkdir -p $(@D)
 	$(CPP) $(CPPFLAGS) -march=native -mtune=native -o $@ -O3 $(<) $(PGOOBJ) -lm -lmurmurhash
 
-$(BREAKPOINTS): breakpoints.cpp $(SIMULSRC) $(PGOOBJ) $(COREHEADERS)
+$(TESTDB): testdb.cpp $(COREHEADERS) html.h $(SIMULINC) $(PGOOBJ)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -o $@ -O3 $(<) $(PGOOBJ) -lm -lmurmurhash
-
-$(SIMUL): $(SIMULSRC) $(PGOOBJ) $(COREHEADERS)
-	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -march=native -mtune=native -o $@ -O3 $(<) $(PGOOBJ) -lm -lmurmurhash
+	$(CPP) $(CPPFLAGS) -o $@ -O2 $(<) $(PGOOBJ) -lm -lmurmurhash
 
 $(OUT)/%: %.cpp $(COREHEADERS) html.h $(LATEXOBJ) $(HTMLOBJ) $(PGOOBJ)
 	@mkdir -p $(@D)

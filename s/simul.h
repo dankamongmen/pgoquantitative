@@ -1,3 +1,6 @@
+#ifndef S_SIMUL
+#define S_SIMUL
+
 #include <cstdio>
 #include <memory>
 #include <cstdlib>
@@ -5,6 +8,12 @@
 
 struct results {
   uint64_t wins[2], ties, timeouts; // win/tie counts
+
+  results() :
+    wins(0, 0),
+    ties(0),
+    timeouts(0)
+  { }
 };
 
 using pmonstate = pmon[2][TEAMSIZE];
@@ -117,3 +126,39 @@ int tophalf(simulstate *s, const pmonstate pms, results &r);
 
 // since "tales of transformation", the switch timer is 45s (90 turns)
 constexpr unsigned long SWITCH_TIMER_TURNS = 90;
+
+#include <sys/resource.h>
+int simulcore(bool nomemo, results &r, const pmonstate pm){
+  // disable coredumps at this point, since we allocate a huge amount of memory
+  // if not memoizing, leave them alone
+  struct rlimit rlim{0, 0};
+  if(!nomemo){
+    setrlimit(RLIMIT_CORE, &rlim);
+  }
+  if(init_cache(nomemo)){
+    return -1;
+  }
+  r.wins[0] = r.wins[1] = r.ties = r.timeouts = 0;
+  bool valids[2]{false, false};
+  for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
+    for(unsigned t = 0 ; t < 2 ; ++t){
+      if(pm[t][i].s.s){
+        if(!pm[t][i].fa || !pm[t][i].ca1){
+          throw std::invalid_argument("player lacked required attacks");
+        }
+        valids[t] = true;
+      }
+    }
+  }
+  if(!valids[0] || !valids[1]){
+    throw std::invalid_argument("no players were assigned");
+  }
+  simulstate s{pm};
+  int dom = tophalf(&s, pm, r);
+  stop_cache(true);
+  return dom;
+}
+
+#include "cache.h"
+
+#endif

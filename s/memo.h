@@ -3,8 +3,10 @@
 
 #include <murmurhash.h>
 
-int init_cache(void);
-int stop_cache(void);
+// if nomemo, the cache is disabled. everything will act like a cache miss.
+int init_cache(bool nomemo);
+// if verbose, statistics will be printed.
+int stop_cache(bool verbose);
 
 // returns 0 iff we were already present in the cache, in which case we can
 // use the stored results and elide execution. returns -1 if we were entered
