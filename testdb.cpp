@@ -663,7 +663,11 @@ bool test_simul(){
     delete st;
     st = tmp;
   }
-  simulcore(true, r, pm);
+  auto res = simulcore(true, r, pm);
+  // FIXME really want -1, i'm pretty sure!
+  if(res){
+    std::cerr << "unexpected result, got " << res << ", expected 0" << std::endl;
+  }
   return true;
 }
 
