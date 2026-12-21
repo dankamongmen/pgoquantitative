@@ -813,6 +813,9 @@ unsigned species::category_min_level(void) const {
   }
 }
 
+// basically there's a minimum of 10 on mythicals (except those you can raid)
+// and those few legendaries you cannot trade--anything caught from Special
+// Research only.
 unsigned species::category_min_iv(void) const {
   switch(category){
     case CAT_MYTHICAL:
@@ -828,6 +831,9 @@ unsigned species::category_min_iv(void) const {
       return 10;
     case CAT_LEGENDARY:
       if(name.contains("Eternatus")){
+        return 10;
+      }
+      if(name.contains("Zygarde")){
         return 10;
       }
       return 0;
