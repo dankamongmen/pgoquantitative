@@ -203,7 +203,7 @@ bool test_form_manysiblings(const std::string &form, unsigned sibcount){
   std::vector<const species *> sibs;
   get_siblings(*s, sibs);
   if(sibs.size() != sibcount){
-    std::cerr << "siblings: got " << sibs.size() << " for " << s->name << std::endl;
+    std::cerr << "siblings: got " << sibs.size() << " for " << s->name << " expected " << sibcount << std::endl;
     return false;
   }
   return true;
@@ -623,6 +623,11 @@ bool test_candy(void) {
     { "Kleavor", "Scyther", },
     { "Alolan Marowak", "Cubone", },
     { "Mega Mewtwo X", "Mewtwo", },
+    { "Pikachu Libre", "Pikachu", },
+    { "Captain Pikachu", "Pikachu", },
+    { "Burmy Trash", "Burmy", },
+    { "Wormadam Trash", "Burmy", },
+    { "Mothim", "Burmy", },
   };
   for(const auto &t : tests){
     const auto n = candy_name(t.first);
@@ -648,6 +653,9 @@ int main(void){
   if(!test_mega()){
     exit(EXIT_FAILURE);
   }
+  if(!test_candy()){
+    exit(EXIT_FAILURE);
+  }
   if(!test_sdex()){
     exit(EXIT_FAILURE);
   }
@@ -661,9 +669,6 @@ int main(void){
     exit(EXIT_FAILURE);
   }
   if(!test_usable_league()){
-    exit(EXIT_FAILURE);
-  }
-  if(!test_candy()){
     exit(EXIT_FAILURE);
   }
   return EXIT_SUCCESS;
