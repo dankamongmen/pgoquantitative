@@ -615,6 +615,11 @@ bool test_candy(void) {
     { "Electabuzz", "Electabuzz", },
     { "Electivire", "Electabuzz", },
     { "Alolan Ninetales", "Vulpix", },
+    { "Enamorus Therian", "Enamorus", },
+    { "Thundurus Incarnate", "Thundurus", },
+    { "Genesect Douse Drive", "Genesect", },
+    { "Indeedee Female", "Indeedee", },
+    { "Urshifu Rapid Strike", "Kubfu", },
   };
   for(const auto &t : tests){
     const auto s = lookup_species(t.first);

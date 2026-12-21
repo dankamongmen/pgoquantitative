@@ -310,7 +310,7 @@ const char *species::evolitemstr(species::evol_item eitem){
     case species::EVOL_CROWNSWORD1000: return "1000 Crown Sword energy, must known Iron Head"; break;
     case species::EVOL_VOLT1000: return "1000 Volt Fusion energy, 30 Zekrom candy, Zekrom"; break;
     case species::EVOL_BLAZE1000: return "1000 Blaze Fusion energy, 30 Reshiram candy, Reshiram"; break;
-    case species::EVOL_SOLAR1000: return "1000 Solar Fusion energy, 30 Cosmog candy, Solgaleo>"; break;
+    case species::EVOL_SOLAR1000: return "1000 Solar Fusion energy, 30 Cosmog candy, Solgaleo"; break;
     case species::EVOL_LUNAR1000: return "1000 Lunar Fusion energy, 30 Cosmog candy, Lunala"; break;
     case species::EVOL_DRAGONASCENT: return "must know Dragon Ascent"; break;
     default: throw std::exception();
@@ -1456,11 +1456,20 @@ std::string species::candy_name() const {
     return nb->second;
   }
   const std::vector<std::string> prefixes = {
-    "Alolan ",
+    "Alolan ", "Hisuian ", "Galarian ",
   };
   for(const auto &p : prefixes){
     if(s->name.starts_with(p)){
       return s->name.substr(p.length());
+    }
+  }
+  const std::vector<std::string> common_prefixes = {
+    "Genesect ", "Thundurus ", "Tornadus ", "Enamorus ", "Landorus ",
+    "Indeedee ",
+  };
+  for(const auto &p : common_prefixes){
+    if(s->name.starts_with(p)){
+      return s->name.substr(0, p.length() - 1);
     }
   }
   return s->name;
