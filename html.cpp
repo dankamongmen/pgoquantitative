@@ -1003,7 +1003,7 @@ std::string unique_mechanics(const std::string& name){
  "Mimikyu is shrouded in a rag, and this rag has the ability to absorb one charged attack, just like a shield. "
  "When a charged attack is thrown at Mimikyu, the Trainer can choose to use a shield if any are available. "
  "If the move is not shielded, Mimikyu loses its disguise (“Busted Form”). "
- "This results in a second-level debuff of Mimikyu's defense. "
+ "This results in a -1 debuff of Mimikyu's defense. "
  "This debuff cannot be cleared by switching Pokémon."
  "Mimikyu cannot defend gyms, assault gyms, or participate in raids.";
     }else if(name == "Morpeko"){
