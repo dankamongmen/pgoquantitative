@@ -887,18 +887,6 @@ void get_family(const species &s, std::vector<const species*> &vec,
   }
 }
 
-// get anything sharing our idx, but not ourselves, nor our transitions
-void get_direct_siblings(const species &s, std::vector<const species *> &sibs){
-  for(auto cs = species_begin() ; cs != species_end() ; ++cs){
-    if(s.idx == cs->idx){ // cs is a candidate sibling
-      if(s.name == cs->name){
-        continue;
-      }
-      sibs.push_back(&*cs);
-    }
-  }
-}
-
 void push_back_once(std::vector<const species *> &vec, const species *pb){
   for(const auto v : vec){
     if(v->name == pb->name){
@@ -911,65 +899,16 @@ void push_back_once(std::vector<const species *> &vec, const species *pb){
   vec.push_back(pb);
 }
 
-// get siblings of this form only (nothing else on its transition graph). this
-// means get its direct siblings, and for each one, go up and down its
-// transition graph, collecting direct siblings.
-void get_form_siblings(const species &s, std::vector<const species *> &sibs){
-  std::vector<const species *> directs;
-  get_direct_siblings(s, directs);
-  for(const auto d : directs){
-    push_back_once(sibs, d);
-    const auto *base = d->base_evolution();
-    std::forward_list<species> store;
-    std::vector<const species*> fam;
-    get_family(*base, fam, store);
-    for(const auto f : fam){
-      push_back_once(sibs, f);
-      std::vector<const species *> fdirects;
-      get_direct_siblings(*f, fdirects);
-      for(const auto fd : fdirects){
-        push_back_once(sibs, fd);
-      }
-    }
-  }
-}
-
 // get siblings of any member of our family
 void get_siblings(const species &s, std::vector<const species *> &sibs){
-  // first check our prevolutions
-  const species *tmp = &s;
-  while(!tmp->from.empty()){
-    tmp = lookup_species(tmp->from);
-    get_form_siblings(*tmp, sibs);
-  }
-  // now check ourself
-  get_form_siblings(s, sibs);
-  // now any of our evolutions (don't need to worry about megas)
-  std::vector<const species *> evols;
-  get_persistent_evolutions(s, evols);
-  for(const auto evol : evols){
-    get_form_siblings(*evol, sibs);
-    std::vector<const species *> eevols;
-    get_persistent_evolutions(*evol, eevols);
-    for(const auto eevol : eevols){
-      get_form_siblings(*eevol, sibs);
+  for(auto c = species_begin() ; c != species_end() ; ++c){
+    if(c->base_evolution() == s.base_evolution()){
+      continue; // on our evolutionary line, ignore (including us)
     }
-  }
-  // FIXME just use get_family() above, too...
-  std::forward_list<species> store;
-  std::vector<const species*> fam;
-  const auto *base = s.base_evolution();
-  get_family(*base, fam, store);
-  for(const auto f : fam){
-    bool done = false;
-    do{
-      const auto i = std::find_if(sibs.begin(), sibs.end(), [=](const species *c){ return c->name == f->name; });
-      if(i == sibs.end()){
-        done = true;
-      }else{
-        sibs.erase(i);
-      }
-    }while(!done);
+    if(candy_name(c->name) == candy_name(s.name)){
+      const auto *base = c->base_evolution();
+      push_back_once(sibs, base);
+    }
   }
 }
 
@@ -1474,8 +1413,10 @@ std::string candy_name(const std::string &name){
   if(nb != notbases.end()){
     return nb->second;
   }
-  const std::vector<std::string> prefixes = {
+  // FIXME can we not do all this algorithmically, eliminating hand listings?
+  const std::vector<std::string> prefixes = { // cut something off the front
     "Alolan ", "Hisuian ", "Galarian ",
+    "Paldean Combat ", "Paldean Blaze ", "Paldean Aqua ", "Paldean ",
   };
   for(const auto &p : prefixes){
     if(s->name.starts_with(p)){
@@ -1484,14 +1425,23 @@ std::string candy_name(const std::string &name){
       return candy_name(s->name.substr(p.length()));
     }
   }
-  const std::vector<std::string> common_prefixes = {
+  const std::vector<std::string> common_prefixes = { // cut something off the end
     "Genesect ", "Thundurus ", "Tornadus ", "Enamorus ", "Landorus ",
     "Indeedee ", "Zygarde ", "Pumpkaboo ", "Hoopa ", "Oricorio ",
-    "Rockruff ",
+    "Rockruff ", "Wormadam ", "Giratina ", "Dialga ", "Palkia ",
+    "Deoxys ", "Burmy ", "Pikachu ",
   };
   for(const auto &p : common_prefixes){
     if(s->name.starts_with(p)){
       return s->name.substr(0, p.length() - 1);
+    }
+  }
+  const std::vector<std::string> common_suffixes = { // cut something off the front, but match the end
+    " Pikachu",
+  };
+  for(const auto &cs : common_suffixes){
+    if(s->name.ends_with(cs)){
+      return s->name.substr(s->name.length() - (cs.length() - 1));
     }
   }
   return s->name;
