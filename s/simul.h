@@ -61,15 +61,15 @@ struct simulstate { // dynamic elements
   inline void calculate_damages(const pmonstate pms){
     const pmon *p0 = &pms[0][active[0]];
     const pmon *p1 = &pms[1][active[1]];
-    dam[0][0] = calc_damage(p0, p1, p0->fa, buffleva[0], bufflevd[1]);
-    dam[0][1] = calc_damage(p0, p1, p0->ca1, buffleva[0], bufflevd[1]);
+    dam[0][0] = calc_damage(p0->s, p1->s, p0->fa, buffleva[0], bufflevd[1]);
+    dam[0][1] = calc_damage(p0->s, p1->s, p0->ca1, buffleva[0], bufflevd[1]);
     if(p0->ca2){
-      dam[0][2] = calc_damage(p0, p1, p0->ca2, buffleva[0], bufflevd[1]);
+      dam[0][2] = calc_damage(p0->s, p1->s, p0->ca2, buffleva[0], bufflevd[1]);
     }
-    dam[1][0] = calc_damage(p1, p0, p1->fa, buffleva[1], bufflevd[0]);
-    dam[1][1] = calc_damage(p1, p0, p1->ca1, buffleva[1], bufflevd[0]);
+    dam[1][0] = calc_damage(p1->s, p0->s, p1->fa, buffleva[1], bufflevd[0]);
+    dam[1][1] = calc_damage(p1->s, p0->s, p1->ca1, buffleva[1], bufflevd[0]);
     if(p1->ca2){
-      dam[1][2] = calc_damage(p1, p0, p1->ca2, buffleva[1], bufflevd[0]);
+      dam[1][2] = calc_damage(p1->s, p0->s, p1->ca2, buffleva[1], bufflevd[0]);
     }
     const float a0 = p0->s.effa;
     const float a1 = p1->s.effa;

@@ -1,4 +1,4 @@
-// cnum: slot of charged move (1 or 2, 0 is fast)
+// cnum: slot of charged move (1 or 2, 0 is fast) for player 0
 #define bottomhalf_p0charged(r, cnum, cond, a) do{ \
   if(cond){ \
     const auto c = pms[0][s->active[0]].a; \

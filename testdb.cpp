@@ -277,6 +277,9 @@ bool test_siblings(void){
   if(!test_form_manysiblings("Alolan Raichu", 6)){
     return false;
   }
+  if(!test_form_manysiblings("Rotom", 5)){
+    return false;
+  }
   if(!test_form_nosiblings("Zygarde 10%")){
     return false;
   }

@@ -1533,7 +1533,7 @@ std::string candy_name(const std::string &name){
     }
   }
   const std::vector<std::string> common_suffixes = { // cut something off the front, but match the end
-    " Pikachu",
+    " Pikachu", " Rotom",
   };
   for(const auto &cs : common_suffixes){
     if(s->name.ends_with(cs)){
@@ -1694,4 +1694,26 @@ int lex_pmon(pmon* p, int *argc, char ***argv){
   (*argv) += 4;
   *argc -= 4;
   return 0;
+}
+
+unsigned calc_damage(const stats &p, const stats &o, const attack *a,
+                     int abuff, int dbuff){
+  float d = p.effa * mapbuff(abuff);
+  d *= a->powertrain;
+  d *= 13; // first half of the 0.65 multiplier
+  d *= p.shadow ? 6 : 1; // first half of shadow multipliers
+  d *= o.shadow ? 6 : 1;
+  if(has_stab_p(*p.s, a)){
+    d = calc_stab(d);
+  }
+  d *= o.s->type_effectiveness(a);
+  d /= o.effd * mapbuff(dbuff);
+  d /= p.shadow ? 5 : 1; // second half of shadow multipliers
+  d /= o.shadow ? 5 : 1;
+  d /= 20; // second half of the 0.65 multiplier
+  return static_cast<unsigned>(floor(d)) + 1;
+}
+
+unsigned stats::time_to_ko(const stats *opp, const attack *f, const attack *c1, const attack *c2) const {
+
 }

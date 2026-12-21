@@ -291,6 +291,10 @@ struct stats {
 
   void emit_config(std::ostream &fp) const;
 
+  // return the minimum number of turns necessary to ko the opponent using the
+  // specified fast attack and charged attack (and optional charged attack)
+  unsigned time_to_ko(const stats *opp, const attack *f, const attack *c1, const attack *c2) const;
+
 };
 
 static inline void
@@ -1324,5 +1328,10 @@ int generate_optstats(int cpbound, std::vector<species> &pop, std::vector<stats>
 // name of family candy, e.g. elekid/electabuzz/electivire all map to
 // electabuzz, eevee and all eevolutions map to eevee, etc.
 std::string candy_name(const std::string &form);
+
+// calculate the damage inflicted by p with attack buff abuff on o with defense
+// buff dbuff using a, with no shield in play.
+unsigned calc_damage(const stats &p, const stats &o, const attack *a,
+                     int abuff, int dbuff);
 
 #endif
