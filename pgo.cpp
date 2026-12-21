@@ -1363,3 +1363,105 @@ int generate_optstats(int cpbound, std::vector<species> &pop, std::vector<stats>
   }
   return 0;
 }
+
+bool species::ismega_p() const {
+#define MEGASTR "Mega "
+  if(!name.compare(0, strlen(MEGASTR), MEGASTR)){
+    return true;
+  }
+#undef MEGASTR
+#define PRIMALSTR "Primal "
+  if(!name.compare(0, strlen(PRIMALSTR), PRIMALSTR)){
+    return true;
+  }
+#undef PRIMALSTR
+  return false;
+}
+
+const char *species::regionstr(species::mon_region monregion){
+  switch(monregion){
+    case REGION_ALL: return nullptr;
+    case REGION_EUROPE: return "Europe";
+    case REGION_EASTASIA: return "East Asia";
+    case REGION_AUSTRALIA: return "Australia";
+    case REGION_NORTHAM: return "Eastern Asia";
+    case REGION_SOUTHEASTHEMI: return "Eastern hemisphere south of \\textasciitilde\\ang{26}N";
+    case REGION_SOUTHHEMI: return "Southern hemisphere";
+    case REGION_NORTHHEMI: return "Northern hemisphere";
+    case REGION_EASTHEMI: return "Eastern hemisphere";
+    case REGION_EASTHEMI26: return "Eastern hemisphere south of 26°";
+    case REGION_WESTHEMI: return "Western hemisphere";
+    case REGION_TROPICS: return "Tropic of Cancer—Tropic of Capricorn";
+    case REGION_EAA: return "Europe, Asia, Australia";
+    case REGION_AA: return "Americas, Africa";
+    case REGION_SOUTHASIA: return "South Asia";
+    case REGION_TROPIUS: return "Africa, the Levant, Malta, southern Spain";
+    case REGION_UTC13: return "UTC+13";
+    case REGION_NORTHARCTIC: return "North Arctic";
+    case REGION_EAPAC: return "East Asia, the Pacific";
+    case REGION_EMEAINDIA: return "EMEA, India";
+    case REGION_AMERICAS: return "Americas";
+    case REGION_AMLAND: return "Americas excluding Caribbean islands";
+    case REGION_ISLANDS: return "African, Asian, Pacific, Caribbean islands";
+    case REGION_EGYPTGREECE: return "Egypt, Greece";
+    case REGION_IBERIAN: return "Iberian peninsula";
+    case REGION_FRANCE: return "France";
+    case REGION_MEXICO: return "Mexico";
+    case REGION_UK: return "United Kingdom";
+    case REGION_SEUSA: return "Southeastern United States";
+    case REGION_NY: return "New York";
+    case REGION_HAWAII: return "Hawaii";
+    default: throw std::exception();
+  }
+}
+
+const species *species::base_evolution() const {
+  const auto *root = previous_evolution();
+  while(root){
+    const auto *tmp = root->previous_evolution();
+    if(!tmp){
+      return root;
+    }
+    root = tmp;
+  }
+  return this;
+}
+
+// just find the family root, and then compare that against list of irregular
+// forms (CAT_BABY is not generally the candy's namesake, but sometimes is,
+// e.g. togepi)
+std::string species::candy_name() const {
+  const std::vector<std::pair<std::string, std::string>> notbases = {
+    { "Pichu", "Pikachu", },
+    { "Cleffa", "Clefairy", },
+    { "Igglybuff", "Jigglypuff", },
+    { "Smoochum", "Jynx", },
+    { "Elekid", "Electabuzz", },
+    { "Magby", "Magmar", },
+    { "Azurill", "Marill", },
+    { "Whynaut", "Wobbuffet", },
+    { "Budew", "Rosalia", },
+    { "Bonsly", "Sudowoodo", },
+    { "Mime Jr.", "Mr. Mime", },
+    { "Happiny", "Chansey", },
+    { "Munchlax", "Snorlax", },
+    { "Riolu", "Lucario", },
+    { "Mantyke", "Mantine", },
+  };
+  const auto *s = base_evolution();
+  const auto nb = std::find_if(notbases.begin(), notbases.end(), [s](const std::pair<std::string, std::string> &p){
+        return p.first == s->name;
+      });
+  if(nb != notbases.end()){
+    return nb->second;
+  }
+  const std::vector<std::string> prefixes = {
+    "Alolan ",
+  };
+  for(const auto &p : prefixes){
+    if(s->name.starts_with(p)){
+      return s->name.substr(p.length());
+    }
+  }
+  return s->name;
+}

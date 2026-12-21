@@ -742,7 +742,7 @@ emit_evol_cost(std::ostream &fp, const species &s){
   auto cost = evolcost(s);
   const auto *needs = species::evolitemstr(s.evolitem);
   if(cost){
-    fp << "<br/><i>" << cost << " Candy";
+    fp << "<br/><i>" << cost << " " << s.candy_name() << " Candy";
     if(strlen(needs)){
       fp << ", " << needs;
     }

@@ -610,18 +610,21 @@ bool test_attacks(void) {
 
 bool test_candy(void) {
   std::vector<std::pair<std::string, std::string>> tests{
+    { "Gloom", "Oddish", },
     { "Elekid", "Electabuzz", },
     { "Electabuzz", "Electabuzz", },
-    { "Electavire", "Electabuzz", },
+    { "Electivire", "Electabuzz", },
+    { "Alolan Ninetales", "Vulpix", },
   };
   for(const auto &t : tests){
     const auto s = lookup_species(t.first);
     if(!s){
+      std::cerr << "error looking up " << t.first << std::endl;
       throw std::exception();
     }
     const auto n = s->candy_name();
     if(n != t.second){
-      std::cerr << "expected " << n << " got " << t.second << std::endl;
+      std::cerr << "expected " << t.second << " got " << n << std::endl;
       return false;
     }
   }

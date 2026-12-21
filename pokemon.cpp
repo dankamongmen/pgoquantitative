@@ -194,7 +194,6 @@ static const std::vector<species> sdex = {
 		{ &ATK_Mud_Shot, &ATK_Scratch, &ATK_Sand_Attack, &ATK_Dig, &ATK_Rock_Tomb, &ATK_Rock_Slide, &ATK_Sand_Tomb, },
 		true, true, 0, { &ATK_Rock_Tomb, }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   // the mouse
-  // FIXME dmax comes out this season, get actual tier
   {  27, "Alolan Sandshrew", TYPE_ICE, TYPE_STEEL, 125, 129, 137, "",
 		{ &ATK_Metal_Claw, &ATK_Powder_Snow, &ATK_Blizzard, &ATK_Night_Slash, &ATK_Gyro_Ball, },
 		true, true, 2, { }, species::CAT_NORMAL, 50, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
@@ -4239,74 +4238,4 @@ const species *species::previous_evolution() const {
     }
   }
   return nullptr;
-}
-
-bool species::ismega_p() const {
-#define MEGASTR "Mega "
-  if(!name.compare(0, strlen(MEGASTR), MEGASTR)){
-    return true;
-  }
-#undef MEGASTR
-#define PRIMALSTR "Primal "
-  if(!name.compare(0, strlen(PRIMALSTR), PRIMALSTR)){
-    return true;
-  }
-#undef PRIMALSTR
-  return false;
-}
-
-const char *species::regionstr(species::mon_region monregion){
-  switch(monregion){
-    case REGION_ALL: return nullptr;
-    case REGION_EUROPE: return "Europe";
-    case REGION_EASTASIA: return "East Asia";
-    case REGION_AUSTRALIA: return "Australia";
-    case REGION_NORTHAM: return "Eastern Asia";
-    case REGION_SOUTHEASTHEMI: return "Eastern hemisphere south of \\textasciitilde\\ang{26}N";
-    case REGION_SOUTHHEMI: return "Southern hemisphere";
-    case REGION_NORTHHEMI: return "Northern hemisphere";
-    case REGION_EASTHEMI: return "Eastern hemisphere";
-    case REGION_EASTHEMI26: return "Eastern hemisphere south of 26°";
-    case REGION_WESTHEMI: return "Western hemisphere";
-    case REGION_TROPICS: return "Tropic of Cancer—Tropic of Capricorn";
-    case REGION_EAA: return "Europe, Asia, Australia";
-    case REGION_AA: return "Americas, Africa";
-    case REGION_SOUTHASIA: return "South Asia";
-    case REGION_TROPIUS: return "Africa, the Levant, Malta, southern Spain";
-    case REGION_UTC13: return "UTC+13";
-    case REGION_NORTHARCTIC: return "North Arctic";
-    case REGION_EAPAC: return "East Asia, the Pacific";
-    case REGION_EMEAINDIA: return "EMEA, India";
-    case REGION_AMERICAS: return "Americas";
-    case REGION_AMLAND: return "Americas excluding Caribbean islands";
-    case REGION_ISLANDS: return "African, Asian, Pacific, Caribbean islands";
-    case REGION_EGYPTGREECE: return "Egypt, Greece";
-    case REGION_IBERIAN: return "Iberian peninsula";
-    case REGION_FRANCE: return "France";
-    case REGION_MEXICO: return "Mexico";
-    case REGION_UK: return "United Kingdom";
-    case REGION_SEUSA: return "Southeastern United States";
-    case REGION_NY: return "New York";
-    case REGION_HAWAII: return "Hawaii";
-    default: throw std::exception();
-  }
-}
-
-const species *species::base_evolution() const {
-  const auto *root = previous_evolution();
-  while(root){
-    const auto *tmp = root->previous_evolution();
-    if(!tmp){
-      return root;
-    }
-    root = tmp;
-  }
-  return this;
-}
-
-// just find the family root, and then compare that against departures
-// (CAT_BABY is not generally the candy's namesake)
-std::string species::candy_name() const {
-  const auto *s = base_evolution();
-  return s->name;
 }
