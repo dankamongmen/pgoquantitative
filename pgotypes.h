@@ -77,7 +77,7 @@ extern const char* WSNames[WEATHERCOUNT]; // secondary names for weather
 
 extern const int trelations[TYPECOUNT][TYPECOUNT]; // FIXME hide this (currently used by dualtypes.cpp)
 
-static const char* tnames[TYPECOUNT] = {
+static const char* tnames[TYPECOUNT + 1] = {
   "bug",
   "dark",
   "dragon",
@@ -95,7 +95,8 @@ static const char* tnames[TYPECOUNT] = {
   "psychic",
   "rock",
   "steel",
-  "water"
+  "water",
+  "various"
 };
 
 static inline float mapbuff(int bufflevel){
@@ -823,13 +824,14 @@ get_evolutions(const species &s, std::vector<const species*> &vec,
   return vec.size() > 0;
 }
 
-// fill in vec with entire family, starting with s (not necessarily the base
-// of the family!).
+// fill in vec with evolutionary line depth-first starting with s (not
+// necessarily the base of the family!). includes mega evolutions and other
+// form changes, but not siblings, nor their lines.
 void get_family(const species &s, std::vector<const species*> &vec,
                 std::forward_list<species> &store);
 
-// get siblings of s -- root of anything that shares a dex entry with a member
-// of this family, but is not on its evolutionary tree. usually regional forms.
+// get siblings of s -- root of anything in the same family as s, but is not on
+// its evolutionary tree. usually regional forms.
 void get_siblings(const species &s, std::vector<const species *> &sibs);
 
 #define REGION_COUNT 11
@@ -1067,8 +1069,10 @@ fill_stats(stats* s, const species &sp, bool shadow){
 // pass in argv at the start of the pmon spec with argc downadjusted
 static inline int
 lex_pmon(pmon* p, int *argc, char ***argv){
-  if(*argc < 4){
-    std::cerr << "expected 4 arguments, " << *argc << " left" << std::endl;
+  // even though we know we need 4, so long as we have at least one argument,
+  // extract it as the form name so we can provide help for it (attack list)
+  if(*argc == 0){
+    std::cerr << "expected a player definition" << std::endl;
     return -1;
   }
   const char *spstr = **argv;
@@ -1091,6 +1095,10 @@ lex_pmon(pmon* p, int *argc, char ***argv){
       std::cerr << "warning: " << spstr << " does not have a shadow form" << std::endl;
     }
   }
+  if(*argc < 2){
+    std::cerr << "expected 4 arguments, " << *argc << " left" << std::endl;
+    return -1;
+  }
   if(lex_ivlevel((*argv)[1], &p->s, *sp, shadow)){
     std::cerr << "invalid IV@level in " << (*argv)[1] << std::endl;
     return -1;
@@ -1098,8 +1106,15 @@ lex_pmon(pmon* p, int *argc, char ***argv){
   p->fa = species_fast_attack(sp, (*argv)[2]);
   p->ca1 = lex_species_charged_attacks(sp, (*argv)[3], &p->ca2);
   if(!p->fa || !p->ca1){
-    fprintf(stderr, "invalid attacks for %s: '%s' '%s'\n", sp->name.c_str(),
-            (*argv)[2], (*argv)[3]);
+    std::cerr << "invalid attacks for " << sp->name << ": '" << (*argv)[2] << "' '" << (*argv)[3] << "'" << std::endl;
+    std::cerr << "attacks available:" << std::endl;
+    for(const auto *a : sp->attacks){
+      if(fast_attack_p(*a)){
+        std::cout << "f " << a->name << " (" << tnames[a->type] << ")" << std::endl;
+      }else{
+        std::cout << "c " << a->name << " (" << tnames[a->type] << ")" << std::endl;
+      }
+    }
     return -1;
   }
   fill_stats(&p->s, *sp, shadow);

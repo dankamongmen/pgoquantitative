@@ -7,7 +7,11 @@ static void
 usage(const char *argv0){
   std::cerr << "usage: " << argv0 << " pokémonN iv@level fast charged/charged ..." << std::endl;
   std::cerr << " both teams must have the same number of pokémon (not more than 3)" << std::endl;
-  std::cerr << " iv@level can be specified as optN for some cp bound, or max" << std::endl;
+  std::cerr << " iv@level can be specified as:" << std::endl;
+  std::cerr << "  optN for optimal stat product subject to cp bound N" << std::endl;
+  std::cerr << "  A-D-S@HL for attack-defense-stamina at halflevel HL" << std::endl;
+  std::cerr << "  A-D-S@{gl|ul} for attack-defense-stamina at max level for format" << std::endl;
+  std::cerr << "  max for 15-15-15@99" << std::endl;
   exit(EXIT_FAILURE);
 }
 
