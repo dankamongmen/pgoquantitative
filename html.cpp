@@ -1027,6 +1027,14 @@ std::string unique_mechanics(const std::string& name){
 "Upon evolving into Silvally, <a href=\"TypeNull.html\">Type: Null</a> learns <a href=\"../attacks/MultiAttack.html\">Multi-Attack</a>. "
 "Silvally can change into any other monotype using a Memory Disc of that type. "
 "Multi-Attack always matches Silvally's current type. ";
+    }else if(name == "Zacian Crowned Sword"){
+      return
+"Upon Crowning, <a href=\"Zacian.html\">Zacian</a> learns <a href=\"../attacks/BehemothBlade.html\">Behemoth Blade</a>. "
+"This attack cannot be changed so long as Zacian remains Crowned. ";
+    }else if(name == "Zamazenta Crowned Shield"){
+      return
+"Upon Crowning, <a href=\"Zamazenta.html\">Zamazenta</a> learns <a href=\"../attacks/BehemothBash.html\">Behemoth Bash</a>. "
+"This attack cannot be changed so long as Zamazenta remains Crowned. ";
     }
     return "";
 }

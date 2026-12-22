@@ -250,9 +250,7 @@ struct stats {
     apercent(0),
     shadow(false),
     next(nullptr)
-  {
-  }
-
+  { }
 
   void init(const species *S, unsigned Hlevel, unsigned IA, unsigned ID, unsigned IS, bool Shadow){
     s = S;
@@ -293,7 +291,7 @@ struct stats {
 
   // return the minimum number of turns necessary to ko the opponent using the
   // specified fast attack and charged attack (and optional charged attack)
-  unsigned time_to_ko(const stats *opp, const attack *f, const attack *c1, const attack *c2) const;
+  unsigned time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2) const;
 
 };
 

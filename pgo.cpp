@@ -1714,6 +1714,27 @@ unsigned calc_damage(const stats &p, const stats &o, const attack *a,
   return static_cast<unsigned>(floor(d)) + 1;
 }
 
-unsigned stats::time_to_ko(const stats *opp, const attack *f, const attack *c1, const attack *c2) const {
-
+unsigned stats::time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2) const {
+  unsigned turns = 0;
+  int abuff = 0; // attacker attack buff
+  int dbuff = 0; // opponent defense buff
+  auto fdam = calc_damage(*this, opp, f, abuff, dbuff);
+  auto c1dam = calc_damage(*this, opp, c1, abuff, dbuff);
+  unsigned c2dam = 0;
+  if(c2){
+    c2dam = calc_damage(*this, opp, c2, abuff, dbuff);
+  }
+  unsigned energy = 0;
+  auto oc = opp;
+  while(oc.mhp){
+std::cerr << "oc.mhp: " << oc.mhp << " energy: " << energy << std::endl;
+    if(oc.mhp < fdam){
+      oc.mhp = 0;
+    }else{
+      oc.mhp -= fdam;
+    }
+    turns += f->turns;
+    energy += f->energytrain;
+  }
+  return turns;
 }

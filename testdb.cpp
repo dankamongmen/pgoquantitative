@@ -643,6 +643,29 @@ bool test_candy(void) {
   return true;
 }
 
+bool test_time_to_ko(){
+  auto s = lookup_species("Greninja");
+  auto st = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
+  s = lookup_species("Skeledirge");
+  auto opps = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
+  auto t = st->time_to_ko(*opps, &ATK_Incinerate, &ATK_Blast_Burn, &ATK_Shadow_Ball);
+  if(t != 20){
+    std::cerr << "expected 20 turns, got " << t << std::endl;
+    return false;
+  }
+  while(st){
+    auto tmp = st->next;
+    delete st;
+    st = tmp;
+  }
+  while(opps){
+    auto tmp = opps->next;
+    delete opps;
+    opps = tmp;
+  }
+  return true;
+}
+
 bool test_simul(){
   results r;
   pmonstate pm;
@@ -704,6 +727,9 @@ int main(void){
     exit(EXIT_FAILURE);
   }
   if(!test_usable_league()){
+    exit(EXIT_FAILURE);
+  }
+  if(!test_time_to_ko()){
     exit(EXIT_FAILURE);
   }
   if(!test_simul()){
