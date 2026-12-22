@@ -1030,11 +1030,13 @@ std::string unique_mechanics(const std::string& name){
     }else if(name == "Zacian Crowned Sword"){
       return
 "Upon Crowning, <a href=\"Zacian.html\">Zacian</a> learns <a href=\"../attacks/BehemothBlade.html\">Behemoth Blade</a>. "
-"This attack cannot be changed so long as Zacian remains Crowned. ";
+"This attack cannot be changed so long as Zacian remains Crowned. "
+"Though Crowned Zacian cannot D-Max, it can fight in Max Battles. ";
     }else if(name == "Zamazenta Crowned Shield"){
       return
 "Upon Crowning, <a href=\"Zamazenta.html\">Zamazenta</a> learns <a href=\"../attacks/BehemothBash.html\">Behemoth Bash</a>. "
-"This attack cannot be changed so long as Zamazenta remains Crowned. ";
+"This attack cannot be changed so long as Zamazenta remains Crowned. "
+"Though Crowned Zamazenta cannot D-Max, it can fight in Max Battles. ";
     }
     return "";
 }

@@ -180,7 +180,7 @@ all: $(TEAMBUILDER) $(CALCULATOR) \
 	$(MOSTPOWER) $(PDF) $(SIMUL) $(NOSHINY) $(NOSHADOW) \
 	testdb testsimul $(COVERSETS) $(DYNATYPES) $(WEBPAGES) test
 
-$(OUT)/dynas-%.html: $(DYNAS)
+$(OUT)/dynas-%.html: $(DYNAS) $(WEB)/$(CSS)
 	@mkdir -p $(@D)
 	$< $* > $@
 
