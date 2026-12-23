@@ -1771,12 +1771,6 @@ void stats::dfs_time_to_ko(const stats &copp, const attack *f, const attack *c1,
 }
 
 unsigned stats::time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2) const {
-  const std::vector<std::string> elide{ "Chansey", "Blissey", "Aegislash", }; // FIXME get rid of this
-  for(const auto &e : elide){
-    if(opp.s->name == e || s->name == e){
-      return UINT_MAX;
-    }
-  }
   unsigned turns{UINT_MAX};
   dfs_time_to_ko(opp, f, c1, c2, 0, 0, 0, turns, opp.mhp);
   return turns;
