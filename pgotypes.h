@@ -329,7 +329,10 @@ struct stats {
 
   private:
   void dfs_time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2,
-                      int abuff, int energy, unsigned turns, unsigned &minturns) const;
+                      int abuff, int energy, unsigned turns, unsigned &minturns, unsigned hp) const;
+  void handle_time_to_ko(const stats &copp, const attack *f, const attack *c,
+                         int abuff, int energy, unsigned turns,
+                         unsigned &minturns, const attack *cother, unsigned hp) const;
 
 };
 
@@ -1391,6 +1394,9 @@ struct cup {
 
 extern const std::vector<cup> cups;
 
-unsigned fast_attacks_req_3x3(int energy, const attack *a, const attack *ca);
+// determine the number of fast attacks *a* necessary to fire off *ca* or knock
+// out the opponent starting with specified energy and hp.
+unsigned fast_attacks_req_3x3(int energy, const attack *a, const attack *ca,
+                              unsigned hp, unsigned fdam);
 
 #endif

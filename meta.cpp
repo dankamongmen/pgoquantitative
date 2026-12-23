@@ -67,21 +67,19 @@ std::vector<predict> predict_rr(const std::vector<stats> &sols){
   for(const auto &s : sols){
     predict_weapons(predicts, &s);
   }
-  for(auto &p : predicts){
-    for(auto &opp : predicts){
-      // FIXME this runs everything twice
-      auto t1 = predict_ko(p, opp);
-      auto t2 = predict_ko(opp, p);
+  for(auto p = predicts.begin() ; p != predicts.end() ; ++p){
+    for(auto opp = p + 1 ; opp != predicts.end() ; ++opp){
+      auto t1 = predict_ko(*p, *opp);
+      auto t2 = predict_ko(*opp, *p);
       if(t1 < t2){
-        ++p.wins;
+        ++p->wins;
       }else if(t2 < t1){
-        ++opp.wins;
+        ++opp->wins;
       }
     }
   }
   std::sort(predicts.begin(), predicts.end());
 for(auto &p : predicts){
-  p.wins /= 2;
   std::cerr << p.st->s->name << " " << p.f->name << "/" << p.c1->name;
   if(p.c2){
     std::cerr << "/" << p.c2->name;

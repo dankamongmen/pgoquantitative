@@ -1719,61 +1719,54 @@ unsigned calc_damage(const stats &p, const stats &o, const attack *a,
   return static_cast<unsigned>(floor(d)) + 1;
 }
 
+void stats::handle_time_to_ko(const stats &copp, const attack *f, const attack *c,
+                              int abuff, int energy, unsigned turns,
+                              unsigned &minturns, const attack *cother,
+                              unsigned hp) const {
+  auto fdam = calc_damage(*this, copp, f, abuff, 0);
+  unsigned fas = fast_attacks_req_3x3(energy, f, c, hp, fdam);
+  turns += f->turns * fas;
+  if(fas * fdam > hp){
+    hp = 0;
+  }else{
+    hp -= fas * fdam;
+  }
+  energy += fas * f->energytrain;
+  if(hp){
+    auto cdam = calc_damage(*this, copp, c, abuff, 0);
+    if(cdam > hp){
+      cdam = hp;
+    }
+    hp -= cdam;
+    ++turns;
+    energy += c->energytrain;
+  }
+  if(hp == 0){
+    if(turns < minturns){
+      minturns = turns;
+    }
+  }else{
+    if(c->chance_user_attack){ // FIXME handle fractions correctly
+      abuff += c->user_attack;
+      if(abuff > MAXCHARGEDBUFF){
+        abuff = MAXCHARGEDBUFF;
+      }else if(abuff < -MAXCHARGEDBUFF){
+        abuff = -MAXCHARGEDBUFF;
+      }
+    }
+    dfs_time_to_ko(copp, f, c, cother, abuff, energy, turns, minturns, hp);
+  }
+}
+
 void stats::dfs_time_to_ko(const stats &copp, const attack *f, const attack *c1, const attack *c2,
-                           int abuff, int energy, unsigned turns, unsigned &minturns) const {
-  auto opp = copp;
-  while(opp.mhp){
-    if(turns > minturns){
-      return;
-    }
-    bool didcharge{};
-    if(energy >= -c1->energytrain){
-      auto oc = opp;
-      auto c1dam = calc_damage(*this, oc, c1, abuff, 0);
-      if(oc.mhp <= c1dam){
-        if(turns + 1 < minturns){
-          minturns = turns + 1;
-        }
-        return;
-      }
-      oc.mhp -= c1dam;
-      if(c1->chance_user_attack){ // FIXME handle fractions correctly
-        abuff += c1->user_attack;
-      }
-      dfs_time_to_ko(oc, f, c1, c2, abuff, energy + c1->energytrain, turns + 1, minturns);
-      didcharge = true;
-    }
-    if(c2 && energy >= -c2->energytrain){
-      auto oc = opp;
-      unsigned c2dam = calc_damage(*this, oc, c2, abuff, 0);
-      if(oc.mhp <= c2dam){
-        if(turns + 1 < minturns){
-          minturns = turns + 1;
-        }
-        return;
-      }
-      oc.mhp -= c2dam;
-      if(c2->chance_user_attack){ // FIXME handle fractions correctly
-        abuff += c2->user_attack;
-      }
-      dfs_time_to_ko(oc, f, c1, c2, abuff, energy + c2->energytrain, turns + 1, minturns);
-      didcharge = true;
-    }
-    if(didcharge){
-      return;
-    }
-    auto fdam = calc_damage(*this, opp, f, abuff, 0);
-    if(opp.mhp < fdam){
-      opp.mhp = 0;
-      if(turns + f->turns < minturns){
-        minturns = turns + f->turns;
-      }
-      return;
-    }else{
-      opp.mhp -= fdam;
-    }
-    turns += f->turns;
-    energy += f->energytrain;
+                           int abuff, int energy, unsigned turns, unsigned &minturns, unsigned hp) const {
+  if(turns > minturns){
+    return;
+  }
+  assert(c1);
+  handle_time_to_ko(copp, f, c1, abuff, energy, turns, minturns, c2, hp);
+  if(c2){
+    handle_time_to_ko(copp, f, c2, abuff, energy, turns, minturns, c1, hp);
   }
 }
 
@@ -1785,7 +1778,7 @@ unsigned stats::time_to_ko(const stats &opp, const attack *f, const attack *c1, 
     }
   }
   unsigned turns{UINT_MAX};
-  dfs_time_to_ko(opp, f, c1, c2, 0, 0, 0, turns);
+  dfs_time_to_ko(opp, f, c1, c2, 0, 0, 0, turns, opp.mhp);
   return turns;
 }
 
@@ -1849,7 +1842,7 @@ const std::vector<cup> cups{
     { TYPE_DARK, TYPE_FIGHTING, TYPE_PSYCHIC, }, {}, {}, {}, { species::CAT_MEGA, }, },
 };
 
-unsigned fast_attacks_req_3x3(int energy, const attack *a, const attack *ca){
+unsigned fast_attacks_req_3x3(int energy, const attack *a, const attack *ca, unsigned hp, unsigned fdam){
   int req = -ca->energytrain - energy;
   if(req < 0){
     req = 0;
@@ -1859,5 +1852,8 @@ unsigned fast_attacks_req_3x3(int energy, const attack *a, const attack *ca){
     ++n;
   }
   assert(n * a->energytrain >= req);
+  while(n > 1 && fdam * (n - 1) >= hp){
+    --n;
+  }
   return n;
 }
