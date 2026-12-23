@@ -1714,27 +1714,57 @@ unsigned calc_damage(const stats &p, const stats &o, const attack *a,
   return static_cast<unsigned>(floor(d)) + 1;
 }
 
-unsigned stats::time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2) const {
-  unsigned turns = 0;
-  int abuff = 0; // attacker attack buff
-  int dbuff = 0; // opponent defense buff
-  auto fdam = calc_damage(*this, opp, f, abuff, dbuff);
-  auto c1dam = calc_damage(*this, opp, c1, abuff, dbuff);
-  unsigned c2dam = 0;
-  if(c2){
-    c2dam = calc_damage(*this, opp, c2, abuff, dbuff);
+unsigned stats::dfs_time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2,
+                               int abuff, int dbuff, int energy, unsigned turns) const {
+  if(opp.mhp == 0){
+    return turns;
   }
-  unsigned energy = 0;
-  auto oc = opp;
-  while(oc.mhp){
-std::cerr << "oc.mhp: " << oc.mhp << " energy: " << energy << std::endl;
-    if(oc.mhp < fdam){
-      oc.mhp = 0;
-    }else{
-      oc.mhp -= fdam;
+  unsigned u = UINT_MAX;
+  // FIXME need to handle buffs/debuffs
+  if(energy >= -c1->energytrain){
+    auto oc = opp;
+    auto c1dam = calc_damage(*this, oc, c1, abuff, dbuff);
+    if(oc.mhp <= c1dam){
+      return turns + 1;
     }
-    turns += f->turns;
-    energy += f->energytrain;
+    oc.mhp -= c1dam;
+    u = dfs_time_to_ko(oc, f, c1, c2, abuff, dbuff, energy + c1->energytrain, turns + 1);
   }
-  return turns;
+  if(c2 && energy >= -c2->energytrain){
+    auto oc = opp;
+    unsigned c2dam = calc_damage(*this, oc, c2, abuff, dbuff);
+    if(oc.mhp <= c2dam){
+      return turns + 1;
+    }
+    oc.mhp -= c2dam;
+    auto u2 = dfs_time_to_ko(oc, f, c1, c2, abuff, dbuff, energy + c2->energytrain, turns + 1);
+    if(u2 < u){
+      u = u2;
+    }
+  }
+  if(u < UINT_MAX){
+    return u;
+  }
+  auto fdam = calc_damage(*this, opp, f, abuff, dbuff);
+  auto oc = opp;
+  if(oc.mhp < fdam){
+    oc.mhp = 0;
+    auto uf = f->turns;
+    if(uf < u){
+      u = uf;
+    }
+  }else{
+    oc.mhp -= fdam;
+  }
+  turns += f->turns;
+  energy += f->energytrain;
+  return dfs_time_to_ko(oc, f, c1, c2, abuff, dbuff, energy, turns);
+}
+
+unsigned stats::time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2) const {
+  return dfs_time_to_ko(opp, f, c1, c2, 0, 0, 0, 0);
+}
+
+float species::type_effectiveness(const attack *a) const {
+  return ::type_effectiveness(a->type, t1, t2);
 }

@@ -643,25 +643,46 @@ bool test_candy(void) {
   return true;
 }
 
+struct kotest {
+  struct {
+    const std::string n;
+    const attack *f;
+    const attack *c1;
+    const attack *c2;
+    unsigned turns;
+  } p1, p2;
+};
+
 bool test_time_to_ko(){
-  auto s = lookup_species("Greninja");
-  auto st = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
-  s = lookup_species("Skeledirge");
-  auto opps = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
-  auto t = st->time_to_ko(*opps, &ATK_Incinerate, &ATK_Blast_Burn, &ATK_Shadow_Ball);
-  if(t != 20){
-    std::cerr << "expected 20 turns, got " << t << std::endl;
-    //return false; FIXME
-  }
-  while(st){
-    auto tmp = st->next;
-    delete st;
-    st = tmp;
-  }
-  while(opps){
-    auto tmp = opps->next;
-    delete opps;
-    opps = tmp;
+  const std::vector<kotest> tests{
+    { { "Greninja", &ATK_Water_Shuriken, &ATK_Hydro_Cannon, &ATK_Brutal_Swing, 10, },
+      { "Skeledirge", &ATK_Incinerate, &ATK_Blast_Burn, &ATK_Shadow_Ball, 26, } },
+  };
+  for(const auto &t : tests){
+    auto s = lookup_species(t.p1.n);
+    auto st = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
+    s = lookup_species(t.p2.n);
+    auto opps = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
+    auto ti = st->time_to_ko(*opps, t.p1.f, t.p1.c1, t.p1.c2);
+    if(ti != t.p1.turns){
+      std::cerr << "expected " << t.p1.turns << " turns, got " << ti << std::endl;
+      return false;
+    }
+    ti = opps->time_to_ko(*st, t.p2.f, t.p2.c1, t.p2.c2);
+    if(ti != t.p2.turns){
+      std::cerr << "expected " << t.p2.turns << " turns, got " << ti << std::endl;
+      return false;
+    }
+    while(st){
+      auto tmp = st->next;
+      delete st;
+      st = tmp;
+    }
+    while(opps){
+      auto tmp = opps->next;
+      delete opps;
+      opps = tmp;
+    }
   }
   return true;
 }

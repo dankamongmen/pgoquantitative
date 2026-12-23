@@ -99,6 +99,40 @@ static const char* tnames[TYPECOUNT + 1] = {
   "various"
 };
 
+int type_relation(pgo_types_e atype, pgo_types_e ttype);
+
+// ranges from -3 to 2, inclusive
+inline int typing_relation(pgo_types_e atype, pgo_types_e ttype1, pgo_types_e ttype2){
+  int r1 = type_relation(atype, ttype1);
+  if(ttype2 == ttype1 || ttype2 == TYPECOUNT){
+    return r1;
+  }
+  int r2 = type_relation(atype, ttype2);
+  return r1 + r2;
+}
+
+// the range of possible type effect is [ -3 .. 2 ]
+constexpr int TEFFECT_MIN = -3;
+constexpr int TEFFECT_MAX = 2;
+constexpr int TEFFECTRANGE = TEFFECT_MAX - TEFFECT_MIN + 1;
+
+inline float type_effectiveness_mult(int te){
+  if(te < TEFFECT_MIN || te > TEFFECT_MAX){
+    throw std::invalid_argument("bad type effectiveness");
+  }
+  // the first four numbers can be represented without error in a 32-bit
+  // IEEE754 float, but 1.6 and 2.56 cannot be represented without error in
+  // either 32 or 64 bit floats, sadly... all values are just 8/5 ^ t_eff
+  constexpr float pow16[TEFFECTRANGE] = { 0.244140625, 0.390625, 0.625, 1, 1.6, 2.56 };
+  return pow16[te - TEFFECT_MIN];
+}
+
+// calculate type relation of at on dt0 + dt1
+static inline float
+type_effectiveness(pgo_types_e at, pgo_types_e dt0, pgo_types_e dt1){
+  return type_effectiveness_mult(typing_relation(at, dt0, dt1));
+}
+
 static inline float mapbuff(int bufflevel){
   static const float buffmap[9] = { 4.0 / 8, 4.0 / 7, 4.0 / 6, 4.0 / 5,
                                     1,
@@ -292,6 +326,10 @@ struct stats {
   // return the minimum number of turns necessary to ko the opponent using the
   // specified fast attack and charged attack (and optional charged attack)
   unsigned time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2) const;
+
+  private:
+  unsigned dfs_time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2,
+                          int abuff, int dbuff, int energy, unsigned turns) const;
 
 };
 

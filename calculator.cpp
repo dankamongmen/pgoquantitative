@@ -282,9 +282,15 @@ int main(int argc, const char **argv){
   if(argc == 2){
     // we were only given a species name. print summary tables for each
     // statistic at the 1500 and 2500 bounds.
-    summarize(s, GLCPCAP, 0);
-    summarize(s, ULCPCAP, 0);
-    summarize(s, 0, 0);
+    if(usable_in_gl(s)){
+      summarize(s, GLCPCAP, 0);
+    }
+    if(usable_in_ul(s)){
+      summarize(s, ULCPCAP, 0);
+    }
+    if(usable_in_ml(s)){
+      summarize(s, 0, 0);
+    }
     return EXIT_SUCCESS;
   }else if(argc == 3){
     // extract the iv or cp
