@@ -210,9 +210,13 @@ summarize_fxn(const species *s, int cpceil, int cpfloor, const char *str,
     summarize_stat(st);
   }
   std::cout << "..." << std::endl;
+  // FIXME doesn't work when some IVs cant be had, e.g. eternatus
+  // (hlevel will be 0)
   for(int i = 0 ; i < items ; ++i){
     const stats &st = opts[items - i - 1];
-    summarize_stat(st);
+    if(st.hlevel){
+      summarize_stat(st);
+    }
   }
   std::cout << std::endl;
   delete[] opts;
@@ -282,13 +286,13 @@ int main(int argc, const char **argv){
   if(argc == 2){
     // we were only given a species name. print summary tables for each
     // statistic at the 1500 and 2500 bounds.
-    if(usable_in_gl(s)){
+    if(usable_in_gl(*s)){
       summarize(s, GLCPCAP, 0);
     }
-    if(usable_in_ul(s)){
+    if(usable_in_ul(*s)){
       summarize(s, ULCPCAP, 0);
     }
-    if(usable_in_ml(s)){
+    if(usable_in_ml(*s)){
       summarize(s, 0, 0);
     }
     return EXIT_SUCCESS;

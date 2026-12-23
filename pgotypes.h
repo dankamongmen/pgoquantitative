@@ -333,8 +333,7 @@ struct stats {
 
 };
 
-static inline void
-summarize_stat(const stats &st){
+inline void summarize_stat(const stats &st){
   std::cout << st.geommean << " " << st.average << " ";
   std::cout << st.cp;
   std::cout << " " << st.effa << " " << st.effd << " " << st.mhp << " ";
