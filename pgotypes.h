@@ -1369,4 +1369,26 @@ std::string candy_name(const std::string &form);
 unsigned calc_damage(const stats &p, const stats &o, const attack *a,
                      int abuff, int dbuff);
 
+// definition of a GBL format, often called a "Cup".
+// priority is:
+//  outforms
+//  informs
+//  outcats
+//  outtypes
+//  intypes
+// but it doesn't make sense to have overlap between in and out of a given type.
+struct cup {
+  const char *name;
+  const char *longname;
+  unsigned cpbound;
+  bool (*usable_pred)(const species &); // bool on cp measurement
+  std::vector<pgo_types_e> intypes;  // if empty, interpreted as all types
+  std::vector<pgo_types_e> outtypes;
+  std::vector<std::string> informs;
+  std::vector<std::string> outforms;
+  std::vector<species::species_cat> outcats; // most will have CAT_MEGA set
+};
+
+extern const std::vector<cup> cups;
+
 #endif

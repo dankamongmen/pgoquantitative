@@ -1,79 +1,96 @@
 #include "html.h"
 
-// definition of a GBL format, often called a "Cup".
-// priority is:
-//  outforms
-//  informs
-//  outcats
-//  outtypes
-//  intypes
-// but it doesn't make sense to have overlap between in and out of a given type.
-struct cup {
-  const char *name;
-  const char *longname;
-  unsigned cpbound;
-  std::vector<pgo_types_e> intypes;  // if empty, interpreted as all types
-  std::vector<pgo_types_e> outtypes;
-  std::vector<std::string> informs;
-  std::vector<std::string> outforms;
-  std::vector<species::species_cat> outcats; // most will have CAT_MEGA set
+// prediction results
+struct predict {
+  const stats *st;
+  const attack *f, *c1, *c2;
+  int wins;
+
+  predict(const stats *St, const attack *F, const attack *C1, const attack *C2) :
+    st(St),
+    f(F),
+    c1(C1),
+    c2(C2),
+    wins(0)
+  { }
+
+  predict(const stats *St) :
+    predict(St, nullptr, nullptr, nullptr)
+  {}
+
+  bool operator<(const predict &o){
+    return wins < o.wins;
+  }
+
 };
 
-const std::vector<cup> cups{
-  { "ogl", "Open Great League",
-    GLCPCAP, {}, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "oul", "Open Ultra League",
-    ULCPCAP, {}, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "oml", "Open Master League",
-    0, {}, {}, { }, {}, { species::CAT_MEGA, }, },
-  { "megagl", "Mega Great League",
-    GLCPCAP, {}, {}, {}, {}, {}, },
-  { "megaul", "Mega Ultra League",
-    ULCPCAP, {}, {}, {}, {}, {}, },
-  { "megaml", "Mega Master League",
-    0, {}, {}, { }, {}, {}, },
-  { "premierml", "Master League Premier", 0, {}, {}, { }, {},
-    { species::CAT_LEGENDARY, species::CAT_MYTHICAL, species::CAT_ULTRABEAST, species::CAT_CROWNED, species::CAT_FUSION, }, },
-  { "electric", "Electric Cup", 1500,
-    { TYPE_ELECTRIC, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "fighting", "Fighting Cup", 1500,
-    { TYPE_FIGHTING, }, { TYPE_FLYING, TYPE_GHOST, TYPE_PSYCHIC, }, {}, {}, { species::CAT_MEGA, }, },
-  { "flying", "Flying Cup", 1500,
-    { TYPE_FLYING, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "psychic", "Psychic Cup", 1500,
-    { TYPE_PSYCHIC, }, {}, {}, { "Mew", }, { species::CAT_MEGA, }, },
-  { "color", "Color Cup", 1500,
-    { TYPE_ELECTRIC, TYPE_FIRE, TYPE_GRASS, TYPE_WATER, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "megacolor", "Mega Color Cup", 1500,
-    { TYPE_ELECTRIC, TYPE_FIRE, TYPE_GRASS, TYPE_WATER, }, {}, {}, {}, {}, },
-  { "fantasy", "Fantasy Cup", 1500,
-    { TYPE_DRAGON, TYPE_FAIRY, TYPE_STEEL, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "fossil", "Fossil Cup", 1500,
-    { TYPE_ROCK, TYPE_STEEL, TYPE_WATER, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "halloween", "Halloween Cup", 1500,
-    { TYPE_BUG, TYPE_DARK, TYPE_FAIRY, TYPE_GHOST, TYPE_POISON, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "megaween", "Mega Halloween Cup", 1500,
-    { TYPE_BUG, TYPE_DARK, TYPE_FAIRY, TYPE_GHOST, TYPE_POISON, }, {}, {}, {}, {}, },
-  { "holiday", "Holiday Cup", 1500,
-    { TYPE_ELECTRIC, TYPE_FLYING, TYPE_GHOST, TYPE_GRASS, TYPE_ICE, TYPE_NORMAL, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "jungle", "Jungle Cup", 1500,
-    { TYPE_BUG, TYPE_DARK, TYPE_ELECTRIC, TYPE_FLYING, TYPE_GRASS, TYPE_GROUND, TYPE_NORMAL, TYPE_POISON, },
-    {}, {}, {}, { species::CAT_MEGA, }, },
-  { "mountain", "Mountain Cup", 1500,
-    { TYPE_GROUND, TYPE_ICE, TYPE_ROCK, TYPE_STEEL, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "scroll", "Scroll Cup", 1500,
-    { TYPE_DARK, TYPE_FIGHTING, TYPE_WATER, }, {}, {}, { "Primarina", }, { species::CAT_MEGA, }, },
-  { "spring", "Spring Cup", 1500,
-    { TYPE_FAIRY, TYPE_GRASS, TYPE_WATER, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "summer", "Summer Cup", 1500,
-    { TYPE_BUG, TYPE_ELECTRIC, TYPE_FIRE, TYPE_GRASS, TYPE_NORMAL, TYPE_WATER, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "sunshine", "Sunshine Cup", 1500,
-    { TYPE_FIRE, TYPE_GRASS, TYPE_GROUND, TYPE_NORMAL, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "weather", "Weather Cup", 1500,
-    { TYPE_FIRE, TYPE_ICE, TYPE_ROCK, TYPE_WATER, }, {}, {}, {}, { species::CAT_MEGA, }, },
-  { "willpower", "Willpower Cup", 1500,
-    { TYPE_DARK, TYPE_FIGHTING, TYPE_PSYCHIC, }, {}, {}, {}, { species::CAT_MEGA, }, },
-};
+int predict_ko(const predict &p, const predict &opp){
+  return p.st->time_to_ko(*opp.st, p.f, p.c1, p.c2);
+}
+
+void predict_weapons(std::vector<predict> &predicts, const stats *s){
+  for(const attack *a : s->s->attacks){
+    if(a->type == TYPECOUNT){
+      continue;
+    }
+    if(!fast_attack_p(*a)){
+      continue;
+    }
+    // each time we add a c1+c2, we null out c1. if it's nullptr at the end of the
+    // loop, we needn't add a singleton. otherwise, we do.
+    const attack *foundc1{};
+    for(auto c1 = s->s->attacks.begin() ; c1 != s->s->attacks.end() ; ++c1){
+      if(!charged_attack_p(**c1) || (*c1)->type == TYPECOUNT){
+        continue;
+      }
+      foundc1 = *c1;
+      for(auto c2 = c1 ; c2 != s->s->attacks.end() ; ++c2){
+        if(c2 == c1){
+          continue;
+        }
+        if(charged_attack_p(**c2) && (*c2)->type != TYPECOUNT){
+          predicts.emplace_back(s, a, *c1, *c2);
+          foundc1 = nullptr;
+        }
+      }
+    }
+    if(foundc1){
+      predicts.emplace_back(s, a, foundc1, nullptr);
+    }
+  }
+}
+
+// first-order prediction: who can knock the other out in fewer turns?
+// have everyone play everyone, total up wins
+std::vector<predict> predict_rr(const std::vector<stats> &sols){
+  std::vector<predict> predicts;
+  for(const auto &s : sols){
+    predict_weapons(predicts, &s);
+  }
+  for(auto &p : predicts){
+    for(auto &opp : predicts){
+      // FIXME this runs everything twice
+      auto t1 = predict_ko(p, opp);
+      auto t2 = predict_ko(opp, p);
+      if(t1 < t2){
+        ++p.wins;
+      }else if(t2 < t1){
+        ++opp.wins;
+      }
+    }
+  }
+  std::sort(predicts.begin(), predicts.end());
+for(auto &p : predicts){
+  p.wins /= 2;
+  std::cerr << p.st->s->name << " " << p.f->name << "/" << p.c1->name;
+  if(p.c2){
+    std::cerr << "/" << p.c2->name;
+  }
+  std::cerr << ": " << p.wins << std::endl;
+}
+std::cerr << "total: " << predicts.size() << std::endl;
+  return predicts;
+}
 
 [[noreturn]] void usage(const char *argv0){
   std::cerr << "usage: " << argv0 << " format" << std::endl;
@@ -287,10 +304,7 @@ int write_format(std::ostream &fp, const cup &c){
     return -1;
   }
   std::vector<species> pop;
-  bool (*usable_pred)(const species &) = c.cpbound == 0 ? usable_in_ml :
-    c.cpbound == ULCPCAP ? usable_in_ul :
-    c.cpbound == GLCPCAP ? usable_in_gl : nullptr;
-  generate_population(intypes, outtypes, informs, outforms, c.outcats, usable_pred, pop);
+  generate_population(intypes, outtypes, informs, outforms, c.outcats, c.usable_pred, pop);
   std::vector<stats> sols;
   if(generate_optstats(c.cpbound, pop, sols)){
     return -1;
@@ -312,6 +326,8 @@ int write_format(std::ostream &fp, const cup &c){
   write_saras(fp, pop, typings);
   write_rankings(fp);
   write_footer(fp, false);
+
+  predict_rr(sols);
   return 0;
 }
 
