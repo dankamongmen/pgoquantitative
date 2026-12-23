@@ -36,9 +36,9 @@ void predict_weapons(std::vector<predict> &predicts, const stats *s){
     if(!fast_attack_p(*a)){
       continue;
     }
-    // each time we add a c1+c2, we null out c1. if it's nullptr at the end of the
-    // loop, we needn't add a singleton. otherwise, we do.
+    // if we ever have two attacks, we never need a singleton option
     const attack *foundc1{};
+    bool everfound{};
     for(auto c1 = s->s->attacks.begin() ; c1 != s->s->attacks.end() ; ++c1){
       if(!charged_attack_p(**c1) || (*c1)->type == TYPECOUNT){
         continue;
@@ -50,11 +50,11 @@ void predict_weapons(std::vector<predict> &predicts, const stats *s){
         }
         if(charged_attack_p(**c2) && (*c2)->type != TYPECOUNT){
           predicts.emplace_back(s, a, *c1, *c2);
-          foundc1 = nullptr;
+          everfound = true;
         }
       }
     }
-    if(foundc1){
+    if(!everfound){
       predicts.emplace_back(s, a, foundc1, nullptr);
     }
   }

@@ -215,7 +215,7 @@ write_atk_Nx1(std::ostream &fp, const attack &a){
   fp << " EPT).";
   if(a.type != TYPECOUNT){ // hidden power strikes again
     fp << " It is boosted by ";
-    html_weather(fp, a.type, TYPECOUNT, true);
+    html_weather(fp, a.type, TYPECOUNT);
     fp << " weather.";
   }
   fp << "</div><br/>";
@@ -268,7 +268,7 @@ write_atk_max(std::ostream &fp, const std::string &name, const unsigned *power, 
   fp << "<p class=\"atktext\">";
   fp << " " << name << " is boosted by ";
   if(type != TYPECOUNT){
-    html_weather(fp, type, TYPECOUNT, true);
+    html_weather(fp, type, TYPECOUNT);
   }else{
     fp << "various"; // hidden power strikes again
   }

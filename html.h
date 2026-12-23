@@ -137,8 +137,8 @@ void write_navbar_selectopts(std::ostream &fp);
 void write_footer(std::ostream &fp, int pdir = 0);
 void write_footer_and_close(std::ofstream &fp, int pdir = 0);
 
-void html_weather(std::ostream &fp, pgo_weather_t w, bool pdir = false);
-void html_weather(std::ostream &fp, pgo_types_e t1, pgo_types_e t2, bool pdir = false);
+void html_weather(std::ostream &fp, pgo_weather_t w);
+void html_weather(std::ostream &fp, pgo_types_e t1, pgo_types_e t2);
 
 extern const std::string css[];
 extern const std::string reversecss[];

@@ -635,7 +635,7 @@ write_stats(std::ostream &fp, const species &s){
   fp << "Stamina: " << s.sta << "<br/>";
   fp << "Max CP: " << s.maxcp() << "<br/>";
   fp << "Boosted: ";
-  html_weather(fp, s.t1, s.t2, true);
+  html_weather(fp, s.t1, s.t2);
   fp << "<br/>";
   fp << "Attack<sup>2</sup> / Bulk: " << (pow(s.atk, 2) / (s.def * s.sta)) << "<br/>";
   fp << "Catch reward: " << s.stardust_reward() << " SD<br/>";

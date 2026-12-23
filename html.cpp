@@ -82,7 +82,7 @@ void html_wname(std::ostream &fp, const std::string &wname, bool pdir){
   fp << "-icon.png\" class=\"icon\" alt=\"" << wname << "\"/>";
 }
 
-void html_weather(std::ostream &fp, pgo_weather_t w, bool pdir){
+void html_weather(std::ostream &fp, pgo_weather_t w){
   /*
   html_wname(fp, WNames[w], pdir);
   if(WSNames[w]){
@@ -97,16 +97,16 @@ void html_weather(std::ostream &fp, pgo_weather_t w, bool pdir){
   }
 }
 
-void html_weather(std::ostream &fp, pgo_types_e t1, pgo_types_e t2, bool pdir){
+void html_weather(std::ostream &fp, pgo_types_e t1, pgo_types_e t2){
   pgo_weather_t w1, w2;
   if(t2 == TYPECOUNT){
     t2 = t1;
   }
   typing_weather_boosts(t1, t2, w1, w2);
-  html_weather(fp, w1, pdir);
+  html_weather(fp, w1);
   if(w2 != w1){
     fp << " and ";
-    html_weather(fp, w2, pdir);
+    html_weather(fp, w2);
   }
 }
 
@@ -751,9 +751,8 @@ constexpr unsigned MAXMETERSIZE = 100;
 // dsub, which might exceed the actual hit points available. dsuf might be
 // zero. dinf is always positive. for now, we assume level 50 and perfect IVs
 // on both sides.
-static unsigned
-max_tank_calc(const stats &sa, const species &sb, const attack *fa,
-              const attack *ca, double &dinf){
+unsigned max_tank_calc(const stats &sa, const species &sb, const attack *fa,
+                       const attack *ca, double &dinf){
   auto mhp = max_battle_mhp(sb);
   unsigned turns = 0;
   unsigned used = 0;  // slots built up
@@ -785,8 +784,7 @@ max_tank_calc(const stats &sa, const species &sb, const attack *fa,
   return turns;
 }
 
-static unsigned
-max_tank_calc_noca(const stats &sa, const species &sb, const attack *fa, double &dinf){
+unsigned max_tank_calc_noca(const stats &sa, const species &sb, const attack *fa, double &dinf){
   dinf = 0;
   unsigned mhp;
   if(sb.dmax != UINT_MAX){
@@ -809,10 +807,9 @@ max_tank_calc_noca(const stats &sa, const species &sb, const attack *fa, double 
 }
 
 // build up candidates for species sa attacking species sb as tank in max battle
-static void
-max_tank_counters_species(const species &sa, const species &sb,
-                          std::vector<maxtankcandidate>& cands,
-                          bool useca){
+void max_tank_counters_species(const species &sa, const species &sb,
+                               std::vector<maxtankcandidate>& cands,
+                               bool useca){
   stats st{&sa, MAX_HALFLEVEL_BASIC, MAXIVELEM, MAXIVELEM, MAXIVELEM, false};
   if(!has_max_attack(sa)){
     return;

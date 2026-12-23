@@ -328,8 +328,8 @@ struct stats {
   unsigned time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2) const;
 
   private:
-  unsigned dfs_time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2,
-                          int abuff, int dbuff, int energy, unsigned turns) const;
+  void dfs_time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2,
+                      int abuff, int energy, unsigned turns, unsigned &minturns) const;
 
 };
 
@@ -1390,5 +1390,7 @@ struct cup {
 };
 
 extern const std::vector<cup> cups;
+
+unsigned fast_attacks_req_3x3(int energy, const attack *a, const attack *ca);
 
 #endif

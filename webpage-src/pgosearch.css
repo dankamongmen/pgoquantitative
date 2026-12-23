@@ -161,6 +161,8 @@ table.nofoo tr>:nth-child(2) { /* form */
 #leaguestats { /* league summaries, *not* mon pages */
   background-color: #ddd;
   margin: 0 auto 2em auto;
+  border-radius: 2em;
+  padding: 0 2em 0 2em;
 }
 
 #leaguestats tr>:nth-child(n+2) { /* stats */

@@ -2,20 +2,6 @@
 #include <algorithm>
 #include <unistd.h>
 
-static unsigned
-fast_attacks_req(int energy, const attack *a, const attack *ca){
-  int req = -ca->energytrain - energy;
-  if(req < 0){
-    req = 0;
-  }
-  int n = req / a->energytrain;
-  if(n * a->energytrain < req){
-    ++n;
-  }
-  assert(n * a->energytrain >= req);
-  return n;
-}
-
 static int
 open_sim_output(const attack *fa, const attack *c1, const attack *c2,
                 const attack *c3, std::ofstream &fout, std::string &fname){
@@ -56,13 +42,13 @@ dump_sim(std::ostream &fp, const attack *fa, const std::vector<int> &mods,
     }
     fp << " ]" << std::endl;
     // from each node, we need one or two/three edges.
-    auto fn1 = fast_attacks_req(i, fa, c1);
+    auto fn1 = fast_attacks_req_3x3(i, fa, c1);
     int mod1 = i + fn1 * fa->energytrain + c1->energytrain;
     if(c2){
-      auto fn2 = fast_attacks_req(i, fa, c2);
+      auto fn2 = fast_attacks_req_3x3(i, fa, c2);
       int mod2 = i + fn2 * fa->energytrain + c2->energytrain;
       if(c3){
-        auto fn3 = fast_attacks_req(i, fa, c3);
+        auto fn3 = fast_attacks_req_3x3(i, fa, c3);
         int mod3 = i + fn3 * fa->energytrain + c3->energytrain;
         if(mod1 != mod2 || fn1 != fn2 || mod1 != mod3 || fn1 != fn3){
           fp << "node" << i << " -> node" << mod1 << " [ color=\"";
@@ -107,7 +93,7 @@ sim_pacing(std::vector<int> &mods, const attack *a, const attack *c1,
            const attack *c2, const attack *c3){
   const int incoming = mods.back();
   int energy = incoming;
-  auto cf = fast_attacks_req(energy, a, c1);
+  auto cf = fast_attacks_req_3x3(energy, a, c1);
   energy += cf * a->energytrain;
   energy += c1->energytrain;
   if(!std::ranges::contains(mods, energy)){
@@ -116,7 +102,7 @@ sim_pacing(std::vector<int> &mods, const attack *a, const attack *c1,
   }
   if(c2){
     energy = incoming;
-    cf = fast_attacks_req(energy, a, c2);
+    cf = fast_attacks_req_3x3(energy, a, c2);
     energy += cf * a->energytrain;
     energy += c2->energytrain;
     if(!std::ranges::contains(mods, energy)){
@@ -125,7 +111,7 @@ sim_pacing(std::vector<int> &mods, const attack *a, const attack *c1,
     }
     if(c3){
       energy = incoming;
-      cf = fast_attacks_req(energy, a, c3);
+      cf = fast_attacks_req_3x3(energy, a, c3);
       energy += cf * a->energytrain;
       energy += c3->energytrain;
       if(!std::ranges::contains(mods, energy)){

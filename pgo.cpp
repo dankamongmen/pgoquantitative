@@ -1711,58 +1711,82 @@ unsigned calc_damage(const stats &p, const stats &o, const attack *a,
   d /= p.shadow ? 5 : 1; // second half of shadow multipliers
   d /= o.shadow ? 5 : 1;
   d /= 20; // second half of the 0.65 multiplier
+  // aegislash fast moves do no damage while in shield form
+  // (this doesn't discriminate between shield and sword FIXME)
+  if(fast_attack_p(*a) && p.s->name == "Aegislash"){
+    d = 0;
+  }
   return static_cast<unsigned>(floor(d)) + 1;
 }
 
-unsigned stats::dfs_time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2,
-                               int abuff, int dbuff, int energy, unsigned turns) const {
-  if(opp.mhp == 0){
-    return turns;
-  }
-  unsigned u = UINT_MAX;
-  // FIXME need to handle buffs/debuffs
-  if(energy >= -c1->energytrain){
-    auto oc = opp;
-    auto c1dam = calc_damage(*this, oc, c1, abuff, dbuff);
-    if(oc.mhp <= c1dam){
-      return turns + 1;
+void stats::dfs_time_to_ko(const stats &copp, const attack *f, const attack *c1, const attack *c2,
+                           int abuff, int energy, unsigned turns, unsigned &minturns) const {
+  auto opp = copp;
+  while(opp.mhp){
+    if(turns > minturns){
+      return;
     }
-    oc.mhp -= c1dam;
-    u = dfs_time_to_ko(oc, f, c1, c2, abuff, dbuff, energy + c1->energytrain, turns + 1);
-  }
-  if(c2 && energy >= -c2->energytrain){
-    auto oc = opp;
-    unsigned c2dam = calc_damage(*this, oc, c2, abuff, dbuff);
-    if(oc.mhp <= c2dam){
-      return turns + 1;
+    bool didcharge{};
+    if(energy >= -c1->energytrain){
+      auto oc = opp;
+      auto c1dam = calc_damage(*this, oc, c1, abuff, 0);
+      if(oc.mhp <= c1dam){
+        if(turns + 1 < minturns){
+          minturns = turns + 1;
+        }
+        return;
+      }
+      oc.mhp -= c1dam;
+      if(c1->chance_user_attack){ // FIXME handle fractions correctly
+        abuff += c1->user_attack;
+      }
+      dfs_time_to_ko(oc, f, c1, c2, abuff, energy + c1->energytrain, turns + 1, minturns);
+      didcharge = true;
     }
-    oc.mhp -= c2dam;
-    auto u2 = dfs_time_to_ko(oc, f, c1, c2, abuff, dbuff, energy + c2->energytrain, turns + 1);
-    if(u2 < u){
-      u = u2;
+    if(c2 && energy >= -c2->energytrain){
+      auto oc = opp;
+      unsigned c2dam = calc_damage(*this, oc, c2, abuff, 0);
+      if(oc.mhp <= c2dam){
+        if(turns + 1 < minturns){
+          minturns = turns + 1;
+        }
+        return;
+      }
+      oc.mhp -= c2dam;
+      if(c2->chance_user_attack){ // FIXME handle fractions correctly
+        abuff += c2->user_attack;
+      }
+      dfs_time_to_ko(oc, f, c1, c2, abuff, energy + c2->energytrain, turns + 1, minturns);
+      didcharge = true;
     }
-  }
-  if(u < UINT_MAX){
-    return u;
-  }
-  auto fdam = calc_damage(*this, opp, f, abuff, dbuff);
-  auto oc = opp;
-  if(oc.mhp < fdam){
-    oc.mhp = 0;
-    auto uf = f->turns;
-    if(uf < u){
-      u = uf;
+    if(didcharge){
+      return;
     }
-  }else{
-    oc.mhp -= fdam;
+    auto fdam = calc_damage(*this, opp, f, abuff, 0);
+    if(opp.mhp < fdam){
+      opp.mhp = 0;
+      if(turns + f->turns < minturns){
+        minturns = turns + f->turns;
+      }
+      return;
+    }else{
+      opp.mhp -= fdam;
+    }
+    turns += f->turns;
+    energy += f->energytrain;
   }
-  turns += f->turns;
-  energy += f->energytrain;
-  return dfs_time_to_ko(oc, f, c1, c2, abuff, dbuff, energy, turns);
 }
 
 unsigned stats::time_to_ko(const stats &opp, const attack *f, const attack *c1, const attack *c2) const {
-  return dfs_time_to_ko(opp, f, c1, c2, 0, 0, 0, 0);
+  const std::vector<std::string> elide{ "Chansey", "Blissey", "Aegislash", }; // FIXME get rid of this
+  for(const auto &e : elide){
+    if(opp.s->name == e || s->name == e){
+      return UINT_MAX;
+    }
+  }
+  unsigned turns{UINT_MAX};
+  dfs_time_to_ko(opp, f, c1, c2, 0, 0, 0, turns);
+  return turns;
 }
 
 float species::type_effectiveness(const attack *a) const {
@@ -1824,3 +1848,16 @@ const std::vector<cup> cups{
   { "willpower", "Willpower Cup", 1500, usable_in_gl,
     { TYPE_DARK, TYPE_FIGHTING, TYPE_PSYCHIC, }, {}, {}, {}, { species::CAT_MEGA, }, },
 };
+
+unsigned fast_attacks_req_3x3(int energy, const attack *a, const attack *ca){
+  int req = -ca->energytrain - energy;
+  if(req < 0){
+    req = 0;
+  }
+  int n = req / a->energytrain;
+  if(n * a->energytrain < req){
+    ++n;
+  }
+  assert(n * a->energytrain >= req);
+  return n;
+}
