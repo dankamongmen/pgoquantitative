@@ -117,8 +117,8 @@ int main(){
   std::cout << "<style>"
 "a { white-space: nowrap; }"
 "#typesdra tr:not(:first-child) td { white-space: normal; overflow-wrap: break-word; }"
-"#typesdra tr>:nth-child(1) { text-align: center; width: 3em; white-space: nowrap; padding: 0 0 1em 0; }"
-"#typesdra tbody tr:nth-child(2n+3) > :first-child { text-align: left; }"
+"#typesdra tr>:nth-child(1) { text-align: center; align-content: center; width: 3em; white-space: nowrap; }"
+"#typesdra tbody tr:nth-child(2n+3) > :first-child { text-align: left; padding: 0 0 1em 0; font-size: small; }"
 "#typesdra tr>:nth-child(n+2):nth-child(-n+7) { text-align: center; width: 4em; vertical-align: top; font-weight: bold; }"
 "</style>";
   std::cout << std::fixed << std::setprecision(3);
