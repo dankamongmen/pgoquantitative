@@ -582,7 +582,6 @@ write_footer_scripts(std::ostream &fp, int pdir){
 }
 
 void write_footer(std::ostream &fp, int pdir){
-  fp << "<hr/>" << std::endl;
   fp << "<footer>" << std::endl;
   fp << "<span style=\"float:left\"><a href=\"https://github.com/dankamongmen/pgoquantitative.git\">source code</a></span>";
   fp << "<span style=\"float:right\">© 2026 <a href=\"mailto:nickblack@linux.com\">nick black</a></span>" << std::endl;
@@ -600,14 +599,18 @@ void write_footer_and_close(std::ofstream &fp, int pdir){
   }
 }
 
-void typeset::emit_with_pop(std::ostream &fp, bool subdir, bool pdir) const {
+void typeset::emit_with_pop(std::ostream &fp, bool poprow, bool subdir, bool pdir) const {
   auto totsize = learnpop.size() + learnpopm.size();
   if(totsize == 0){
     return;
   }
   fp << "<tr>";
   emitcore(fp, pdir);
-  fp << "<td>";
+  if(poprow){
+    fp << "</tr><tr><td colspan=\"9\">";
+  }else{
+    fp << "<td>";
+  }
   bool printed = false;
   for(const auto m : learnpopm){
     if(printed){
