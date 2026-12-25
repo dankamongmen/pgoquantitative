@@ -214,7 +214,7 @@ void write_saras(std::ostream &fp, const std::vector<species> &pop,
   fp << "<th>Population</th>";
   fp << "</tr>";
   for(const auto &t : tsets){
-    t.emit_with_pop(fp, 1, 1);
+    t.emit_with_pop(fp, false, 1, 1);
   }
   fp << "</table>";
 }
@@ -324,8 +324,8 @@ int write_format(std::ostream &fp, const cup &c){
   write_saras(fp, pop, typings);
   write_rankings(fp);
   write_footer(fp, false);
-
-  predict_rr(sols);
+  // FIXME
+  //predict_rr(sols);
   return 0;
 }
 
