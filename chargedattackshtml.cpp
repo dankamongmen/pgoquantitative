@@ -60,14 +60,22 @@ void emit_learner(std::ostream &fp, const species &s, const attack *a, bool &pri
 }
 
 void print_table(const std::vector<const attack*>& as, bool raid){
+    std::cout << "<style>"
+"a { white-space: nowrap; }"
+"#allcharged { table-layout: fixed; width: auto; }"
+"#allcharged tr>:nth-child(1) { text-align: left; white-space: nowrap; }"
+"#allcharged tr:not(:first-child) td { white-space: normal; overflow-wrap: break-word; }"
+"#allcharged tbody tr:nth-child(2n+3) { font-size: small; }"
+"#allcharged tr>:nth-child(n+2):nth-child(-n+6) { padding: 0 0 0 1em; text-align: right; }"
+"</style>";
   std::cout << std::setprecision(3);
   std::cout << "<table class=\"evenshade\" id=\"allcharged\">" << std::endl;
   std::cout << "<tr>";
   std::cout << "<th>Attack</th>";
   if(raid){
-    std::cout << "<th>T</th><th>E</th><th>P</th><th>PPE</th><th>PPT</th><th>Pop</th>";
+    std::cout << "<th>T</th><th>E</th><th>P</th><th>PPE</th><th>PPT</th>";
   }else{
-    std::cout << "<th>E</th><th>P</th><th>PPE</th><th>Buff</th><th>Pop</th>";
+    std::cout << "<th>E</th><th>P</th><th>PPE</th><th>Buff</th>";
   }
   std::cout << "</tr>" << std::endl;
   unsigned shadnormals; // number of shadows with normal type
@@ -97,7 +105,8 @@ void print_table(const std::vector<const attack*>& as, bool raid){
       summarize_buffs_html(std::cout, *a, "", "");
       std::cout << "</td>";
     }
-    std::cout << "<td>";
+    std::cout << "</tr>";
+    std::cout << "<tr><td colspan=\"" << (raid ? 6 : 5) << "\">";
     if(attack_named_p(a, "Frustration")){
       std::cout << "<a href=\"shadows.html\">Shadow Pokémon</a> (" << shadows << ")";
     }else if(attack_named_p(a, "Return")){
