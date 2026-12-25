@@ -7,10 +7,7 @@ print_pop(pgo_types_e t1, pgo_types_e t2){
   }
   bool printed = false;
   for(auto s = species_begin() ; s != species_end() ; ++s){
-    if(s->t1 != t1){
-      continue;
-    }
-    if(s->t2 != t2){
+    if((s->t1 != t1 || s->t2 != t2) && (s->t1 != t2 || s->t2 != t1)){
       continue;
     }
     if(printed){
@@ -20,10 +17,7 @@ print_pop(pgo_types_e t1, pgo_types_e t2){
     }
     link_to_name(std::cout, s->name, true);
     for(const auto &m : s->mforms){
-      if(m.t1 != t1){
-        continue;
-      }
-      if(m.t2 != t2){
+      if((m.t1 != t1 || m.t2 != t2) && (m.t1 != t2 || m.t2 != t1)){
         continue;
       }
       if(printed){
@@ -33,6 +27,9 @@ print_pop(pgo_types_e t1, pgo_types_e t2){
       }
       link_to_name(std::cout, m.name, true);
     }
+  }
+  if(!printed){
+    std::cout << "Unpopulated";
   }
 }
 
@@ -67,7 +64,7 @@ struct ttyping {
       std::cout << "<br/>";
       html_types(t2, t1, false);
     }
-    std::cout << "</td>";
+    std::cout << "<br/><b>" << dra << "</b></td>";
     for(unsigned i = 0 ; i < sizeof(tras) / sizeof(*tras) ; ++i){
       std::cout << "<td class=\"" << reversecss[i] << "\">";
       if(tras[i].size()){
@@ -84,14 +81,9 @@ struct ttyping {
       }
       std::cout << "</td>";
     }
-    std::cout << "<td>" << dra << "</td>";
-    std::cout << "<td>";
-    std::cout << pop1 << " ";
+    std::cout << "</tr>";
+    std::cout << "<tr><td colspan=\"7\">";
     print_pop(t1, t2);
-    if(t1 != t2){
-      std::cout << "<br/>" << pop2 << " ";
-      print_pop(t2, t1);
-    }
     std::cout << "</td>";
     std::cout << "</tr>" << std::endl;
   }
@@ -122,14 +114,20 @@ int main(){
     }
   }
   std::sort(typings.begin(), typings.end());
+  std::cout << "<style>"
+"a { white-space: nowrap; }"
+"#typesdra tr:not(:first-child) td { white-space: normal; overflow-wrap: break-word; }"
+"#typesdra tr>:nth-child(1) { text-align: center; width: 3em; white-space: nowrap; padding: 0 0 1em 0; }"
+"#typesdra tbody tr:nth-child(2n+3) > :first-child { text-align: left; }"
+"#typesdra tr>:nth-child(n+2):nth-child(-n+7) { text-align: center; width: 4em; vertical-align: top; font-weight: bold; }"
+"</style>";
   std::cout << std::fixed << std::setprecision(3);
   std::cout << "<table class=\"evenshade\" id=\"typesdra\">" << std::endl;
   std::cout << "<tr>";
-  std::cout << "<th>T</th>";
+  std::cout << "<th></th>";
   for(int i = -3 ; i < 3 ; ++i){
     std::cout << "<th class=\"" << reversecss[i + 3] << "\">E<sub>" << i << "</sub></th>";
   }
-  std::cout << "<th>DRA</th><th>Pop</th>";
   std::cout << "</tr>" << std::endl;
   for(const auto &t : typings){
     t.print();
