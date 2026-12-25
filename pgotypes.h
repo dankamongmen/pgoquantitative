@@ -1064,7 +1064,8 @@ struct typeset {
   }
 
   // only emits if there is a population
-  void emit_with_pop(std::ostream &fp, bool subdir, bool pdir) const;
+  // if poprow, population goes in its own row, stretched the full width
+  void emit_with_pop(std::ostream &fp, bool poprow, bool subdir, bool pdir) const;
 
   // always emits, includes sARA, and leaves out population info
   void emit(std::ostream &fp, bool pdir) const;
