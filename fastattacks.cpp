@@ -43,18 +43,18 @@ static void
 print_table(const std::vector<const attack*>& as, bool raidvalues, bool html){
   std::cout << std::setprecision(3);
   if(html){
+    std::cout << "<style>"
+"a { white-space: nowrap; }"
+"#allfast { table-layout: fixed; width: auto; }"
+"#allfast tr>:nth-child(1) { text-align: left; white-space: nowrap; }"
+"#allfast tr:not(:first-child) td { white-space: normal; overflow-wrap: break-word; }"
+"#allfast tbody tr:nth-child(2n+3) { font-size: small; }"
+"#allfast tr>:nth-child(n+2):nth-child(-n+6) { padding: 0 0 0 1em; text-align: right; }"
+"</style>";
     std::cout << "<table class=\"evenshade\" id=\"allfast\">" << std::endl;
     std::cout << "<tr>";
     std::cout << "<th>Attack</th>";
-    if(raidvalues){
-      std::cout << "<th>T</th><th>P</th><th>E</th><th>EPT</th><th>PPT</th>";
-    }else{
-      std::cout << "<th>T</th><th>P</th><th>E</th><th>EPT</th><th>PPT</th>";
-    }
-    if(!html){
-      std::cout << "<th>6⁄5</th>";
-    }
-    std::cout << "<th>Pop</th>";
+    std::cout << "<th>T</th><th>P</th><th>E</th><th>EPT</th><th>PPT</th>";
     std::cout << "</tr>";
   }else{
     printf("\\begin{center}\n");
@@ -90,8 +90,8 @@ print_table(const std::vector<const attack*>& as, bool raidvalues, bool html){
       link_to_attack(std::cout, a->name, true);
       std::cout << "</td><td>" << t << "</td><td>" << power << "</td>";
       std::cout << "<td>" << energy << "</td><td>" << ept;
-      std::cout << "</td><td>" << ppt << "</td>";
-      std::cout << "<td>";
+      std::cout << "</td><td>" << ppt << "</td></tr>";
+      std::cout << "<tr><td colspan=\"6\">";
       bool printed = false;
       for(auto s = species_begin() ; s != species_end() ; ++s){
         for(const auto &ass : s->attacks){
