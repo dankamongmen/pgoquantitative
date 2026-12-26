@@ -1190,12 +1190,12 @@ static const std::vector<species> sdex = {
     { { "Mega Tyranitar", TYPE_ROCK, TYPE_DARK, 309, 276, 225, 300, nullptr, }, }, },
   // the Diving
   {  249, "Lugia", TYPE_PSYCHIC, TYPE_FLYING, 193, 310, 235, "",
-		{ &ATK_Dragon_Tail, &ATK_Extrasensory, &ATK_Hydro_Pump, &ATK_Sky_Attack, &ATK_Future_Sight, &ATK_Aeroblast, &ATK_Fly, &ATK_Earth_Power, },
-		true, true, 5, { &ATK_Aeroblast, }, species::CAT_LEGENDARY, 100, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		{ &ATK_Dragon_Tail, &ATK_Extrasensory, &ATK_Hydro_Pump, &ATK_Sky_Attack, &ATK_Future_Sight, &ATK_Aeroblast, &ATK_Aeroblast_Plus, &ATK_Aeroblast_Plus_Plus, &ATK_Fly, &ATK_Earth_Power, },
+		true, true, 5, { &ATK_Aeroblast, &ATK_Aeroblast_Plus, &ATK_Aeroblast_Plus_Plus, }, species::CAT_LEGENDARY, 100, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   // the Rainbow
   {  250, "Ho-Oh", TYPE_FIRE, TYPE_FLYING, 239, 244, 214, "",
-		{ &ATK_Steel_Wing, &ATK_Extrasensory, &ATK_Hidden_Power, &ATK_Incinerate, &ATK_Earthquake, &ATK_Fire_Blast, &ATK_Solar_Beam, &ATK_Brave_Bird, &ATK_Sacred_Fire, },
-		true, true, 5, { &ATK_Earthquake, &ATK_Sacred_Fire, }, species::CAT_LEGENDARY, 100, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
+		{ &ATK_Steel_Wing, &ATK_Extrasensory, &ATK_Hidden_Power, &ATK_Incinerate, &ATK_Earthquake, &ATK_Fire_Blast, &ATK_Solar_Beam, &ATK_Brave_Bird, &ATK_Sacred_Fire, &ATK_Sacred_Fire_Plus, &ATK_Sacred_Fire_Plus_Plus, },
+		true, true, 5, { &ATK_Earthquake, &ATK_Sacred_Fire, &ATK_Sacred_Fire_Plus, &ATK_Sacred_Fire_Plus_Plus, }, species::CAT_LEGENDARY, 100, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   // the Time Travel
   {  251, "Celebi", TYPE_PSYCHIC, TYPE_GRASS, 210, 210, 225, "",
 		{ &ATK_Charge_Beam, &ATK_Confusion, &ATK_Magical_Leaf, &ATK_Hyper_Beam, &ATK_Aura_Sphere, &ATK_Seed_Bomb, &ATK_Leaf_Storm, &ATK_Psychic, &ATK_Dazzling_Gleam, },
