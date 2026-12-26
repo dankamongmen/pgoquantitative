@@ -392,6 +392,10 @@ bool pve_banned_p(const species &s){
 }
 
 bool plus_attack_p(const attack &a){
+  // rule out the apex moves
+  if(a.name.starts_with(ATK_Aeroblast.name) || a.name.starts_with(ATK_Sacred_Fire.name)){
+    return false;
+  }
   if(a.name.back() == '+'){
     return true;
   }
