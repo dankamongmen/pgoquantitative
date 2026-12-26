@@ -1037,6 +1037,18 @@ std::string unique_mechanics(const std::string& name){
 "Upon Crowning, <a href=\"Zamazenta.html\">Zamazenta</a> learns <a href=\"../attacks/BehemothBash.html\">Behemoth Bash</a>. "
 "This attack cannot be changed so long as Zamazenta remains Crowned. "
 "Though Crowned Zamazenta cannot D-Max, it can fight in Max Battles. ";
+    }else if(name == "Lugia"){
+      return
+"The rare Shadow Apex Lugia can learn <a href=\"../attacks/Aeroblast+.html\">Aeroblast+</a>, "
+"with advantages over the <a href=\"../attacks/Aeroblast.html\">normal form</a> in Nx1 mode. "
+"If purified, this is replaced by the even more powerful <a href=\"../Aeroblast++.html\">Aeroblast++</a>. "
+"There is no difference in stats or typing, and these attack variants have no advantage in 3x3 mode. ";
+    }else if(name == "Ho-Oh"){
+      return
+"The rare Shadow Apex Ho-Oh can learn <a href=\"../attacks/SacredFire+.html\">Sacred Fire+</a>, "
+"with advantages over the <a href=\"../attacks/SacredFire.html\">normal form</a> in Nx1 mode. "
+"If purified, this is replaced by the even more powerful <a href=\"../SacredFire++.html\">Sacred Fire++</a>. "
+"There is no difference in stats or typing, and these attack variants have no advantage in 3x3 mode. ";
     }
     return "";
 }
