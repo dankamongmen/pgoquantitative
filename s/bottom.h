@@ -66,6 +66,13 @@ inline int unite_doms(int d0, int d1){
   return 0;
 }
 
+// one player (player) is throwing a charged attack (c)
+// aid is index into s->dam[player] to determine damage of c.
+// if shielded > 0, opponent has a shield remaining, and we simulate both
+// shielded and unshielded options. otherwise, simulate only unshielded.
+// to simulate shielded case, we just recurse with shielded set to 0.
+// our base case calls throw_charged_move(), and then runs the next tick
+// of the simulation. so this can represent one or two paths.
 inline int bottomhalf_charged_fast(simulstate *s, const pmonstate pms, results &r,
                                    int player, const attack *c,
                                    int aid, int shielded){
