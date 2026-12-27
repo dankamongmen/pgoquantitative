@@ -84,8 +84,8 @@ std::vector<predict> predict_rr(const std::vector<stats> &sols){
       predict_weapons(predicts, &s);
     }
   }
-  for(auto p = predicts.begin() ; p != predicts.end() ; ++p){
-    for(auto opp = p + 1 ; opp != predicts.end() ; ++opp){
+  for(auto p = predicts.rbegin() ; p != predicts.rend() ; ++p){
+    for(auto opp = p + 1 ; opp != predicts.rend() ; ++opp){
       auto r = predict_simul(*p, *opp);
       if(r < 0){
 std::cerr << p->st->s->name << " dominates" << std::endl;

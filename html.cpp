@@ -630,7 +630,7 @@ void typeset::emit_with_pop(std::ostream &fp, bool poprow, bool subdir, bool pdi
     }
     link_to_name(fp, s->name, subdir, pdir);
   }
-  fp << " (" << totsize << ")</td></tr>" << std::endl;
+  fp << "</td></tr>" << std::endl;
 }
 
 void typeset::emitcore(std::ostream &fp, bool pdir) const {

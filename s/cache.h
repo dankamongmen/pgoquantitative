@@ -36,7 +36,7 @@ inline uint32_t hash_simulstate(const simulstate &s){
 
 void init_cache(bool nomemo){
   if(!nomemo){
-    std::cout << "cache elem size: " << sizeof(*elems) << "b" << std::endl;
+//std::cout << "cache elem size: " << sizeof(*elems) << "b" << std::endl;
     try{
       elems = new cacheelem[CACHEELEMS];
     }catch(std::bad_alloc &e){
@@ -45,7 +45,7 @@ void init_cache(bool nomemo){
     }
     if(elems){
       memset(elems, 0, sizeof(*elems) * CACHEELEMS);
-      std::cout << "cache elements: " << CACHEELEMS << std::endl;
+//std::cout << "cache elements: " << CACHEELEMS << std::endl;
     }
   }
   cache_opens = cache_hits = cache_misses = cache_late = cache_used = 0;

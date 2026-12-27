@@ -2,13 +2,12 @@
 
 int main(void){
   std::cout << "<style>"
-"#adveffects tr>:nth-child(1) { text-align: center; }"
-"#adveffects tr>:nth-child(2) { text-align: left; }"
-"#adveffects tr>:nth-child(n+3) { text-align: left; padding: 0 0 0 1em; }"
+"#adveffects tr>:nth-child(1) { text-align: left; }"
+"#adveffects tr>:nth-child(n+2) { text-align: left; padding: 0 0 0 1em; }"
 "</style>";
   attackslist alist;
   std::cout << "<table class=\"evenshade\" id=\"adveffects\">";
-  std::cout << "<tr><th></th><th>Attack</th><th>User</th><th>Effect</th></tr>" << std::endl;
+  std::cout << "<tr><th>Attack</th><th>User</th><th>Effect</th></tr>" << std::endl;
   const attack *a;
   while( (a = alist.next()) ){
     const auto adv = adventure_effect(a->name);
@@ -16,9 +15,6 @@ int main(void){
       continue;
     }
     std::cout << "<tr>";
-    std::cout << "<td>";
-    html_type(std::cout, a->type, true);
-    std::cout << "</td>";
     std::cout << "<td>";
     link_to_attack(std::cout, a->name, true, 0);
     std::cout << "</td>";
