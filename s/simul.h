@@ -164,10 +164,7 @@ int simulcore(bool nomemo, results &r, const pmonstate pm){
   simulstate s{pm};
   int dom = tophalf(&s, pm, r);
   stop_cache(true);
-  auto total = r.wins[0] + r.wins[1] + r.ties;
   std::cout << "p0: " << r.wins[0] << " p1: " << r.wins[1] << " ties: " << r.ties << " tos: " << r.timeouts << std::endl;
-  std::cout << " total: " << total << " p0 " << r.wins[0] * 100.0 / total
-    << "% p1 " << r.wins[1] * 100.0 / total << "% t " << r.ties * 100.0 / total << "%" << std::endl;
   return dom;
 }
 
