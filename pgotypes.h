@@ -1282,9 +1282,6 @@ bool multiple_charged_attacks(const species &s);
 // look up any unique mechanics for the attack name
 std::string unique_attack_mechanics(const std::string &name);
 
-// look up any adventure effect for the attack name
-std::string adventure_effect(const std::string& name);
-
 // list of names of battle forms (usually empty)
 const std::vector<std::string> &battle_forms(const species &s);
 

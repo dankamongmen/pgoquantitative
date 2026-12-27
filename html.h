@@ -381,4 +381,7 @@ struct leaguestats {
 
 };
 
+// look up any adventure effect for the attack name
+std::string adventure_effect(const std::string& name);
+
 #endif

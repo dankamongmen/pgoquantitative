@@ -39,7 +39,7 @@ WEBPAGES:=$(addprefix $(WEB)/, $(CSS) \
 					  index attacks/index mon/index \
 						nodyna noshadow noshiny nosecondcharged shadows \
 						dynacost dynafast dynabulk \
-						typesARA setsARA typesDRA coversets \
+						typesARA setsARA typesDRA coversets adveffects \
 						effectiveness listTTF listTTFNx1 gmax megas mythicals \
 						walkevol regional cpms evolhetero \
 						essay-ivs essay-max essay-megas-gbl essay-calcs \
@@ -168,8 +168,6 @@ SIMULSRC:=$(addprefix s/, main.cpp)
 BOOKSIMULSRC:=$(addprefix book-simul-code/, main.cpp cache.h simul.h bottom.h damage.h in.h ko.h sift.h memo.h simul.h top.h)
 TYPEIMGS:=$(addprefix images/, $(addsuffix .png, $(TYPES)))
 
-web: $(addprefix $(WEB)/, $(FAVICON)) $(WEBPAGES)
-
 $(addprefix $(WEB)/, $(FAVICON)): $(addprefix $(WEBSRC)/favicon/, $(FAVICON))
 	@mkdir -p $(@D)
 	cp -av $(addprefix $(WEBSRC)/favicon/, $(shell basename $@)) $(WEB)
@@ -177,7 +175,7 @@ $(addprefix $(WEB)/, $(FAVICON)): $(addprefix $(WEBSRC)/favicon/, $(FAVICON))
 preview: $(PAPERBACK).pdf
 	$(PDFVIEW) $<
 
-all: $(TEAMBUILDER) $(CALCULATOR) \
+all: web $(TEAMBUILDER) $(CALCULATOR) \
 	$(MOSTPOWER) $(PDF) $(SIMUL) $(NOSHINY) $(NOSHADOW) \
 	testdb $(COVERSETS) $(DYNATYPES) $(WEBPAGES) test
 
@@ -570,6 +568,8 @@ testwebfull: testweb
 
 testdb: $(TESTDB)
 	$(<)
+
+web: $(addprefix $(WEB)/, $(FAVICON)) $(WEBPAGES)
 
 upload: testweb
 	rsync -avzL webpage/ qemfd.net:/var/www/pgo
