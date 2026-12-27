@@ -687,33 +687,56 @@ bool test_time_to_ko(){
   return true;
 }
 
+struct simul {
+  struct {
+    const std::string n;
+    const attack *f;
+    const attack *c1;
+    const attack *c2;
+  } p1, p2;
+  int dominator;
+};
+
+void seed_pmon(pmon &p, stats *s, const attack *f, const attack *c1, const attack *c2){
+  p.s = *s;
+  p.fa = f;
+  p.ca1 = c1;
+  p.ca2 = c2;
+}
+
 bool test_simul(){
-  results r;
-  pmonstate pm;
-  auto s = lookup_species("Greninja");
-  auto st = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
-  pm[0][0].s = *st;
-  pm[0][0].fa = lookup_attack("Water Shuriken");
-  pm[0][0].ca1 = lookup_attack("Hydro Cannon");
-  while(st){
-    auto tmp = st->next;
-    delete st;
-    st = tmp;
-  }
-  s = lookup_species("Skeledirge");
-  st = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
-  pm[1][0].s = *st;
-  pm[1][0].fa = lookup_attack("Incinerate");
-  pm[1][0].ca1 = lookup_attack("Blast Burn");
-  while(st){
-    auto tmp = st->next;
-    delete st;
-    st = tmp;
-  }
-  auto res = simulcore(true, r, pm);
-  // FIXME really want -1, i'm pretty sure!
-  if(res){
-    std::cerr << "unexpected result, got " << res << ", expected 0" << std::endl;
+  const std::vector<simul> tests{
+    { { "Greninja", &ATK_Water_Shuriken, &ATK_Hydro_Cannon, &ATK_Brutal_Swing, },
+      { "Skeledirge", &ATK_Incinerate, &ATK_Blast_Burn, &ATK_Shadow_Ball, }, -1, },
+    { { "Greninja", &ATK_Water_Shuriken, &ATK_Hydro_Cannon, nullptr, },
+      { "Arboliva", &ATK_Razor_Leaf, &ATK_Trailblaze, nullptr, }, 1, },
+  };
+  for(const auto &t : tests){
+    auto s = lookup_species(t.p1.n);
+    auto st = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
+    s = lookup_species(t.p2.n);
+    auto opps = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
+    pmonstate pm;
+    seed_pmon(pm[0][0], st, t.p1.f, t.p1.c1, t.p1.c2);
+    seed_pmon(pm[1][0], opps, t.p1.f, t.p1.c1, t.p1.c2);
+    while(st){
+      auto tmp = st->next;
+      delete st;
+      st = tmp;
+    }
+    while(opps){
+      auto tmp = opps->next;
+      delete opps;
+      opps = tmp;
+    }
+    results r;
+    std::cout << "Simulating " << t.p1.n << " vs. " << t.p2.n << std::endl;
+    auto res = simulcore(false, r, pm);
+    if(res != t.dominator){
+      std::cerr << "unexpected result, got " << res << ", expected " << t.dominator << std::endl;
+      return false;
+    }
+    // FIXME swap p0/p1 and ensure dominator is inverted?
   }
   return true;
 }
