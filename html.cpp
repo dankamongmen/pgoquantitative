@@ -1050,6 +1050,7 @@ std::string unique_mechanics(const std::string& name){
 "If purified, this is replaced by the even more powerful <a href=\"../SacredFire++.html\">Sacred Fire++</a>. "
 "There is no difference in stats or typing, and these attack variants have no advantage in 3x3 mode. ";
     }else if(name == "Eternatus"){
+      return
 "Eternatus always knows the attack <a href=\"../attacks/DynamaxCannon.html\">Dynamax Cannon</a>. "
 "It has its own, unique costs for increasing levels, far in excess of other Pokémon. "
 "Though Eternatus cannot D-Max, it can fight in Max Battles. "

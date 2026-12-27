@@ -23,15 +23,11 @@ decltype(auto) dom_takeup(bool &p0, bool &p1, F&& f, Args&&... a){
     scopy = *s; \
     dom_takeup(domb[0][cnum], domb[1][1], \
       bottomhalf_charged_charged, &scopy, pms, r, c, p1ca1, cnum, 1, sh0, sh1); \
-  }else{ \
-    domb[1][1] = true; \
   } \
   if(p1c2){ \
     scopy = *s; \
     dom_takeup(domb[0][cnum], domb[1][2], \
       bottomhalf_charged_charged, &scopy, pms, r, c, p1ca2, cnum, 2, sh0, sh1); \
-  }else{ \
-    domb[1][2] = true; \
   } \
 }while(0);
 
@@ -95,7 +91,7 @@ int tophalf(simulstate *s, const pmonstate pms, results &r){
       const auto p0c2 = can_charged2(s, pms, 0);
       const auto p1c2 = can_charged2(s, pms, 1);
       const auto p1ca2 = pms[1][s->active[1]].ca2;
-      // p0 tries its charged moves with p1's fast move
+      // p0 tries its charged moves with all of p1's moves
       if(p0c1){
         bottomhalf_p0charged(r, 1, ca1);
       }else{

@@ -71,8 +71,12 @@ struct simulstate { // dynamic elements
     if(p1->ca2){
       dam[1][2] = calc_damage(p1->s, p0->s, p1->ca2, buffleva[1], bufflevd[0]);
     }
-std::cerr << "damages: " << dam[0][0] << "." << dam[0][1] << "." << dam[0][2] <<
-  " " << dam[1][0] << "." << dam[1][1] << "." << dam[1][2] << std::endl;
+    std::cout << "damages: p0f " << dam[0][0] <<
+      " p0c1: " << dam[0][1] <<
+      " p0c2: " << dam[0][2] <<
+      " p1f: " << dam[1][0] <<
+      " p1c1: " << dam[1][1] <<
+      " p1c2: " << dam[1][2] << std::endl;
     const float a0 = p0->s.effa;
     const float a1 = p1->s.effa;
     cmp = a0 > a1 ? -1 : a1 > a0 ? 1 : 0;
