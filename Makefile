@@ -3,7 +3,7 @@
 .DEFAULT_GOAL:=test
 
 CPP:=clang++
-CPPFLAGS:=-std=c++23 -Wall -W -Wshadow -g
+CPPFLAGS:=-std=c++23 -Wall -W -Wshadow -g -O2
 PAPERBACK:=pgo-pb
 OUT:=out
 TEXCC:=lualatex
@@ -22,6 +22,7 @@ WEBSRC:=$(WEB)-src
 WEBIMG:=$(WEB)/images
 POKEMONH:=pokemon.h
 COREHEADERS:=pgotypes.h $(POKEMONH)
+LFLAGS:=-lmurmurhash
 
 CUPSBIN:=$(shell pwd)/cups # requires running makefile from source directory FIXME
 CSS:=pgosearch.css
@@ -524,23 +525,23 @@ $(SIMUL3OUT): $(BOOKSIMUL)
 
 $(BOOKSIMUL): $(BOOKSIMULSRC) $(PGOOBJ) $(COREHEADERS)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -o $@ -O2 $(<) $(PGOOBJ) -lm -lmurmurhash
+	$(CPP) $(CPPFLAGS) -o $@ $(<) $(PGOOBJ) $(LFLAGS)
 
 $(BREAKPOINTS): breakpoints.cpp $(SIMULSRC) $(SIMULINC) $(PGOOBJ) $(COREHEADERS)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -o $@ -O2 $(<) $(PGOOBJ) -lm -lmurmurhash
+	$(CPP) $(CPPFLAGS) -o $@ $(<) $(PGOOBJ) $(LFLAGS)
 
 $(SIMUL): $(SIMULSRC) $(SIMULINC) $(PGOOBJ) $(COREHEADERS)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -march=native -mtune=native -o $@ -O3 $(<) $(PGOOBJ) -lm -lmurmurhash
+	$(CPP) $(CPPFLAGS) -o $@ $(<) $(PGOOBJ) $(LFLAGS)
 
 $(TESTDB): testdb.cpp $(COREHEADERS) html.h $(SIMULINC) $(PGOOBJ)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -o $@ -O2 $(<) $(PGOOBJ) -lm -lmurmurhash
+	$(CPP) $(CPPFLAGS) -o $@ $(<) $(PGOOBJ) $(LFLAGS)
 
 $(OUT)/%: %.cpp $(COREHEADERS) html.h $(LATEXOBJ) $(HTMLOBJ) $(PGOOBJ)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -o $@ -O2 $(<F) $(HTMLOBJ) $(LATEXOBJ) $(PGOOBJ) -lm
+	$(CPP) $(CPPFLAGS) -o $@ $(<F) $(HTMLOBJ) $(LATEXOBJ) $(PGOOBJ) $(LFLAGS)
 
 $(OUT)/effa%.svg: $(OUT)/effa $(HTMLOBJ) $(PGOOBJ)
 	@mkdir -p $(@D)
@@ -550,11 +551,11 @@ $(OUT)/effa%.svg: $(OUT)/effa $(HTMLOBJ) $(PGOOBJ)
 # kinda ridiculous, but that's life.
 $(OUT)/pokemon.o: pokemon.cpp $(POKEMONH)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -c -o $@ -O2 $(<F)
+	$(CPP) $(CPPFLAGS) -c -o $@ $(<F)
 
 $(OUT)/%.o: %.cpp $(COREHEADERS) html.h
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS) -c -o $@ -O2 $(<F)
+	$(CPP) $(CPPFLAGS) -c -o $@ $(<F)
 
 test: testsimul testlowmem
 
