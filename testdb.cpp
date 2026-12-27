@@ -697,7 +697,7 @@ struct simul {
   int dominator;
 };
 
-void seed_pmon(pmon &p, stats *s, const attack *f, const attack *c1, const attack *c2){
+void seed_pmon(pmon &p, const stats *s, const attack *f, const attack *c1, const attack *c2){
   p.s = *s;
   p.fa = f;
   p.ca1 = c1;

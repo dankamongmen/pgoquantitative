@@ -65,11 +65,15 @@ struct simulstate { // dynamic elements
     dam[0][1] = calc_damage(p0->s, p1->s, p0->ca1, buffleva[0], bufflevd[1]);
     if(p0->ca2){
       dam[0][2] = calc_damage(p0->s, p1->s, p0->ca2, buffleva[0], bufflevd[1]);
+    }else{
+      dam[0][2] = 0;
     }
     dam[1][0] = calc_damage(p1->s, p0->s, p1->fa, buffleva[1], bufflevd[0]);
     dam[1][1] = calc_damage(p1->s, p0->s, p1->ca1, buffleva[1], bufflevd[0]);
     if(p1->ca2){
       dam[1][2] = calc_damage(p1->s, p0->s, p1->ca2, buffleva[1], bufflevd[0]);
+    }else{
+      dam[1][2] = 0;
     }
     std::cout << "damages: p0f " << dam[0][0] <<
       " p0c1: " << dam[0][1] <<
@@ -141,9 +145,7 @@ int simulcore(bool nomemo, results &r, const pmonstate pm){
   if(!nomemo){
     setrlimit(RLIMIT_CORE, &rlim);
   }
-  if(init_cache(nomemo)){
-    return -1;
-  }
+  init_cache(nomemo);
   r.wins[0] = r.wins[1] = r.ties = r.timeouts = 0;
   bool valids[2]{false, false};
   for(unsigned i = 0 ; i < TEAMSIZE ; ++i){

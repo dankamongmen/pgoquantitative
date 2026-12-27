@@ -57,7 +57,7 @@ int dom_determine(const bool dom[2][TEAMSIZE]){
 // have a subtree with no dominator, e.g. that in which both players are
 // immediately kod).
 int tophalf(simulstate *s, const pmonstate pms, results &r){
-  constexpr uint16_t TICKSMAX = 270 * 2; // four and a half minutes
+  constexpr uint16_t TICKSMAX = 270; // four and a half minutes
   const int hp0 = s->hp[0][s->active[0]];
   const int hp1 = s->hp[1][s->active[1]];
 
