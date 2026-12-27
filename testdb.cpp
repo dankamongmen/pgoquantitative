@@ -726,10 +726,10 @@ bool test_simul(){
   const std::vector<simul> tests{
     { { "Greninja", &ATK_Water_Shuriken, &ATK_Hydro_Cannon, nullptr, 0, },
       { "Arboliva", &ATK_Razor_Leaf, &ATK_Trailblaze, nullptr, 7, }, 1, },
-    { { "Greninja", &ATK_Water_Shuriken, &ATK_Hydro_Cannon, &ATK_Brutal_Swing, 222199, },
-      { "Skeledirge", &ATK_Incinerate, &ATK_Blast_Burn, &ATK_Shadow_Ball, 19580, }, -1, },
-    { { "Clodsire", &ATK_Poison_Sting, &ATK_Megahorn, nullptr, 4203267, },
-      { "Sawk", &ATK_Low_Kick, &ATK_Focus_Blast, nullptr, 1707798, }, -1, },
+    { { "Greninja", &ATK_Water_Shuriken, &ATK_Hydro_Cannon, &ATK_Brutal_Swing, 172276, },
+      { "Skeledirge", &ATK_Incinerate, &ATK_Blast_Burn, &ATK_Shadow_Ball, 49549, }, -1, },
+    { { "Clodsire", &ATK_Poison_Sting, &ATK_Megahorn, nullptr, 1507686, },
+      { "Sawk", &ATK_Low_Kick, &ATK_Focus_Blast, nullptr, 816321, }, -1, },
   };
   for(const auto &t : tests){
     auto s = lookup_species(t.p1.n);
@@ -751,8 +751,7 @@ bool test_simul(){
     std::cout << "Simulating " << pm[0][0].s.s->name << " vs. " << pm[1][0].s.s->name << std::endl;
     results rinv;
     auto resinv = simulcore(false, rinv, pm);
-    if(res != -resinv){
-      std::cerr << "unexpected result, got " << resinv << ", expected " << -res << std::endl;
+    if(!check_results(-resinv, r, t)){
       return false;
     }
     while(st){

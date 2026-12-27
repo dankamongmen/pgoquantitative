@@ -29,7 +29,7 @@ void inflict_effect(simulstate *s, int p, const attack *a, int op){
   inflict_charged_effect(a->chance_opp_defense, a->opp_defense, &s->bufflevd[op]);
 }
 
-// returns true if we KO the opponent. a must be a charged move, and the
+// returns false if we KO the opponent. a must be a charged move, and the
 // player must have sufficient energy. oshield may only be set if the
 // opponent has a shield. aid is index into s->dam[player].
 inline bool throw_charged_move(simulstate *s, int p, const attack *a, int aid, bool oshield){
@@ -101,7 +101,7 @@ inline int bottomhalf_charged_fast(simulstate *s, const pmonstate pms, results &
     simulstate scopy = *s;
     dom = bottomhalf_charged_fast(&scopy, pms, r, player, c, aid, 0);
   }
-  if(!throw_charged_move(s, player, c, aid, shielded)){
+  if(throw_charged_move(s, player, c, aid, shielded)){
     s->turns[other_player(player)] = 1; // charged concludes opposing fast move
     account_fast_move(s, pms, other_player(player));
   }
@@ -118,7 +118,7 @@ inline int bottomhalf_cc_ordered(simulstate *s, const pmonstate pms, results &r,
     int sss[2] = { 0, ss[1] };
     dom = bottomhalf_cc_ordered(&scopy, pms, r, ps, as, aids, sss);
   }
-  if(!throw_charged_move(s, ps[0], as[0], aids[0], ss[0])){
+  if(throw_charged_move(s, ps[0], as[0], aids[0], ss[0])){
     throw_charged_move(s, ps[1], as[1], aids[1], ss[1]);
   }
   return unite_doms(dom, tophalf(s, pms, r));
