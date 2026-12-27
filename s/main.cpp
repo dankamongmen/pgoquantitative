@@ -1,8 +1,7 @@
 #include <cinttypes>
 #include "simul.h"
 
-static void
-usage(const char *argv0){
+void usage(const char *argv0){
   std::cerr << "usage: " << argv0 << " pokémonN iv@level fast charged/charged ..." << std::endl;
   std::cerr << " both teams must have the same number of pokémon (not more than 3)" << std::endl;
   std::cerr << " iv@level can be specified as:" << std::endl;
@@ -13,8 +12,7 @@ usage(const char *argv0){
   exit(EXIT_FAILURE);
 }
 
-static int
-ucode_type(pgo_types_e t){
+int ucode_type(pgo_types_e t){
   const char *u;
   switch(t){
     case TYPE_BUG: u = "Bu"; break;
@@ -41,8 +39,7 @@ ucode_type(pgo_types_e t){
   return printf("%s", u);
 }
 
-static void
-print_pmon(const pmon *p){
+void print_pmon(const pmon *p){
   if(p->s.s->t2 != p->s.s->t1 && p->s.s->t2 != TYPECOUNT){
     ucode_type(p->s.s->t1);
     ucode_type(p->s.s->t2);
@@ -115,10 +112,6 @@ int main(int argc, char** argv){
   }
   results r;
   int dom = simulcore(nomemo, r, pmons);
-  auto total = r.wins[0] + r.wins[1] + r.ties;
-  std::cout << "p0: " << r.wins[0] << " p1: " << r.wins[1] << " ties: " << r.ties << " tos: " << r.timeouts << std::endl;
-  std::cout << " total: " << total << " p0 " << r.wins[0] * 100.0 / total
-    << "% p1 " << r.wins[1] * 100.0 / total << "% t " << r.ties * 100.0 / total << "%" << std::endl;
   if(dom > 0){
     printf("p1 dominates\n");
   }else if(dom < 0){

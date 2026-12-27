@@ -66,6 +66,26 @@ inline int unite_doms(int d0, int d1){
   return 0;
 }
 
+// to handle the potentially-shielded vs fast case, we need know which player
+// is throwing the charged attack. d1 cannot be DOM_UNINIT.
+inline int bias_doms(int player, int d0, int d1){
+  if(d0 == DOM_UNINIT){
+    return d1;
+  }else if(player == 1){  // prefer player 0
+    if(d0 < 0 || d1 < 0){
+      return -1;
+    }
+  }else if(player == 0){  // prefer player 1
+    if(d0 > 0 || d1 > 0){
+      return 1;
+    }
+  }
+  if(d0 == d1){
+    return d1;
+  }
+  return 0;
+}
+
 // one player (player) is throwing a charged attack (c)
 // aid is index into s->dam[player] to determine damage of c.
 // if shielded > 0, opponent has a shield remaining, and we simulate both
@@ -85,7 +105,7 @@ inline int bottomhalf_charged_fast(simulstate *s, const pmonstate pms, results &
     s->turns[other_player(player)] = 1; // charged concludes opposing fast move
     account_fast_move(s, pms, other_player(player));
   }
-  return unite_doms(dom, tophalf(s, pms, r));
+  return bias_doms(player, dom, tophalf(s, pms, r));
 }
 
 // pass three 2-vectors of player id, attacks used/aids, and shield state

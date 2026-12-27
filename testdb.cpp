@@ -706,10 +706,10 @@ void seed_pmon(pmon &p, stats *s, const attack *f, const attack *c1, const attac
 
 bool test_simul(){
   const std::vector<simul> tests{
-    { { "Greninja", &ATK_Water_Shuriken, &ATK_Hydro_Cannon, &ATK_Brutal_Swing, },
-      { "Skeledirge", &ATK_Incinerate, &ATK_Blast_Burn, &ATK_Shadow_Ball, }, -1, },
     { { "Greninja", &ATK_Water_Shuriken, &ATK_Hydro_Cannon, nullptr, },
       { "Arboliva", &ATK_Razor_Leaf, &ATK_Trailblaze, nullptr, }, 1, },
+    { { "Greninja", &ATK_Water_Shuriken, &ATK_Hydro_Cannon, &ATK_Brutal_Swing, },
+      { "Skeledirge", &ATK_Incinerate, &ATK_Blast_Burn, &ATK_Shadow_Ball, }, -1, },
   };
   for(const auto &t : tests){
     auto s = lookup_species(t.p1.n);
@@ -718,7 +718,24 @@ bool test_simul(){
     auto opps = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
     pmonstate pm;
     seed_pmon(pm[0][0], st, t.p1.f, t.p1.c1, t.p1.c2);
-    seed_pmon(pm[1][0], opps, t.p1.f, t.p1.c1, t.p1.c2);
+    seed_pmon(pm[1][0], opps, t.p2.f, t.p2.c1, t.p2.c2);
+    results r;
+    std::cout << "Simulating " << pm[0][0].s.s->name << " vs. " << pm[1][0].s.s->name << std::endl;
+    auto res = simulcore(false, r, pm);
+    if(res != t.dominator){
+      std::cerr << "unexpected result, got " << res << ", expected " << t.dominator << std::endl;
+      return false;
+    }
+    // swap p0/p1 and ensure dominator is inverted
+    seed_pmon(pm[1][0], st, t.p1.f, t.p1.c1, t.p1.c2);
+    seed_pmon(pm[0][0], opps, t.p2.f, t.p2.c1, t.p2.c2);
+    std::cout << "Simulating " << pm[0][0].s.s->name << " vs. " << pm[1][0].s.s->name << std::endl;
+    results rinv;
+    auto resinv = simulcore(false, rinv, pm);
+    if(res != -resinv){
+      std::cerr << "unexpected result, got " << resinv << ", expected " << -res << std::endl;
+      return false;
+    }
     while(st){
       auto tmp = st->next;
       delete st;
@@ -729,14 +746,6 @@ bool test_simul(){
       delete opps;
       opps = tmp;
     }
-    results r;
-    std::cout << "Simulating " << t.p1.n << " vs. " << t.p2.n << std::endl;
-    auto res = simulcore(false, r, pm);
-    if(res != t.dominator){
-      std::cerr << "unexpected result, got " << res << ", expected " << t.dominator << std::endl;
-      return false;
-    }
-    // FIXME swap p0/p1 and ensure dominator is inverted?
   }
   return true;
 }

@@ -65,6 +65,8 @@ int tophalf(simulstate *s, const pmonstate pms, results &r){
     ++r.timeouts;
     return 0;
   }
+//std::cerr << s->ticks << "] hp0: " << hp0 << " e0: " << s->e[0][s->active[0]]
+//          << " hp1: " << hp1 << " e1: " << s->e[1][s->active[1]] << std::endl;
   s->subtimer[0] = s->subtimer[0] ? s->subtimer[0] - 1 : 0;
   s->subtimer[1] = s->subtimer[1] ? s->subtimer[1] - 1 : 0;
   int dom;
@@ -82,6 +84,9 @@ int tophalf(simulstate *s, const pmonstate pms, results &r){
     uint32_t h;
     int ret = check_cache(*s, r, &h, &dom);
     if(ret){
+      // there are nine combinations of moves we might need check from the
+      // six (2x3) moves in play. a player is dominant if any of their moves
+      // are dominant, but we need track the moves individually until th end.
       bool domb[2][TEAMSIZE]{};
       const auto sh0 = s->shields[0];
       const auto sh1 = s->shields[1];
@@ -91,7 +96,7 @@ int tophalf(simulstate *s, const pmonstate pms, results &r){
       const auto p0c2 = can_charged2(s, pms, 0);
       const auto p1c2 = can_charged2(s, pms, 1);
       const auto p1ca2 = pms[1][s->active[1]].ca2;
-      // p0 tries its charged moves with all of p1's moves
+      // p0 tries its charged moves with all of p1's moves (3 combos/path)
       if(p0c1){
         bottomhalf_p0charged(r, 1, ca1);
       }else{
@@ -119,6 +124,7 @@ int tophalf(simulstate *s, const pmonstate pms, results &r){
       }
       // always handle the fast-fast case
       dom_takeup(domb[0][0], domb[1][0], bottomhalf_allfast, s, pms, r);
+      // check all six moves to see if either player was dominant
       dom = dom_determine(domb);
       if(ret < 0){
         update_cache(r, h, dom);
@@ -126,5 +132,6 @@ int tophalf(simulstate *s, const pmonstate pms, results &r){
     } // cache hit, skip the subtree
   }
   --s->ticks;
+//std::cerr << s->ticks << "] " << dom << std::endl;
   return dom;
 }
