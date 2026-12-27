@@ -108,7 +108,9 @@ inline int bottomhalf_charged_fast(simulstate *s, const pmonstate pms, results &
   return bias_doms(player, dom, tophalf(s, pms, r));
 }
 
-// pass three 2-vectors of player id, attacks used/aids, and shield state
+// pass three 2-vectors of player id, attacks used/aids, and shield state.
+// both players are throwing a charged move, and the order has been
+// determined. ps[0] will be throwing first.
 inline int bottomhalf_cc_ordered(simulstate *s, const pmonstate pms, results &r,
                                  const int *ps, const attack **as,
                                  const int *aids, const int *ss){
@@ -121,9 +123,12 @@ inline int bottomhalf_cc_ordered(simulstate *s, const pmonstate pms, results &r,
   if(throw_charged_move(s, ps[0], as[0], aids[0], ss[0])){
     throw_charged_move(s, ps[1], as[1], aids[1], ss[1]);
   }
-  return unite_doms(dom, tophalf(s, pms, r));
+  return bias_doms(ps[0], dom, tophalf(s, pms, r));
 }
 
+// both players are throwing a charged move. cmp will come into play. if cmp is
+// a tie, it's a coin flip, and we must simulate both orders. dominance
+// requires both paths in such a case, so use unite_doms().
 inline int bottomhalf_charged_charged(simulstate *s, const pmonstate pms, results &r,
                                       const attack *p0c, const attack *p1c,
                                       int aid0, int aid1,
