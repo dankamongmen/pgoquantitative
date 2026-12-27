@@ -67,6 +67,8 @@ void write_header(std::ostream &fp, const std::string &title, const std::string 
   emit_pstring(fp, "pgosearch.css\">", pdir);
   fp << "<title>" << title << "</title>";
   fp << headcheese;
+  fp << "<script async src=\"https://www.googletagmanager.com/gtm.js?id=GTM-MR2TQ2X7\"></script>"
+"<script> window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());</script>";
   fp << "</head>" << std::endl;
   fp << "<body>" << std::endl;
   write_navbar(fp, pdir, searchdefault);

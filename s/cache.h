@@ -1,8 +1,8 @@
 #ifndef S_CACHE_H
 #define S_CACHE_H
 
-// we have 28 bits of discriminant
-constexpr auto MEMOMASK = 0xfffffff;
+// we have 20 bits of discriminant
+constexpr auto MEMOMASK = 0xfffff;
 constexpr unsigned long CACHEELEMS = MEMOMASK + 1;
 
 struct cacheelem {

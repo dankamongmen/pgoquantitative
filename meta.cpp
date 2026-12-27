@@ -1,4 +1,5 @@
 #include "html.h"
+#include "s/simul.h"
 
 // prediction results
 struct predict {
@@ -24,8 +25,21 @@ struct predict {
 
 };
 
-int predict_ko(const predict &p, const predict &opp){
-  return p.st->time_to_ko(*opp.st, p.f, p.c1, p.c2);
+// FIXME just store pmon in predict
+void seed_pmon(pmon &p, const stats *s, const attack *f, const attack *c1, const attack *c2){
+  p.s = *s;
+  p.fa = f;
+  p.ca1 = c1;
+  p.ca2 = c2;
+}
+
+int predict_simul(const predict &p, const predict &opp){
+    pmonstate pm;
+    seed_pmon(pm[0][0], p.st, p.f, p.c1, p.c2);
+    seed_pmon(pm[1][0], opp.st, opp.f, opp.c1, opp.c2);
+    results r;
+std::cerr << "Simulating " << pm[0][0].s.s->name << " vs. " << pm[1][0].s.s->name << std::endl;
+    return simulcore(true, r, pm);
 }
 
 void predict_weapons(std::vector<predict> &predicts, const stats *s){
@@ -60,20 +74,23 @@ void predict_weapons(std::vector<predict> &predicts, const stats *s){
   }
 }
 
-// first-order prediction: who can knock the other out in fewer turns?
-// have everyone play everyone, total up wins
+// first-order prediction: how many opponents do you dominate?
+// have everyone play everyone (in all configurations), total up doms
 std::vector<predict> predict_rr(const std::vector<stats> &sols){
   std::vector<predict> predicts;
   for(const auto &s : sols){
-    predict_weapons(predicts, &s);
+    const std::vector<std::string> blist{ "Chansey", "Blissey", "Aegislash", "Mandibuzz", };
+    if(blist.end() == std::find(blist.begin(), blist.end(), s.s->name)){
+      predict_weapons(predicts, &s);
+    }
   }
   for(auto p = predicts.begin() ; p != predicts.end() ; ++p){
     for(auto opp = p + 1 ; opp != predicts.end() ; ++opp){
-      auto t1 = predict_ko(*p, *opp);
-      auto t2 = predict_ko(*opp, *p);
-      if(t1 < t2){
+      auto r = predict_simul(*p, *opp);
+      if(r < 0){
+std::cerr << p->st->s->name << " dominates" << std::endl;
         ++p->wins;
-      }else if(t2 < t1){
+      }else if(r > 0){
         ++opp->wins;
       }
     }

@@ -1,5 +1,5 @@
 .DELETE_ON_ERROR:
-.PHONY: all preview testsimul clean test testdb testweb web graphs upload testlowmem
+.PHONY: all preview clean test testdb testweb web graphs upload
 .DEFAULT_GOAL:=test
 
 CPP:=clang++
@@ -179,7 +179,7 @@ preview: $(PAPERBACK).pdf
 
 all: $(TEAMBUILDER) $(CALCULATOR) \
 	$(MOSTPOWER) $(PDF) $(SIMUL) $(NOSHINY) $(NOSHADOW) \
-	testdb testsimul $(COVERSETS) $(DYNATYPES) $(WEBPAGES) test
+	testdb $(COVERSETS) $(DYNATYPES) $(WEBPAGES) test
 
 $(OUT)/dynas-%.html: $(DYNAS) $(WEB)/$(CSS)
 	@mkdir -p $(@D)
@@ -557,9 +557,7 @@ $(OUT)/%.o: %.cpp $(COREHEADERS) html.h
 	@mkdir -p $(@D)
 	$(CPP) $(CPPFLAGS) -c -o $@ $(<F)
 
-test: testsimul testlowmem
-
-testlowmem: $(TEAMBUILDER) testdb testweb
+test: $(TEAMBUILDER) testdb
 	$< metagross -u 0-0-0@1 'zen headbutt' psychic
 	$< metagross 0-4-15@29 'zen headbutt' psychic
 	$< 'shadow metagross' 15-15-15@99 'zen headbutt' 'psychic/meteor mash'
@@ -572,28 +570,6 @@ testwebfull: testweb
 
 testdb: $(TESTDB)
 	$(<)
-
-testsimul: $(SIMUL)
-	time $(<) clodsire opt1500 "poison sting" "megahorn" sawk opt1500 "low kick" "focus blast"
-	time $(<) sawk opt1500 "low kick" "focus blast" clodsire opt1500 "poison sting" "megahorn"
-
-testsimulfull: $(SIMUL)
-	time $(<) clodsire opt1500 "poison sting" "earthquake" sawk opt1500 "low kick" "low sweep"
-	time $(<) clodsire max "poison sting" "megahorn/earthquake" sawk max "low kick" "focus blast/low sweep"
-	time $(<) clodsire opt1500 "poison sting" "megahorn" sawk opt1500 "low kick" "focus blast" \
-						feebas opt1500 tackle "mirror coat" milotic opt1500 waterfall surf
-	time $(<) clodsire max "poison sting" "megahorn" sawk max "low kick" "focus blast" \
-						feebas max tackle "mirror coat" milotic max waterfall surf
-	time $(<) clodsire opt1500 "poison sting" "earthquake/megahorn" \
-						talonflame opt1500 incinerate "brave bird/fire blast" \
-						'shadow jumpluff' opt1500 "bullet seed" "acrobatics/solar beam" \
-						dusknoir opt1500 astonish "shadow ball/dynamic punch"
-	time $(<) clodsire opt750 "poison sting" "earthquake/megahorn" \
-						talonflame opt750 incinerate "brave bird/fire blast" \
-						quagsire opt750 "water gun" "earthquake/sludge bomb" \
-						jumpluff opt750 "bullet seed" "acrobatics/solar beam" \
-						dusknoir opt750 astonish "shadow ball/dynamic punch" \
-						gallade opt750 confusion "synchronoise/leaf blade"
 
 upload: testweb
 	rsync -avzL webpage/ qemfd.net:/var/www/pgo

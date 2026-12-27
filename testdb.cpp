@@ -710,6 +710,8 @@ bool test_simul(){
       { "Arboliva", &ATK_Razor_Leaf, &ATK_Trailblaze, nullptr, }, 1, },
     { { "Greninja", &ATK_Water_Shuriken, &ATK_Hydro_Cannon, &ATK_Brutal_Swing, },
       { "Skeledirge", &ATK_Incinerate, &ATK_Blast_Burn, &ATK_Shadow_Ball, }, -1, },
+    { { "Clodsire", &ATK_Poison_Sting, &ATK_Megahorn, nullptr, },
+      { "Sawk", &ATK_Low_Kick, &ATK_Focus_Blast, nullptr, }, -1, },
   };
   for(const auto &t : tests){
     auto s = lookup_species(t.p1.n);
