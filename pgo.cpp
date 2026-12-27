@@ -1677,7 +1677,7 @@ int lex_pmon(pmon* p, int *argc, char ***argv){
       std::cerr << "warning: " << spstr << " does not have a shadow form" << std::endl;
     }
   }
-  if(*argc < 2){
+  if(*argc < 4){
     std::cerr << "expected 4 arguments, " << *argc << " left" << std::endl;
     lex_pmon_helper(sp);
     return -1;

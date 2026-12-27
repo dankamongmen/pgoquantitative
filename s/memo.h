@@ -4,7 +4,7 @@
 #include <murmurhash.h>
 
 // if nomemo, the cache is disabled. everything will act like a cache miss.
-int init_cache(bool nomemo);
+void init_cache(bool nomemo);
 // if verbose, statistics will be printed.
 int stop_cache(bool verbose);
 
