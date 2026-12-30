@@ -551,7 +551,7 @@ $(OUT)/pokemon.o: pokemon.cpp $(POKEMONH)
 	@mkdir -p $(@D)
 	$(CPP) $(CPPFLAGS) -c -o $@ $(<F)
 
-$(OUT)/%.o: %.cpp $(COREHEADERS) html.h
+$(OUT)/%.o: %.cpp $(COREHEADERS) html.h $(SIMULINC)
 	@mkdir -p $(@D)
 	$(CPP) $(CPPFLAGS) -c -o $@ $(<F)
 
