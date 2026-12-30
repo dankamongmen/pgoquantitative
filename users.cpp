@@ -60,10 +60,6 @@ print_attack_users(const attack *a){
     // we don't want to list mega/primal forms
     print_attack_users_sdex(a, &printed);
   }
-  // FIXME improve subtitle or use something else
-  if(!adventure_effect(a->name).empty()){
-    printf("\\tcbsubtitle{Adventure Effect}");
-  }
   printf("\n\\end{attackbox}\n");
   if(a->type != TYPECOUNT){
     printf("\\pagecolor{%s!25!white}", tname_capitalized(a->type));
