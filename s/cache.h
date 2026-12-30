@@ -73,15 +73,18 @@ int check_cache(const simulstate &s, results &r, uint32_t *h, int *dom){
     ++cache_used;
     return -1;
   }
-  if(elem.state == cacheelem::ELEMOPEN){
-    ++cache_late;
-    return 1;
-  }
   // if we got here, element must be set. check if it's valid for us.
   if(elem.s != s){
     ++cache_misses;
+    if(elem.state == cacheelem::ELEMOPEN){
+      return 1;
+    }
     init_elem(elem, s, r);
     return -1;
+  }
+  if(elem.state == cacheelem::ELEMOPEN){
+    ++cache_late;
+    return 1;
   }
   if(~0ULL - r.wins[0] < elem.r.wins[0]){
     std::cerr << "team 0 wins overflowed" << std::endl;
