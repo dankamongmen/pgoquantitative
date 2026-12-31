@@ -90,7 +90,15 @@ std::vector<predict> predict_rr(const std::vector<stats> &sols){
     predict_weapons(predicts, &s);
   }
   for(auto p = predicts.begin() ; p != predicts.end() ; ++p){
-    for(auto opp = p + 1 ; opp != predicts.end() ; ++opp){
+    if(p->st->mhp > 200){
+std::cout << p->st->s->name << " is too beefy, skipping" << std::endl;
+      continue;
+    }
+    for(auto opp = predicts.rbegin() ; std::prev(opp.base()) != p ; ++opp){
+      if(opp->st->mhp > 200){
+std::cout << opp->st->s->name << " is too beefy, skipping" << std::endl;
+        continue;
+      }
       auto r = predict_simul(*p, *opp);
       if(r < 0){
 std::cout << "p0 " << p->st->s->name << " dominates" << std::endl;
@@ -114,7 +122,8 @@ std::cout << "total: " << predicts.size() << std::endl;
 }
 
 [[noreturn]] void usage(const char *argv0){
-  std::cerr << "usage: " << argv0 << " format" << std::endl;
+  std::cerr << "usage: " << argv0 << " format [ -v ]" << std::endl;
+  std::cerr << "-v: run prediction engine" << std::endl;
   std::cerr << "formats:" << std::endl;
   for(const auto &c : cups){
     std::cerr << " " << c.name << ": " << c.longname << std::endl;
@@ -265,7 +274,7 @@ void generate_typings(const std::vector<species> &pop,
       });
 }
 
-int write_format(std::ostream &fp, const cup &c){
+int write_format(std::ostream &fp, const cup &c, bool predict){
   const std::string style = "<style>"
 "a { white-space: nowrap; }"
 "table.coverset { margin: 0 0 0 2em; }"
@@ -310,8 +319,9 @@ int write_format(std::ostream &fp, const cup &c){
   write_saras(fp, pop, typings);
   write_rankings(fp);
   write_footer(fp, false);
-  // FIXME
-  predict_rr(sols);
+  if(predict){
+    predict_rr(sols);
+  }
   return 0;
 }
 
@@ -364,12 +374,19 @@ int write_index(std::ostream &fp){
 
 // for a given cup, list participants, cover sets, and determine the meta
 int main(int argc, const char **argv){
-  if(argc != 2){
+  bool predict = false;
+  if(argc < 2){
     usage(argv[0]);
+  }else if(argc > 3){
+    usage(argv[0]);
+  }else if(argc == 3){
+    if(strcmp(argv[2], "-v") == 0){
+      predict = true;
+    }
   }
   for(const auto &c : cups){
     if(strcasecmp(argv[1], c.name) == 0){
-      return write_format(std::cout, c);
+      return write_format(std::cout, c, predict);
     }
   }
   if(strcmp(argv[1], "index") == 0){
