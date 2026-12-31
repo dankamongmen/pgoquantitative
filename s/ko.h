@@ -16,7 +16,7 @@ int handle_one_ko(simulstate *s, const pmonstate pms, results &r, int player){
     }
   }
   if(!replaced){
-    ++r.wins[other_player(player)];
+    //++r.wins[other_player(player)];
     return other_player(player) ? 1 : -1;
   }
   return dom;
@@ -46,17 +46,17 @@ int handle_dual_kos(simulstate *s, const pmonstate pms, results &r){
   }
   if(foundp){ // player 0 had more
     if(!foundq){ // player 1 did not; p0 wins
-      ++r.wins[0];
+      //++r.wins[0];
       return -1;
     } // player 1 also had more, no result
   }else{ // need check to see if p1 had more
     for(unsigned q = 0 ; q < TEAMSIZE ; ++q){
       if(s->hp[1][q]){ // p1 did, they win
-        ++r.wins[1];
+        //++r.wins[1];
         return 1;
       }
     }
-    ++r.ties; // zorn, all dead
+    //++r.ties; // zorn, all dead
     return 0;
   }
   return dom;

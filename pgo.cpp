@@ -947,6 +947,51 @@ void generate_population(const tarray &want, const tarray &exclude,
   }
 }
 
+// set empty to interpret an empty tvec as all types (used for intypes)
+void vec_to_tarray(const std::vector<pgo_types_e> tvec, tarray &ta, bool empty){
+  for(auto &t : ta){
+    t = false;
+  }
+  if(!tvec.size()){
+    if(empty){
+      for(auto t = TYPESTART ; t < TYPECOUNT ; ++t){
+        ta[t] = true;
+      }
+    }
+  }else{
+    for(auto t : tvec){
+      ta[t] = true;
+    }
+  }
+}
+
+bool strings_to_specvec(const std::vector<std::string> &strs, std::vector<const species *> &svec){
+  for(const auto &s : strs){
+    auto sp = lookup_species(s);
+    if(!sp){
+      return false;
+    }
+    svec.push_back(sp);
+  }
+  return true;
+}
+
+int generate_population(const cup &c, std::vector<species> &pop){
+  tarray intypes, outtypes;
+  vec_to_tarray(c.intypes, intypes, true);
+  vec_to_tarray(c.outtypes, outtypes, false);
+  std::vector<const species *> informs;
+  std::vector<const species *> outforms;
+  if(!strings_to_specvec(c.informs, informs)){
+    return -1;
+  }
+  if(!strings_to_specvec(c.outforms, outforms)){
+    return -1;
+  }
+  generate_population(intypes, outtypes, informs, outforms, c.outcats, c.usable_pred, pop);
+  return 0;
+}
+
 void generate_targtypes(speciesit begin, speciesit end, std::vector<std::pair<pgo_types_e, pgo_types_e>> &typepop){
   for(auto s = begin ; s != end ; ++s){
     bool found = false;

@@ -62,11 +62,11 @@ int tophalf(simulstate *s, const pmonstate pms, results &r){
   const int hp1 = s->hp[1][s->active[1]];
 
   if(++s->ticks >= TICKSMAX){
-    ++r.timeouts;
+    //++r.timeouts;
     return 0;
   }
-//std::cerr << s->ticks << "] hp0: " << hp0 << " e0: " << s->e[0][s->active[0]]
-//          << " hp1: " << hp1 << " e1: " << s->e[1][s->active[1]] << std::endl;
+/*std::cerr << s->ticks << "] hp0: " << hp0 << " e0: " << s->e[0][s->active[0]]
+          << " hp1: " << hp1 << " e1: " << s->e[1][s->active[1]] << std::endl;*/
   s->subtimer[0] = s->subtimer[0] ? s->subtimer[0] - 1 : 0;
   s->subtimer[1] = s->subtimer[1] ? s->subtimer[1] - 1 : 0;
   int dom;

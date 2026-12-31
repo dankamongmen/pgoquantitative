@@ -1,14 +1,13 @@
 #ifndef S_CACHE_H
 #define S_CACHE_H
 
-// we have 28 bits of discriminant
-constexpr auto MEMOMASK = 0xfffffff;
+// we have 24 bits of discriminant
+constexpr auto MEMOMASK = 0xffffff;
 constexpr unsigned long CACHEELEMS = MEMOMASK + 1;
 
 struct cacheelem {
   simulstate s;
   results r;
-  int dom;
   enum {
     ELEMINIT, // element has never been touched
     ELEMOPEN, // element is open and waiting to be closed
@@ -86,7 +85,7 @@ int check_cache(const simulstate &s, results &r, uint32_t *h, int *dom){
     ++cache_late;
     return 1;
   }
-  if(~0ULL - r.wins[0] < elem.r.wins[0]){
+  /*if(~0ULL - r.wins[0] < elem.r.wins[0]){
     std::cerr << "team 0 wins overflowed" << std::endl;
     throw std::exception();
   }
@@ -100,8 +99,8 @@ int check_cache(const simulstate &s, results &r, uint32_t *h, int *dom){
     std::cerr << "ties overflowed" << std::endl;
     throw std::exception();
   }
-  r.ties += elem.r.ties;
-  *dom = elem.dom;
+  r.ties += elem.r.ties;*/
+  *dom = elem.r.dom;
   ++cache_hits;
   return 0;
 }
@@ -113,10 +112,10 @@ void update_cache(results &r, uint32_t h, int dom){
       std::cerr << "error: state was " << elem.state << " for " << h << std::endl;
       throw std::exception();
     }
-    elem.r.wins[0] = r.wins[0] - elem.r.wins[0];
+    /*elem.r.wins[0] = r.wins[0] - elem.r.wins[0];
     elem.r.wins[1] = r.wins[1] - elem.r.wins[1];
-    elem.r.ties = r.ties - elem.r.ties;
-    elem.dom = dom;
+    elem.r.ties = r.ties - elem.r.ties;*/
+    elem.r.dom = dom;
     elem.state = cacheelem::ELEMSET;
   }
 }

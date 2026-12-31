@@ -38,8 +38,16 @@ int predict_simul(const predict &p, const predict &opp){
     seed_pmon(pm[0][0], p.st, p.f, p.c1, p.c2);
     seed_pmon(pm[1][0], opp.st, opp.f, opp.c1, opp.c2);
     results r;
-std::cerr << "Simulating " << pm[0][0].s.s->name << " vs. " << pm[1][0].s.s->name << std::endl;
-    return simulcore(true, r, pm);
+std::cout << "Simulating " << pm[0][0].s.s->name << " (" << p.f->name << "/" << p.c1->name;
+    if(p.c2){
+      std::cout << "/" << p.c2->name;
+    }
+    std::cout << ") vs. " << pm[1][0].s.s->name << " (" << opp.f->name << "/" << opp.c1->name;
+    if(opp.c2){
+      std::cout << "/" << opp.c2->name;
+    }
+std::cout << ")" << std::endl;
+    return simulcore(false, r, pm);
 }
 
 void predict_weapons(std::vector<predict> &predicts, const stats *s){
@@ -79,32 +87,29 @@ void predict_weapons(std::vector<predict> &predicts, const stats *s){
 std::vector<predict> predict_rr(const std::vector<stats> &sols){
   std::vector<predict> predicts;
   for(const auto &s : sols){
-    const std::vector<std::string> blist{ "Chansey", "Blissey", "Aegislash", "Mandibuzz", };
-    if(blist.end() == std::find(blist.begin(), blist.end(), s.s->name)){
-      predict_weapons(predicts, &s);
-    }
+    predict_weapons(predicts, &s);
   }
   for(auto p = predicts.begin() ; p != predicts.end() ; ++p){
     for(auto opp = p + 1 ; opp != predicts.end() ; ++opp){
       auto r = predict_simul(*p, *opp);
       if(r < 0){
-std::cerr << "p0 " << p->st->s->name << " dominates" << std::endl;
+std::cout << "p0 " << p->st->s->name << " dominates" << std::endl;
         ++p->wins;
       }else if(r > 0){
-std::cerr << "p1 " << opp->st->s->name << " dominates" << std::endl;
+std::cout << "p1 " << opp->st->s->name << " dominates" << std::endl;
         ++opp->wins;
       }
     }
   }
   std::sort(predicts.begin(), predicts.end());
 for(auto &p : predicts){
-  std::cerr << p.st->s->name << " " << p.f->name << "/" << p.c1->name;
+  std::cout << p.st->s->name << " " << p.f->name << "/" << p.c1->name;
   if(p.c2){
-    std::cerr << "/" << p.c2->name;
+    std::cout << "/" << p.c2->name;
   }
-  std::cerr << ": " << p.wins << std::endl;
+  std::cout << ": " << p.wins << std::endl;
 }
-std::cerr << "total: " << predicts.size() << std::endl;
+std::cout << "total: " << predicts.size() << std::endl;
   return predicts;
 }
 
@@ -116,35 +121,6 @@ std::cerr << "total: " << predicts.size() << std::endl;
   }
   std::cerr << " index: write the index file" << std::endl;
   exit(EXIT_FAILURE);
-}
-
-// set empty to interpret an empty tvec as all types (used for intypes)
-void vec_to_tarray(const std::vector<pgo_types_e> tvec, tarray &ta, bool empty){
-  for(auto &t : ta){
-    t = false;
-  }
-  if(!tvec.size()){
-    if(empty){
-      for(auto t = TYPESTART ; t < TYPECOUNT ; ++t){
-        ta[t] = true;
-      }
-    }
-  }else{
-    for(auto t : tvec){
-      ta[t] = true;
-    }
-  }
-}
-
-bool strings_to_specvec(const std::vector<std::string> &strs, std::vector<const species *> &svec){
-  for(const auto &s : strs){
-    auto sp = lookup_species(s);
-    if(!sp){
-      return false;
-    }
-    svec.push_back(sp);
-  }
-  return true;
 }
 
 void print_sol_set(std::ostream &fp, const stats &sols){
@@ -298,6 +274,7 @@ int write_format(std::ostream &fp, const cup &c){
 "table#stats tr>:nth-child(2) { text-align: left; }"
 "table#stats tr>:nth-child(3) { text-align: right; }"
 "table#stats tr>:nth-child(n+4) { text-align: right; padding: 0 0 0 1em; }"
+"table#typings tr>:nth-child(1) { width: min-content; }" // write them vertically
 "table#typings tr>:nth-child(n-7) { text-align: center; }"
 "table#typings tr>:nth-child(8) { text-align: right; }"
 "table#typings tr>:nth-child(9) { text-align: left; padding: 0 0 0 1em; }"
@@ -308,19 +285,10 @@ int write_format(std::ostream &fp, const cup &c){
 "table#saras tr>:nth-child(10) { text-align: left; padding: 0 0 0 1em; }"
 "</style>";
   write_header(fp, c.longname, style, 1, "");
-  tarray intypes, outtypes;
-  vec_to_tarray(c.intypes, intypes, true);
-  vec_to_tarray(c.outtypes, outtypes, false);
-  std::vector<const species *> informs;
-  std::vector<const species *> outforms;
-  if(!strings_to_specvec(c.informs, informs)){
-    return -1;
-  }
-  if(!strings_to_specvec(c.outforms, outforms)){
-    return -1;
-  }
   std::vector<species> pop;
-  generate_population(intypes, outtypes, informs, outforms, c.outcats, c.usable_pred, pop);
+  if(generate_population(c, pop)){
+    return -1;
+  }
   std::vector<stats> sols;
   if(generate_optstats(c.cpbound, pop, sols)){
     return -1;
@@ -343,7 +311,7 @@ int write_format(std::ostream &fp, const cup &c){
   write_rankings(fp);
   write_footer(fp, false);
   // FIXME
-  //predict_rr(sols);
+  predict_rr(sols);
   return 0;
 }
 

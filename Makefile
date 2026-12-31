@@ -46,9 +46,9 @@ WEBPAGES:=$(addprefix $(WEB)/, $(CSS) \
 						select-options \
 						$(addsuffix Nx1, chargedattackshtml fastattacks) \
 						$(addsuffix 3x3, chargedattackshtml fastattacks) \
-						$(addsuffix ML, list functional cp amean gmean atk def mhp bulk) \
-						$(addsuffix UL, list functional evolworse amean gmean atk def mhp bulk goodhundos) \
-						$(addsuffix GL, list functional evolworse amean gmean atk def mhp bulk goodhundos) \
+						$(addsuffix ML, list functional cp amean gmean atk def mhp bulk ohko) \
+						$(addsuffix UL, list functional evolworse amean gmean atk def mhp bulk goodhundos ohko) \
+						$(addsuffix GL, list functional evolworse amean gmean atk def mhp bulk goodhundos ohko) \
 						$(addprefix dynas-, all $(TYPES)) \
 						$(addprefix formats/, index $(GBLFORMATS))))
 
@@ -391,6 +391,18 @@ $(OUT)/listUL.html: $(OUT)/stat
 $(OUT)/listML.html: $(OUT)/stat
 	@mkdir -p $(@D)
 	$(<) 2500 0 > $@
+
+$(OUT)/ohkoGL.html: $(OUT)/ohko
+	@mkdir -p $(@D)
+	$(<) ogl > $@
+
+$(OUT)/ohkoUL.html: $(OUT)/ohko
+	@mkdir -p $(@D)
+	$(<) oul > $@
+
+$(OUT)/ohkoML.html: $(OUT)/ohko
+	@mkdir -p $(@D)
+	$(<) oml > $@
 
 $(OUT)/%GL.html: $(OUT)/%
 	@mkdir -p $(@D)

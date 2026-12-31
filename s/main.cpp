@@ -112,9 +112,9 @@ int main(int argc, char** argv){
   }
   results r;
   int dom = simulcore(nomemo, r, pmons);
-  auto total = r.wins[0] + r.wins[1] + r.ties;
+  /*auto total = r.wins[0] + r.wins[1] + r.ties;
   std::cout << " total: " << total << " p0 " << r.wins[0] * 100.0 / total
-    << "% p1 " << r.wins[1] * 100.0 / total << "% t " << r.ties * 100.0 / total << "%" << std::endl;
+    << "% p1 " << r.wins[1] * 100.0 / total << "% t " << r.ties * 100.0 / total << "%" << std::endl;*/
   if(dom > 0){
     printf("p1 dominates\n");
   }else if(dom < 0){

@@ -7,13 +7,7 @@
 #include "../pgotypes.h"
 
 struct results {
-  uint64_t wins[2], ties, timeouts; // win/tie counts
-
-  results() :
-    wins(0, 0),
-    ties(0),
-    timeouts(0)
-  { }
+  int dom;
 };
 
 using pmonstate = pmon[2][TEAMSIZE];
@@ -23,7 +17,7 @@ using pmonstate = pmon[2][TEAMSIZE];
 struct simulstate { // dynamic elements
   uint16_t hp[2][TEAMSIZE]; // hp of pokemon
   uint16_t e[2][TEAMSIZE];  // energy of pokemon         [0..100]
-  uint16_t dam[2][TEAMSIZE];// precalc damage for attacks
+  uint16_t dam[2][TEAMSIZE];// precalc damage for attacks (for convenience)
   uint8_t turns[2];         // turns left in fast attack   [0..5]
   uint8_t subtimer[2];      // substitution timers        [0..90]
   int8_t buffleva[2];       // active attack buff levels  [-4..4]
@@ -86,11 +80,11 @@ struct simulstate { // dynamic elements
     cmp = a0 > a1 ? -1 : a1 > a0 ? 1 : 0;
   }
 
-  // don't compare cmp
+  // don't compare cmp or dam
   inline bool operator==(const simulstate& r) {
-    if(ticks != r.ticks){
+    /*if(ticks != r.ticks){
       return false;
-    }
+    }*/
     for(unsigned p = 0 ; p < 2 ; ++p){
       if(turns[p] != r.turns[p] ||
           subtimer[p] != r.subtimer[p] ||
@@ -137,6 +131,26 @@ int tophalf(simulstate *s, const pmonstate pms, results &r);
 // since "tales of transformation", the switch timer is 45s (90 turns)
 constexpr unsigned long SWITCH_TIMER_TURNS = 90;
 
+bool slow_sim_side(unsigned hp, unsigned fd, unsigned c1d, unsigned c2d){
+  unsigned cmax = c1d > c2d ? c1d : c2d;
+  if(cmax < hp / 3 && fd <= 3){
+    return true;
+  }
+  return false;
+}
+
+// detect very long simulations via heuristics, mostly damage vs hp
+bool slow_sim(const pmonstate pm, const simulstate &s){
+  // we just check the active team members
+  const pmon *p0 = &pm[0][s.active[0]];
+  const pmon *p1 = &pm[1][s.active[1]];
+  if(slow_sim_side(p0->s.mhp, s.dam[1][0], s.dam[1][1], s.dam[1][2]) ||
+     slow_sim_side(p1->s.mhp, s.dam[0][0], s.dam[0][1], s.dam[0][2])){
+    return true;
+  }
+  return false;
+}
+
 #include <sys/resource.h>
 int simulcore(bool nomemo, results &r, const pmonstate pm){
   // disable coredumps at this point, since we allocate a huge amount of memory
@@ -145,8 +159,7 @@ int simulcore(bool nomemo, results &r, const pmonstate pm){
   if(!nomemo){
     setrlimit(RLIMIT_CORE, &rlim);
   }
-  init_cache(nomemo);
-  r.wins[0] = r.wins[1] = r.ties = r.timeouts = 0;
+  //r.wins[0] = r.wins[1] = r.ties = r.timeouts = 0;
   bool valids[2]{false, false};
   for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
     for(unsigned t = 0 ; t < 2 ; ++t){
@@ -162,9 +175,14 @@ int simulcore(bool nomemo, results &r, const pmonstate pm){
     throw std::invalid_argument("no players were assigned");
   }
   simulstate s{pm};
+  if(slow_sim(pm, s)){
+    std::cerr << "skipping overly slow simulation" << std::endl;
+    return 0; // FIXME
+  }
+  init_cache(nomemo);
   int dom = tophalf(&s, pm, r);
   stop_cache(true);
-  std::cout << "p0: " << r.wins[0] << " p1: " << r.wins[1] << " ties: " << r.ties << " tos: " << r.timeouts << std::endl;
+  //std::cout << "p0: " << r.wins[0] << " p1: " << r.wins[1] << " ties: " << r.ties << " tos: " << r.timeouts << std::endl;
   return dom;
 }
 
