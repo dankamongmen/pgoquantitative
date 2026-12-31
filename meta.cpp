@@ -90,15 +90,7 @@ std::vector<predict> predict_rr(const std::vector<stats> &sols){
     predict_weapons(predicts, &s);
   }
   for(auto p = predicts.begin() ; p != predicts.end() ; ++p){
-    if(p->st->mhp > 200){
-std::cout << p->st->s->name << " is too beefy, skipping" << std::endl;
-      continue;
-    }
     for(auto opp = predicts.rbegin() ; std::prev(opp.base()) != p ; ++opp){
-      if(opp->st->mhp > 200){
-std::cout << opp->st->s->name << " is too beefy, skipping" << std::endl;
-        continue;
-      }
       auto r = predict_simul(*p, *opp);
       if(r < 0){
 std::cout << "p0 " << p->st->s->name << " dominates" << std::endl;

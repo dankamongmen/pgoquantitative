@@ -15,12 +15,15 @@ struct results {
 
 using pmonstate = pmon[2][TEAMSIZE];
 
+inline int other_player(int player){
+  return !player; // player is always 0 or 1
+}
+
 #include "damage.h"
 
 struct simulstate { // dynamic elements
   uint16_t hp[2][TEAMSIZE]; // hp of pokemon
   uint16_t e[2][TEAMSIZE];  // energy of pokemon         [0..100]
-  uint16_t dam[2][TEAMSIZE];// precalc damage for attacks (for convenience)
   uint8_t turns[2];         // turns left in fast attack   [0..5]
   uint8_t subtimer[2];      // substitution timers        [0..90]
   int8_t buffleva[2];       // active attack buff levels  [-4..4]
@@ -28,11 +31,9 @@ struct simulstate { // dynamic elements
   uint8_t shields[2];       // number of shields available [0..2]
   uint8_t active[2];        // indexes of active pokémon   [0..2]
   int16_t ticks;            // timer ticks thus far
-  int cmp;                  // <=> for charged move prio
 
   simulstate() :
-    ticks(0),
-    cmp(0)
+    ticks(0)
   { }
 
   simulstate(const pmonstate pms) :
@@ -53,41 +54,45 @@ struct simulstate { // dynamic elements
     }
   }
 
+  inline const pmon *activemon(const pmonstate pms, int p) const {
+    return &pms[p][active[p]];
+  }
+
+  // damage inflicted by player p on player other_player(p) including buffs
+  unsigned damage(const pmonstate pms, int p, const attack *a) const {
+    const pmon *con = activemon(pms, p);
+    const pmon *opp = activemon(pms, other_player(p));
+    return calc_damage(con->s, opp->s, a, buffleva[p], bufflevd[other_player(p)]);
+  }
+
+  inline int cmp(const pmonstate pms) const {
+    const pmon *p0 = &pms[0][active[0]];
+    const pmon *p1 = &pms[1][active[1]];
+    const float a0 = p0->s.effa;
+    const float a1 = p1->s.effa;
+    return a0 > a1 ? -1 : a1 > a0 ? 1 : 0;
+  }
+
   // whenever players change or a buff/debuff takes effect we must recalculate
   // the damages of the [4..6] attacks currently in play.
   inline void calculate_damages(const pmonstate pms){
     const pmon *p0 = &pms[0][active[0]];
     const pmon *p1 = &pms[1][active[1]];
-    dam[0][0] = calc_damage(p0->s, p1->s, p0->fa, buffleva[0], bufflevd[1]);
-    dam[0][1] = calc_damage(p0->s, p1->s, p0->ca1, buffleva[0], bufflevd[1]);
+    std::cout << "p0f " << damage(pms, 0, p0->fa) <<
+      " p0c1 " << damage(pms, 0, p0->ca1);
     if(p0->ca2){
-      dam[0][2] = calc_damage(p0->s, p1->s, p0->ca2, buffleva[0], bufflevd[1]);
-    }else{
-      dam[0][2] = 0;
+      std::cout << " p0c2 " << damage(pms, 0, p0->ca2);
     }
-    dam[1][0] = calc_damage(p1->s, p0->s, p1->fa, buffleva[1], bufflevd[0]);
-    dam[1][1] = calc_damage(p1->s, p0->s, p1->ca1, buffleva[1], bufflevd[0]);
+    std::cout << " p1f " << damage(pms, 1, p1->fa) <<
+      " p1c1 " << damage(pms, 1, p1->ca1);
     if(p1->ca2){
-      dam[1][2] = calc_damage(p1->s, p0->s, p1->ca2, buffleva[1], bufflevd[0]);
-    }else{
-      dam[1][2] = 0;
+      std::cout << " p0c2 " << damage(pms, 1, p1->ca2);
     }
-    std::cout << "p0f " << dam[0][0] <<
-      " p0c1 " << dam[0][1] <<
-      " p0c2 " << dam[0][2] <<
-      " p1f " << dam[1][0] <<
-      " p1c1 " << dam[1][1] <<
-      " p1c2 " << dam[1][2] << std::endl;
-    const float a0 = p0->s.effa;
-    const float a1 = p1->s.effa;
-    cmp = a0 > a1 ? -1 : a1 > a0 ? 1 : 0;
+    std::cout << std::endl;
   }
 
-  // don't compare cmp or dam
-  inline bool operator==(const simulstate& r) {
-    /*if(ticks != r.ticks){
-      return false;
-    }*/
+  // don't compare ticks
+  inline bool operator==(const simulstate& r) const {
     for(unsigned p = 0 ; p < 2 ; ++p){
       if(turns[p] != r.turns[p] ||
           subtimer[p] != r.subtimer[p] ||
@@ -109,14 +114,6 @@ struct simulstate { // dynamic elements
 
 };
 
-inline int other_player(int player){
-  return !player; // player is always 0 or 1
-}
-
-inline const pmon *activemon(const simulstate *s, const pmonstate pms, int p){
-  return &pms[p][s->active[p]];
-}
-
 inline void subin(simulstate *s, const pmonstate pms, int player, int pos){
   s->active[player] = pos;
   s->buffleva[player] = 0;
@@ -134,21 +131,28 @@ int tophalf(simulstate *s, const pmonstate pms, results &r);
 // since "tales of transformation", the switch timer is 45s (90 turns)
 constexpr unsigned long SWITCH_TIMER_TURNS = 90;
 
-bool slow_sim_side(unsigned hp, unsigned fd, unsigned c1d, unsigned c2d){
-  unsigned cmax = c1d > c2d ? c1d : c2d;
-  if(cmax < hp / 3 && fd <= 3){
+bool slow_sim_side(const simulstate &s, const pmonstate pms, int player){
+  const pmon *p = &pms[player][s.active[player]];
+  const pmon *opp = &pms[other_player(player)][s.active[other_player(player)]];
+  if(s.damage(pms, player, p->fa) < opp->s.mhp / 100){
     return true;
   }
-  return false;
+  bool enough = false;
+  if(s.damage(pms, player, p->ca1) >= opp->s.mhp / 3){
+    enough = true;
+  }
+  if(p->ca2){
+    if(s.damage(pms, player, p->ca2) >= opp->s.mhp / 3){
+      enough = true;
+    }
+  }
+  return !enough;
 }
 
 // detect very long simulations via heuristics, mostly damage vs hp
 bool slow_sim(const pmonstate pm, const simulstate &s){
   // we just check the active team members
-  const pmon *p0 = &pm[0][s.active[0]];
-  const pmon *p1 = &pm[1][s.active[1]];
-  if(slow_sim_side(p0->s.mhp, s.dam[1][0], s.dam[1][1], s.dam[1][2]) ||
-     slow_sim_side(p1->s.mhp, s.dam[0][0], s.dam[0][1], s.dam[0][2])){
+  if(slow_sim_side(s, pm, 0) || slow_sim_side(s, pm, 1)){
     return true;
   }
   return false;

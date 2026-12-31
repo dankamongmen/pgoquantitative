@@ -4,7 +4,7 @@ int handle_one_ko(simulstate *s, const pmonstate pms, results &r, int player){
   if(s->turns[other_player(player)]){ // end fast move and credit any energy
     s->turns[other_player(player)] = 0;
     accumulate_energy(&s->e[other_player(player)][s->active[other_player(player)]],
-      activemon(s, pms, other_player(player))->fa->energytrain);
+      s->activemon(pms, other_player(player))->fa->energytrain);
   }
   int dom = DOM_UNINIT;
   for(unsigned p = 0 ; p < TEAMSIZE ; ++p){

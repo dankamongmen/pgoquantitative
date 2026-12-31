@@ -18,7 +18,7 @@ decltype(auto) dom_takeup(bool &p0, bool &p1, F&& f, Args&&... a){
   const auto c = pms[0][s->active[0]].a; \
   simulstate scopy{*s}; \
   dom_takeup(domb[0][cnum], domb[1][0], \
-    bottomhalf_charged_fast, &scopy, pms, r, 0, c, cnum, sh1); \
+    bottomhalf_charged_fast, &scopy, pms, r, 0, c, sh1); \
   if(p1c1){ \
     scopy = *s; \
     dom_takeup(domb[0][cnum], domb[1][1], \
@@ -111,14 +111,14 @@ int tophalf(simulstate *s, const pmonstate pms, results &r){
       if(p1c1){ // now p1c1 and p0 fast, if p1c1 can happen
         simulstate scopy{*s};
         dom_takeup(domb[0][0], domb[1][1],
-            bottomhalf_charged_fast, &scopy, pms, r, 1, p1ca1, 1, sh0);
+            bottomhalf_charged_fast, &scopy, pms, r, 1, p1ca1, sh0);
       }else{
         domb[1][1] = true;
       }
       if(p1c2){ // now p1c2 and p0 fast, if p1c2 can happen
         simulstate scopy{*s};
         dom_takeup(domb[0][0], domb[1][2],
-            bottomhalf_charged_fast, &scopy, pms, r, 1, p1ca2, 2, sh0);
+            bottomhalf_charged_fast, &scopy, pms, r, 1, p1ca2, sh0);
       }else{
         domb[1][2] = true;
       }
