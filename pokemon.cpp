@@ -2540,7 +2540,7 @@ static const std::vector<species> sdex = {
 		true, false, 0, { }, species::CAT_NORMAL, 10, species::EVOL_NOITEM, species::REGION_ALL, 0, {}, },
   // the elefish
   {  604, "Eelektross", TYPE_ELECTRIC, TYPECOUNT, 217, 152, 198, "Eelektrik",
-		{ &ATK_Spark, &ATK_Acid, &ATK_Volt_Switch, &ATK_Thunderbolt, &ATK_Dragon_Claw, &ATK_Crunch, &ATK_Acid_Spray, &ATK_Liquidation, &ATK_Lunge, &ATK_Psychic_Fangs,&ATK_Lunge, &ATK_Psychic_Fangs, },
+		{ &ATK_Spark, &ATK_Acid, &ATK_Volt_Switch, &ATK_Thunderbolt, &ATK_Dragon_Claw, &ATK_Crunch, &ATK_Acid_Spray, &ATK_Liquidation, &ATK_Lunge, &ATK_Psychic_Fangs, },
 		true, false, 0, { &ATK_Volt_Switch, }, species::CAT_NORMAL, 10, species::EVOL_UNOVASTONE, species::REGION_ALL, 0,
     // mega eelektross is planned with Wild Charge+
     {}, },

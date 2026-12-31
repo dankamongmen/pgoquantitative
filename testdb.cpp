@@ -59,7 +59,8 @@ test_species(const species &s){
   // one fast attack and one charged attack.
   bool sawf = false;
   bool sawc = false;
-  for(const auto &a : s.attacks){
+  for(auto ait = s.attacks.begin() ; ait != s.attacks.end() ; ++ait){
+    const auto a = *ait;
     // check that fast attacks precede charged attacks in attack list
     if(fast_attack_p(*a)){
       if(sawc){
@@ -83,6 +84,13 @@ test_species(const species &s){
     if(!atkingtable){
       std::cerr << "table missing attack " << a->name << " learned by " << s.name << std::endl;
       throw std::exception();
+    }
+    // check that the attack isn't duplicated
+    for(auto bit = ait + 1 ; bit != s.attacks.end() ; ++bit){
+      if((*bit)->name == a->name){
+        std::cerr << a->name << " was duplicated" << std::endl;
+        throw std::exception();
+      }
     }
   }
   // check that cost group is correct for category
