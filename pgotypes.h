@@ -898,6 +898,9 @@ get_evolution_count(const species &s, std::vector<const species*>& vec){
 // return the named charged attack iff s can learn it
 static inline const attack *
 species_charged_attack(const species *s, const char *aname){
+  if(attack_named_p(&ATK_Return, aname)){
+    return s->shadow ? &ATK_Return : nullptr;
+  }
   for(const auto a : s->attacks){
     if(!charged_attack_p(*a)){
       continue;

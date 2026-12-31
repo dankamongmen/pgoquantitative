@@ -1571,6 +1571,9 @@ void lex_pmon_helper(const species *s){
       std::cout << "c " << a->name << " (" << tnames[a->type] << ")" << std::endl;
     }
   }
+  if(s->shadow){
+    std::cout << "c " << ATK_Return.name << " (" << tnames[ATK_Return.type] << ")" << std::endl;
+  }
 }
 
 // lex out iv and level in the form iva-ivd-ivs@l or optCP

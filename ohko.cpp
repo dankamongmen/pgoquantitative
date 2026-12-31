@@ -5,6 +5,9 @@ int write_ohkos(std::ostream &fp, const cup &c){
 "a { white-space: nowrap; }"
 "table#ohko tr>:nth-child(n+1) { text-align: left; }"
 "</style>";
+  fp << style;
+  fp << "<table class=\"evenshade\" id=\"ohko\">" << std::endl;
+  fp << "<tr><th>Attacker</th><th>Attack</th><th>Opponent</th></tr>" << std::endl;
   std::vector<species> pop;
   if(generate_population(c, pop)){
     return -1;
@@ -26,12 +29,18 @@ int write_ohkos(std::ostream &fp, const cup &c){
         }
         auto d = calc_damage(s, opp, a, 0, 0);
         if(d >= opp.mhp){
-          // FIXME tabularize
-          fp << "found one: " << s.s->name << " " << a->name << " " << opp.s->name << std::endl;
+          fp << "<tr><td>";
+          link_to_name(fp, s.s->name, true, 0);
+          fp << "</td><td>";
+          link_to_attack(fp, a->name, true, 0);
+          fp << "</td><td>";
+          link_to_name(fp, opp.s->name, true, 0);
+          fp << "</td></tr>" << std::endl;
         }
       }
     }
   }
+  fp << "</table>" << std::endl;
   return 0;
 }
 

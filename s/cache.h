@@ -85,7 +85,7 @@ int check_cache(const simulstate &s, results &r, uint32_t *h, int *dom){
     ++cache_late;
     return 1;
   }
-  /*if(~0ULL - r.wins[0] < elem.r.wins[0]){
+  if(~0ULL - r.wins[0] < elem.r.wins[0]){
     std::cerr << "team 0 wins overflowed" << std::endl;
     throw std::exception();
   }
@@ -95,11 +95,11 @@ int check_cache(const simulstate &s, results &r, uint32_t *h, int *dom){
     throw std::exception();
   }
   r.wins[1] += elem.r.wins[1];
-  if(~0ULL - r.ties < elem.r.ties){
-    std::cerr << "ties overflowed" << std::endl;
+  if(~0ULL - r.draws < elem.r.draws){
+    std::cerr << "draws overflowed" << std::endl;
     throw std::exception();
   }
-  r.ties += elem.r.ties;*/
+  r.draws += elem.r.draws;
   *dom = elem.r.dom;
   ++cache_hits;
   return 0;
@@ -112,9 +112,9 @@ void update_cache(results &r, uint32_t h, int dom){
       std::cerr << "error: state was " << elem.state << " for " << h << std::endl;
       throw std::exception();
     }
-    /*elem.r.wins[0] = r.wins[0] - elem.r.wins[0];
+    elem.r.wins[0] = r.wins[0] - elem.r.wins[0];
     elem.r.wins[1] = r.wins[1] - elem.r.wins[1];
-    elem.r.ties = r.ties - elem.r.ties;*/
+    elem.r.draws = r.draws - elem.r.draws;
     elem.r.dom = dom;
     elem.state = cacheelem::ELEMSET;
   }
