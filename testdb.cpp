@@ -742,6 +742,8 @@ bool test_simul(){
     { { "Cramorant", &ATK_Peck, &ATK_Surf, &ATK_Fly, 351, },
       { "Crustle", &ATK_Smack_Down, &ATK_Rock_Wrecker, &ATK_Return, 402, }, 1, },
   };
+  auto cacheelems = new cacheelem[CACHEELEMS];
+  auto cachetags = new cachetag[CACHEELEMS];
   for(const auto &t : tests){
     auto s = lookup_species(t.p1.n);
     auto st = find_optimal_set(*s, GLCPCAP, 0, false, calc_pok_sprod);
@@ -752,7 +754,7 @@ bool test_simul(){
     seed_pmon(pm[1][0], opps, t.p2.f, t.p2.c1, t.p2.c2);
     results r;
     std::cout << "Simulating " << pm[0][0].s.s->name << " vs. " << pm[1][0].s.s->name << std::endl;
-    auto res = simulcore(false, r, pm);
+    auto res = simulcore(false, r, pm, cacheelems, cachetags);
     if(!check_results(res, r, t)){
       return false;
     }
@@ -761,7 +763,7 @@ bool test_simul(){
     seed_pmon(pm[0][0], opps, t.p2.f, t.p2.c1, t.p2.c2);
     std::cout << "Simulating " << pm[0][0].s.s->name << " vs. " << pm[1][0].s.s->name << std::endl;
     results rinv;
-    auto resinv = simulcore(false, rinv, pm);
+    auto resinv = simulcore(false, rinv, pm, cacheelems, cachetags);
     if(!check_results(-resinv, r, t)){
       return false;
     }
@@ -776,6 +778,8 @@ bool test_simul(){
       opps = tmp;
     }
   }
+  delete[] cacheelems;
+  delete[] cachetags;
   return true;
 }
 

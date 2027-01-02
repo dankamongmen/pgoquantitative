@@ -12,7 +12,7 @@ struct cacheelem {
   results r;
 };
 
-enum cachetag {
+enum cachetag : uint8_t {
   ELEMINIT, // element has never been touched
   ELEMOPEN, // element is open and waiting to be closed
   ELEMSET,  // element is fully prepared for use
@@ -38,19 +38,14 @@ inline uint32_t hash_simulstate(const simulstate &s){
   return h[1];
 }
 
-void init_cache(bool nomemo){
+void init_cache(bool nomemo, cacheelem *es, cachetag *ts){
   if(!nomemo){
 //std::cout << "cache elem size: " << sizeof(*elems) << "b" << std::endl;
-    try{
-      // only need to initialize tags
-      elems = new cacheelem[CACHEELEMS];
-      tags = new cachetag[CACHEELEMS]{};
+    elems = es;
+    tags = ts;
+    // only need to initialize tags
+    memset(tags, 0, sizeof(*tags) * CACHEELEMS);
 //std::cout << "cache elements: " << CACHEELEMS << std::endl;
-    }catch(std::bad_alloc &e){
-      std::cerr << "no cache for you, sorry" << std::endl;
-      elems = nullptr;
-      tags = nullptr;
-    }
   }
   cache_opens = cache_hits = cache_misses = cache_late = cache_used = 0;
 }
@@ -133,7 +128,6 @@ int stop_cache(bool verbose){
         << " opens: " << cache_opens << " late: " << cache_late << std::endl;
       std::cout << " used: " << cache_used << "/" << CACHEELEMS << std::endl;
     }
-    delete[] elems;
   }
   return 0;
 }

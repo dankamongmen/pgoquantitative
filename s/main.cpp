@@ -1,4 +1,5 @@
 #include <cinttypes>
+#include <sys/resource.h>
 #include "simul.h"
 
 void usage(const char *argv0){
@@ -111,7 +112,19 @@ int main(int argc, char** argv){
     usage(argv0);
   }
   results r;
-  int dom = simulcore(nomemo, r, pmons);
+  // disable coredumps at this point, since we allocate a huge amount of memory
+  // if not memoizing, leave them alone
+  cacheelem *cachelems{nullptr};
+  cachetag *cachetags{nullptr};
+  if(!nomemo){
+    struct rlimit rlim{0, 0};
+    setrlimit(RLIMIT_CORE, &rlim);
+    cacheelems = new cacheelem[CACHEELEMS];
+    cachetags = new cachetag[CACHEELEMS];
+  }
+  int dom = simulcore(nomemo, r, pmons, cacheelems, cachetags);
+  delete[] cacheelems;
+  delete[] cachetags;
   auto total = r.wins[0] + r.wins[1] + r.draws;
   std::cout << " total: " << total << " p0 " << r.wins[0] * 100.0 / total
     << "% p1 " << r.wins[1] * 100.0 / total << "% t " << r.draws * 100.0 / total << "%" << std::endl;

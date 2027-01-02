@@ -50,7 +50,7 @@ void seed_pmon(pmon &p, const stats *s, const attack *f, const attack *c1, const
   p.ca2 = c2;
 }
 
-int predict_simul(const predict &p, const predict &opp){
+int predict_simul(const predict &p, const predict &opp, cacheelem *cacheelems, cachetag *cachetags){
     pmonstate pm;
     seed_pmon(pm[0][0], p.st, p.f, p.c1, p.c2);
     seed_pmon(pm[1][0], opp.st, opp.f, opp.c1, opp.c2);
@@ -64,7 +64,7 @@ std::cout << "Simulating " << pm[0][0].s.s->name << " (" << p.f->name << "/" << 
       std::cout << "/" << opp.c2->name;
     }
 std::cout << ")" << std::endl;
-    return simulcore(false, r, pm);
+    return simulcore(false, r, pm, cacheelems, cachetags);
 }
 
 void predict_weapons(std::vector<predict> &predicts, const stats *s){
@@ -102,13 +102,15 @@ void predict_weapons(std::vector<predict> &predicts, const stats *s){
 // first-order prediction: how many opponents do you dominate?
 // have everyone play everyone (in all configurations), total up doms
 std::vector<predict> predict_rr(const std::vector<stats> &sols){
+  cacheelem *cacheelems = new cacheelem[CACHEELEMS];
+  cachetag *cachetags = new cachetag[CACHEELEMS];
   std::vector<predict> predicts;
   for(const auto &s : sols){
     predict_weapons(predicts, &s);
   }
   for(auto p = predicts.begin() ; p != predicts.end() ; ++p){
     for(auto opp = predicts.rbegin() ; std::prev(opp.base()) != p ; ++opp){
-      auto r = predict_simul(*p, *opp);
+      auto r = predict_simul(*p, *opp, cacheelems, cachetags);
       if(r < 0){
 std::cout << "p0 " << p->st->s->name << " dominates" << std::endl;
         ++opp->losses;
@@ -129,6 +131,8 @@ for(auto &p : predicts){
   std::cout << ": " << p.wins << std::endl;
 }
 std::cout << "total: " << predicts.size() << std::endl;
+  delete[] cacheelems;
+  delete[] cachetags;
   return predicts;
 }
 
