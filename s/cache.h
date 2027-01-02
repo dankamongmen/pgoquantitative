@@ -1,21 +1,26 @@
 #ifndef S_CACHE_H
 #define S_CACHE_H
 
-// we have 28 bits of discriminant
+// we have 28 bits of discriminant. compared to 24, 28 adds significant startup
+// time due to allocation / initialization, but also handles large trees
+// substantially better.
 constexpr auto MEMOMASK = 0xfffffff;
 constexpr unsigned long CACHEELEMS = MEMOMASK + 1;
 
 struct cacheelem {
   simulstate s;
   results r;
-  enum {
-    ELEMINIT, // element has never been touched
-    ELEMOPEN, // element is open and waiting to be closed
-    ELEMSET,  // element is fully prepared for use
-  } state;
 };
 
+enum cachetag {
+  ELEMINIT, // element has never been touched
+  ELEMOPEN, // element is open and waiting to be closed
+  ELEMSET,  // element is fully prepared for use
+};
+
+// we only have to initialize the tags, so keep them distinct
 static cacheelem *elems;
+static cachetag *tags;
 
 static uint64_t cache_opens;  // opened a cache element
 static uint64_t cache_hits;   // was set and valid for us
@@ -37,23 +42,23 @@ void init_cache(bool nomemo){
   if(!nomemo){
 //std::cout << "cache elem size: " << sizeof(*elems) << "b" << std::endl;
     try{
+      // only need to initialize tags
       elems = new cacheelem[CACHEELEMS];
+      tags = new cachetag[CACHEELEMS]{};
+//std::cout << "cache elements: " << CACHEELEMS << std::endl;
     }catch(std::bad_alloc &e){
       std::cerr << "no cache for you, sorry" << std::endl;
       elems = nullptr;
-    }
-    if(elems){
-      memset(elems, 0, sizeof(*elems) * CACHEELEMS);
-//std::cout << "cache elements: " << CACHEELEMS << std::endl;
+      tags = nullptr;
     }
   }
   cache_opens = cache_hits = cache_misses = cache_late = cache_used = 0;
 }
 
-void init_elem(cacheelem &elem, const simulstate &s, const results &r){
+void init_elem(cacheelem &elem, cachetag &state, const simulstate &s, const results &r){
   memcpy(&elem.s, &s, sizeof(s));
   memcpy(&elem.r, &r, sizeof(r));
-  elem.state = cacheelem::ELEMOPEN;
+  state = ELEMOPEN;
   ++cache_opens;
 }
 
@@ -67,21 +72,22 @@ int check_cache(const simulstate &s, results &r, uint32_t *h, int *dom){
     throw std::exception();
   }
   cacheelem &elem = elems[*h];
-  if(elem.state == cacheelem::ELEMINIT){
-    init_elem(elem, s, r);
+  if(tags[*h] == ELEMINIT){
+    init_elem(elem, tags[*h], s, r);
     ++cache_used;
     return -1;
   }
-  // if we got here, element must be set. check if it's valid for us.
+  // if we got here, element must be set. check if it's valid for us. if not,
+  // we'll blow it away.
   if(elem.s != s){
     ++cache_misses;
-    if(elem.state == cacheelem::ELEMOPEN){
+    if(tags[*h] == ELEMOPEN){
       return 1;
     }
-    init_elem(elem, s, r);
+    init_elem(elem, tags[*h], s, r);
     return -1;
   }
-  if(elem.state == cacheelem::ELEMOPEN){
+  if(tags[*h] == ELEMOPEN){
     ++cache_late;
     return 1;
   }
@@ -108,15 +114,15 @@ int check_cache(const simulstate &s, results &r, uint32_t *h, int *dom){
 void update_cache(results &r, uint32_t h, int dom){
   if(elems){
     cacheelem &elem = elems[h];
-    if(elem.state != cacheelem::ELEMOPEN){
-      std::cerr << "error: state was " << elem.state << " for " << h << std::endl;
+    if(tags[h] != ELEMOPEN){
+      std::cerr << "error: state was " << tags[h] << " for " << h << std::endl;
       throw std::exception();
     }
     elem.r.wins[0] = r.wins[0] - elem.r.wins[0];
     elem.r.wins[1] = r.wins[1] - elem.r.wins[1];
     elem.r.draws = r.draws - elem.r.draws;
     elem.r.dom = dom;
-    elem.state = cacheelem::ELEMSET;
+    tags[h] = ELEMSET;
   }
 }
 
