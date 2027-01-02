@@ -110,11 +110,17 @@ struct simulstate { // dynamic elements
 
   // call whenever a cramorant altform is hit by a charged move, or subbed out.
   // spit is true if we were hit by a charged move and ought fire our fish.
-  void become_cramorant_baseform(int p, bool spit){
-    unique[p] &= ~(UNIQUE_CRAMORANT_GULPING | UNIQUE_CRAMORANT_GORGING);
+  void become_cramorant_baseform(const pmonstate pms, int p, bool spit){
     if(spit){
-      // FIXME deal damage and debuff
+      int op = other_player(p);
+      inflict_damage_pct(&hp[op][active[op]], pms[op][active[op]].s.mhp, 15);
+      if(unique[p] & UNIQUE_CRAMORANT_GULPING){
+        inflict_charged_effect(1000, -1, &bufflevd[op]);
+      }else{ // gorging
+        inflict_charged_effect(1000, -2, &buffleva[op]);
+      }
     }
+    unique[p] &= ~(UNIQUE_CRAMORANT_GULPING | UNIQUE_CRAMORANT_GORGING);
     unique[p] |= UNIQUE_CRAMORANT_BASE;
   }
 
@@ -194,7 +200,7 @@ struct simulstate { // dynamic elements
 
 inline void subin(simulstate *s, const pmonstate pms, int player, int pos){
   if(s->is_cramorant_altform(player)){
-    s->become_cramorant_baseform(player, false);
+    s->become_cramorant_baseform(pms, player, false);
   }
   s->active[player] = pos;
   s->buffleva[player] = 0;

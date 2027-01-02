@@ -18,16 +18,6 @@ void account_fast_move(simulstate *s, const pmonstate pms, int player){
   }
 }
 
-void inflict_charged_effect(unsigned chance, int eff, int8_t *lev){
-  if(chance){ // if 0 < chance < 1000, we need simulate both paths FIXME
-    if((*lev += eff) > MAXCHARGEDBUFF){
-      *lev = MAXCHARGEDBUFF;
-    }else if(*lev < -MAXCHARGEDBUFF){
-      *lev = -MAXCHARGEDBUFF;
-    }
-  }
-}
-
 void inflict_effect(simulstate *s, int p, const attack *a, int op){
   inflict_charged_effect(a->chance_user_attack, a->user_attack, &s->buffleva[p]);
   inflict_charged_effect(a->chance_user_defense, a->user_defense, &s->bufflevd[p]);
@@ -61,7 +51,7 @@ inline bool throw_charged_move(simulstate *s, const pmonstate pms, int p,
   }
   // cramorant only switches back to baseform when hit; shielded doesn't count
   if(s->is_cramorant_altform(op)){
-    s->become_cramorant_baseform(op, true);
+    s->become_cramorant_baseform(pms, op, true);
   }
   return inflict_damage(&s->hp[op][s->active[op]], s->damage(pms, p, a));
 }
