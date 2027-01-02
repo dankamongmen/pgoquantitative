@@ -9,7 +9,6 @@
 struct results {
   uint64_t wins[2];
   uint64_t draws;
-  uint64_t timeouts;
   int dom;
 };
 
@@ -269,7 +268,7 @@ bool slow_sim(const pmonstate pm, const simulstate &s){
 }
 
 int simulcore(results &r, const pmonstate pm, cacheelem *celems, cachetag *ctags){
-  r.wins[0] = r.wins[1] = r.draws = r.timeouts = 0;
+  r.wins[0] = r.wins[1] = r.draws = 0;
   bool valids[2]{false, false};
   for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
     for(unsigned t = 0 ; t < 2 ; ++t){
@@ -292,7 +291,7 @@ int simulcore(results &r, const pmonstate pm, cacheelem *celems, cachetag *ctags
   init_cache(celems, ctags);
   int dom = tophalf(&s, pm, r);
   stop_cache(true);
-  std::cout << "p0: " << r.wins[0] << " p1: " << r.wins[1] << " draws: " << r.draws << " tos: " << r.timeouts << std::endl;
+  std::cout << "p0: " << r.wins[0] << " p1: " << r.wins[1] << " draws: " << r.draws << std::endl;
   return dom;
 }
 
