@@ -134,7 +134,7 @@ constexpr unsigned long SWITCH_TIMER_TURNS = 90;
 bool slow_sim_side(const simulstate &s, const pmonstate pms, int player){
   const pmon *p = &pms[player][s.active[player]];
   const pmon *opp = &pms[other_player(player)][s.active[other_player(player)]];
-  if(s.damage(pms, player, p->fa) < opp->s.mhp / 100){
+  if(s.damage(pms, player, p->fa) < opp->s.mhp / 50){
     return true;
   }
   bool enough = false;

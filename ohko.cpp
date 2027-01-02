@@ -1,13 +1,21 @@
 #include "html.h"
+#include <unordered_map>
+
+struct ohkoa {
+  const species *s; // who does the knocking out
+  const attack *a;  // with what
+};
+
+struct ohko {
+  const species *ko;        // who gets knocked out
+  std::vector<ohkoa> ohkos; // how
+};
 
 int write_ohkos(std::ostream &fp, const cup &c){
   const std::string style = "<style>"
 "a { white-space: nowrap; }"
 "table#ohko tr>:nth-child(n+1) { text-align: left; }"
 "</style>";
-  fp << style;
-  fp << "<table class=\"evenshade\" id=\"ohko\">" << std::endl;
-  fp << "<tr><th>Attacker</th><th>Attack</th><th>Opponent</th></tr>" << std::endl;
   std::vector<species> pop;
   if(generate_population(c, pop)){
     return -1;
@@ -21,6 +29,7 @@ int write_ohkos(std::ostream &fp, const cup &c){
       s.attacks.push_back(&ATK_Return);
     }
   }
+  std::unordered_map<std::string, ohko> omap;
   for(const auto &s : sols){
     for(const auto &opp : sols){
       for(const auto a : s.s->attacks){
@@ -29,16 +38,26 @@ int write_ohkos(std::ostream &fp, const cup &c){
         }
         auto d = calc_damage(s, opp, a, 0, 0);
         if(d >= opp.mhp){
-          fp << "<tr><td>";
-          link_to_name(fp, s.s->name, true, 0);
-          fp << "</td><td>";
-          link_to_attack(fp, a->name, true, 0);
-          fp << "</td><td>";
-          link_to_name(fp, opp.s->name, true, 0);
-          fp << "</td></tr>" << std::endl;
+          const auto o = omap.try_emplace(opp.s->name);
+          o.first->second.ohkos.emplace_back(s.s, a);
         }
       }
     }
+  }
+  fp << style;
+  fp << "<table class=\"evenshade\" id=\"ohko\">" << std::endl;
+  //fp << "<tr><th>Attacker</th><th>Attack</th><th>Opponent</th></tr>" << std::endl;
+  for(const auto &o : omap){
+    fp << "<tr><td>";
+    link_to_name(fp, o.first, true, 0);
+    fp << "<br/>";
+    for(const auto &ko : o.second.ohkos){
+      link_to_name(fp, ko.s->name, true, 0);
+      fp << " (";
+      link_to_attack(fp, ko.a->name, true, 0);
+      fp << ") ";
+    }
+    fp << "</td></tr>" << std::endl;
   }
   fp << "</table>" << std::endl;
   return 0;

@@ -6,13 +6,15 @@ struct predict {
   const stats *st;
   const attack *f, *c1, *c2;
   int wins;
+  int losses;
 
   predict(const stats *St, const attack *F, const attack *C1, const attack *C2) :
     st(St),
     f(F),
     c1(C1),
     c2(C2),
-    wins(0)
+    wins(0),
+    losses(0)
   { }
 
   predict(const stats *St) :
@@ -20,7 +22,22 @@ struct predict {
   {}
 
   bool operator<(const predict &o){
-    return wins < o.wins;
+    if(wins < o.wins){
+      return true;
+    }
+    if(o.wins < wins){
+      return false;
+    }
+    if(losses > o.losses){
+      return true;
+    }
+    if(o.losses > losses){
+      return false;
+    }
+    if(st->s->name < o.st->s->name){
+      return true;
+    }
+    return false;
   }
 
 };
@@ -94,10 +111,12 @@ std::vector<predict> predict_rr(const std::vector<stats> &sols){
       auto r = predict_simul(*p, *opp);
       if(r < 0){
 std::cout << "p0 " << p->st->s->name << " dominates" << std::endl;
+        ++opp->losses;
         ++p->wins;
       }else if(r > 0){
 std::cout << "p1 " << opp->st->s->name << " dominates" << std::endl;
         ++opp->wins;
+        ++p->losses;
       }
     }
   }
