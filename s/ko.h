@@ -61,3 +61,43 @@ int handle_dual_kos(simulstate *s, const pmonstate pms, results &r){
   }
   return dom;
 }
+
+int handle_timeout(const simulstate *s, const pmonstate pms, results &r){
+  int standing[2];
+  float hppct[2];
+  for(auto t = 0 ; t < 2 ; ++t){
+    standing[t] = 0;
+    float sumremain = 0; // sum of remaining hp
+    float sumtotal = 0;  // sum of total hp
+    for(unsigned i = 0 ; i < TEAMSIZE ; ++i){
+      if(s->hp[t][i]){
+        ++standing[t];
+        sumremain += s->hp[t][i];
+      }
+      sumtotal += pms[t][i].s.mhp;
+    }
+    hppct[t] = sumremain / sumtotal;
+  }
+  // first tiebreaker: who has more standing mons
+  if(standing[0] > standing[1]){
+    ++r.wins[0];
+    return -1;
+  }
+  if(standing[1] > standing[0]){
+    ++r.wins[1];
+    return 1;
+  }
+  // second tiebreaker: who has greater % of hp remaining
+  // (presumably sum of remaining / sum of maximum, but unsure)
+  if(hppct[0] > hppct[1]){
+    ++r.wins[0];
+    return -1;
+  }
+  if(hppct[1] > hppct[0]){
+    ++r.wins[1];
+    return 1;
+  }
+  // otherwise it's a true tie
+  ++r.draws;
+  return 0;
+}
