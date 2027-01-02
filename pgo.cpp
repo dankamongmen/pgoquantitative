@@ -1733,11 +1733,6 @@ unsigned calc_damage(const stats &p, const stats &o, const attack *a,
   d /= p.shadow ? 5 : 1; // second half of shadow multipliers
   d /= o.shadow ? 5 : 1;
   d /= 20; // second half of the 0.65 multiplier
-  // aegislash fast moves do no damage while in shield form
-  // (this doesn't discriminate between shield and sword FIXME)
-  if(fast_attack_p(*a) && p.s->name == "Aegislash"){
-    d = 0;
-  }
   return static_cast<unsigned>(floor(d)) + 1;
 }
 
