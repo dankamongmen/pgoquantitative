@@ -30,6 +30,7 @@ struct simulstate { // dynamic elements
   int8_t bufflevd[2];       // active defense buff levels [-4..4]
   uint8_t shields[2];       // number of shields available [0..2]
   uint8_t active[2];        // indexes of active pokémon   [0..2]
+  uint8_t unique[2];        // flags to indicate unique mechanics for active mon
   int16_t ticks;            // timer ticks thus far
 
   simulstate() :
@@ -52,10 +53,87 @@ struct simulstate { // dynamic elements
         e[p][i] = 0;
       }
     }
+    init_unique_byte(pms, 0);
+    init_unique_byte(pms, 1);
   }
 
   inline const pmon *activemon(const pmonstate pms, int p) const {
     return &pms[p][active[p]];
+  }
+
+  // better to set things once upon subin than check strings in bottom halves,
+  // even if it forces some invalid representations (i.e. UNIQUE_AEGISLASH_SHIELD
+  // should never be set along with UNIQUE_AEGISLASH_SWORD).
+  static constexpr uint8_t UNIQUE_CRAMORANT_GULPING = 0x1;
+  static constexpr uint8_t UNIQUE_CRAMORANT_GORGING = 0x2;
+  static constexpr uint8_t UNIQUE_CRAMORANT_BASE = 0x3; // non-cramorant is 00 in lsb
+  static constexpr uint8_t UNIQUE_AEGISLASH_SHIELD = 0x4;
+  static constexpr uint8_t UNIQUE_AEGISLASH_SWORD = 0x8;
+  static constexpr uint8_t UNIQUE_MORPEKO_HANGRY = 0x10;
+
+  void init_unique_byte(const pmonstate pms, int p){
+    const auto *pm = activemon(pms, p);
+    if(pm->s.s->name == "Aegislash"){
+      unique[p] = UNIQUE_AEGISLASH_SHIELD;
+    }else if(pm->s.s->name == "Cramorant"){
+      unique[p] = UNIQUE_CRAMORANT_BASE;
+    }else{
+      unique[p] = 0;
+    }
+  }
+
+  bool is_aegislash_shield(int p) const {
+    return unique[p] & UNIQUE_AEGISLASH_SHIELD;
+  }
+
+  // call whenever aegislash sword uses a shield
+  void become_aegislash_shield(int p){
+    // FIXME change stats back
+    unique[p] &= ~UNIQUE_AEGISLASH_SWORD;
+    unique[p] |= UNIQUE_AEGISLASH_SHIELD;
+  }
+
+  bool is_aegislash_sword(int p) const {
+    return unique[p] & UNIQUE_AEGISLASH_SWORD;
+  }
+
+  // call whenever aegislash shield throws a charged move
+  void become_aegislash_sword(int p){
+    // FIXME change stats
+    unique[p] &= ~UNIQUE_AEGISLASH_SHIELD;
+    unique[p] |= UNIQUE_AEGISLASH_SWORD;
+  }
+
+  bool is_cramorant_baseform(int p) const {
+    return (unique[p] & UNIQUE_CRAMORANT_BASE) == UNIQUE_CRAMORANT_BASE;
+  }
+
+  // call whenever a cramorant altform is hit by a charged move, or subbed out.
+  // spit is true if we were hit by a charged move and ought fire our fish.
+  void become_cramorant_baseform(int p, bool spit){
+    unique[p] &= ~(UNIQUE_CRAMORANT_GULPING | UNIQUE_CRAMORANT_GORGING);
+    if(spit){
+      // FIXME deal damage and debuff
+    }
+    unique[p] |= UNIQUE_CRAMORANT_BASE;
+  }
+
+  bool is_cramorant_altform(int p) const {
+    if((unique[p] & UNIQUE_CRAMORANT_BASE) == UNIQUE_CRAMORANT_BASE){
+      return false;
+    }
+    return unique[p] & (UNIQUE_CRAMORANT_GULPING | UNIQUE_CRAMORANT_GORGING);
+  }
+
+  // call when cramorant baseform uses a charged move.
+  void become_cramorant_altform(const pmonstate pms, int p, const attack *a){
+    if(a == &ATK_Dive || a == &ATK_Surf){
+      if(hp[p][active[p]] >= pms[p][active[p]].s.mhp / 2){
+        unique[p] = UNIQUE_CRAMORANT_GULPING;
+      }else{
+        unique[p] = UNIQUE_CRAMORANT_GORGING;
+      }
+    }
   }
 
   // damage inflicted by player p on player other_player(p) including buffs
@@ -115,10 +193,14 @@ struct simulstate { // dynamic elements
 };
 
 inline void subin(simulstate *s, const pmonstate pms, int player, int pos){
+  if(s->is_cramorant_altform(player)){
+    s->become_cramorant_baseform(player, false);
+  }
   s->active[player] = pos;
   s->buffleva[player] = 0;
   s->bufflevd[player] = 0;
   s->calculate_damages(pms);
+  s->init_unique_byte(pms, player);
 }
 
 #include "sift.h"

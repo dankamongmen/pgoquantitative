@@ -1,3 +1,5 @@
+#include "unique.h"
+
 // if no fast attack is ongoing, launch one. either way, decrement turns. if
 // the attack concludes as a result, inflict damage and add energy.
 void account_fast_move(simulstate *s, const pmonstate pms, int player){
@@ -5,10 +7,14 @@ void account_fast_move(simulstate *s, const pmonstate pms, int player){
     s->turns[player] = s->activemon(pms, player)->fa->turns;
   }
   if(--s->turns[player] == 0){
-    accumulate_energy(&s->e[player][s->active[player]],
-      s->activemon(pms, player)->fa->energytrain);
-    int op = other_player(player);
-    inflict_damage(&s->hp[op][s->active[op]], s->damage(pms, player, s->activemon(pms, player)->fa));
+    if(s->is_aegislash_shield(player)){
+      aegislash_shield_fast(s, player);
+    }else{
+      accumulate_energy(&s->e[player][s->active[player]],
+        s->activemon(pms, player)->fa->energytrain);
+      int op = other_player(player);
+      inflict_damage(&s->hp[op][s->active[op]], s->damage(pms, player, s->activemon(pms, player)->fa));
+    }
   }
 }
 
@@ -35,12 +41,27 @@ void inflict_effect(simulstate *s, int p, const attack *a, int op){
 inline bool throw_charged_move(simulstate *s, const pmonstate pms, int p,
                                const attack *a, bool oshield){
   assert(charged_attack_p(*a));
+  if(s->is_aegislash_shield(p)){
+    s->become_aegislash_sword(p);
+  }
+  if(s->is_cramorant_baseform(p)){
+    s->become_cramorant_altform(pms, p, a);
+  }
   int op = other_player(p);
   accumulate_energy(&s->e[p][s->active[p]], a->energytrain);
   inflict_effect(s, p, a, op);
+  // we don't copy the simulstate here because this branch exits at its end.
+  // the forking has already been performed at a higher level.
   if(oshield){
     --s->shields[other_player(p)];
+    if(s->is_aegislash_sword(other_player(p))){
+      s->become_aegislash_shield(other_player(p));
+    }
     return inflict_damage(&s->hp[op][s->active[op]], 1);
+  }
+  // cramorant only switches back to baseform when hit; shielded doesn't count
+  if(s->is_cramorant_altform(op)){
+    s->become_cramorant_baseform(op, true);
   }
   return inflict_damage(&s->hp[op][s->active[op]], s->damage(pms, p, a));
 }

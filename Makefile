@@ -163,7 +163,7 @@ GENTEX:=$(DUALTYPESTEX) $(SPECIESTEX) $(MEGATEX) \
 SVGS:=$(addsuffix .svg, $(addprefix $(OUT)/effa, GL UL ML))
 GRAPHS:=$(addprefix $(OUT)/, $(addsuffix .png, $(CIRCO) $(DOT))) \
 	octave/greninja.png $(addsuffix .pdf, $(DPEVSE) $(EPTVST) $(PPTVST))
-SIMULINC:=$(addprefix s/, cache.h simul.h bottom.h damage.h ko.h sift.h memo.h simul.h top.h)
+SIMULINC:=$(wildcard s/*.h)
 SIMULSRC:=$(addprefix s/, main.cpp)
 BOOKSIMULSRC:=$(addprefix book-simul-code/, main.cpp cache.h simul.h bottom.h damage.h in.h ko.h sift.h memo.h simul.h top.h)
 TYPEIMGS:=$(addprefix images/, $(addsuffix .png, $(TYPES)))
