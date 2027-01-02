@@ -122,7 +122,7 @@ int main(int argc, char** argv){
     cacheelems = new cacheelem[CACHEELEMS];
     cachetags = new cachetag[CACHEELEMS];
   }
-  int dom = simulcore(nomemo, r, pmons, cacheelems, cachetags);
+  int dom = simulcore(r, pmons, cacheelems, cachetags);
   delete[] cacheelems;
   delete[] cachetags;
   auto total = r.wins[0] + r.wins[1] + r.draws;

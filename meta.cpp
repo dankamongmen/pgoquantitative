@@ -64,7 +64,7 @@ std::cout << "Simulating " << pm[0][0].s.s->name << " (" << p.f->name << "/" << 
       std::cout << "/" << opp.c2->name;
     }
 std::cout << ")" << std::endl;
-    return simulcore(false, r, pm, cacheelems, cachetags);
+    return simulcore(r, pm, cacheelems, cachetags);
 }
 
 void predict_weapons(std::vector<predict> &predicts, const stats *s){

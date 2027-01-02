@@ -38,11 +38,10 @@ inline uint32_t hash_simulstate(const simulstate &s){
   return h[1];
 }
 
-void init_cache(bool nomemo, cacheelem *es, cachetag *ts){
-  if(!nomemo){
+void init_cache(cacheelem *es, cachetag *ts){
 //std::cout << "cache elem size: " << sizeof(*elems) << "b" << std::endl;
-    elems = es;
-    tags = ts;
+  elems = es;
+  if( (tags = ts) ){
     // only need to initialize tags
     memset(tags, 0, sizeof(*tags) * CACHEELEMS);
 //std::cout << "cache elements: " << CACHEELEMS << std::endl;
@@ -51,6 +50,7 @@ void init_cache(bool nomemo, cacheelem *es, cachetag *ts){
 }
 
 void init_elem(cacheelem &elem, cachetag &state, const simulstate &s, const results &r){
+  // FIXME copy assignment operator ought be faster (no padding copy)
   memcpy(&elem.s, &s, sizeof(s));
   memcpy(&elem.r, &r, sizeof(r));
   state = ELEMOPEN;

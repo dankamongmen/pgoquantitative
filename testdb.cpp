@@ -754,7 +754,7 @@ bool test_simul(){
     seed_pmon(pm[1][0], opps, t.p2.f, t.p2.c1, t.p2.c2);
     results r;
     std::cout << "Simulating " << pm[0][0].s.s->name << " vs. " << pm[1][0].s.s->name << std::endl;
-    auto res = simulcore(false, r, pm, cacheelems, cachetags);
+    auto res = simulcore(r, pm, cacheelems, cachetags);
     if(!check_results(res, r, t)){
       return false;
     }
@@ -763,7 +763,7 @@ bool test_simul(){
     seed_pmon(pm[0][0], opps, t.p2.f, t.p2.c1, t.p2.c2);
     std::cout << "Simulating " << pm[0][0].s.s->name << " vs. " << pm[1][0].s.s->name << std::endl;
     results rinv;
-    auto resinv = simulcore(false, rinv, pm, cacheelems, cachetags);
+    auto resinv = simulcore(rinv, pm, cacheelems, cachetags);
     if(!check_results(-resinv, r, t)){
       return false;
     }
