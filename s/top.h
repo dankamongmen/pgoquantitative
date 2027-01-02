@@ -50,6 +50,8 @@ int dom_determine(const bool dom[2][TEAMSIZE]){
   return 0;
 }
 
+constexpr uint16_t TICKSMAX = 270; // four and a half minutes
+
 // simulate one turn of a 3x3 battle (and by recursion, the entire game subtree).
 // we memoize the simulstate and check our cache, in which case we can elide
 // said subtree in its entirety. we return the dominator of the subtree: -1 for
@@ -57,79 +59,76 @@ int dom_determine(const bool dom[2][TEAMSIZE]){
 // have a subtree with no dominator, e.g. that in which both players are
 // immediately kod).
 int tophalf(simulstate *s, const pmonstate pms, results &r){
-  constexpr uint16_t TICKSMAX = 270; // four and a half minutes
   const int hp0 = s->hp[0][s->active[0]];
   const int hp1 = s->hp[1][s->active[1]];
-
+/*std::cerr << s->ticks << "] hp0: " << hp0 << " e0: " << s->e[0][s->active[0]]
+          << " hp1: " << hp1 << " e1: " << s->e[1][s->active[1]] << std::endl;*/
+  if(!hp0){
+    if(hp1){
+      return handle_one_ko(s, pms, r, 0);
+    }else{
+      return handle_dual_kos(s, pms, r);
+    }
+  }else if(!hp1){
+    return handle_one_ko(s, pms, r, 1);
+  }
   if(++s->ticks >= TICKSMAX){
     return handle_timeout(s, pms, r);
   }
-/*std::cerr << s->ticks << "] hp0: " << hp0 << " e0: " << s->e[0][s->active[0]]
-          << " hp1: " << hp1 << " e1: " << s->e[1][s->active[1]] << std::endl;*/
   s->subtimer[0] = s->subtimer[0] ? s->subtimer[0] - 1 : 0;
   s->subtimer[1] = s->subtimer[1] ? s->subtimer[1] - 1 : 0;
+  // handle_*_ko{s}() called through to tophalf(), so we only do this if we
+  // didn't take one of those paths.
+  uint32_t h;
   int dom;
-  if(!hp0){
-    if(hp1){
-      dom = handle_one_ko(s, pms, r, 0);
+  int ret = check_cache(*s, r, &h, &dom);
+  if(ret){
+    // there are nine combinations of moves we might need check from the
+    // six (2x3) moves in play. a player is dominant if any of their moves
+    // are dominant, but we need track the moves individually until th end.
+    bool domb[2][TEAMSIZE]{};
+    const auto sh0 = s->shields[0];
+    const auto sh1 = s->shields[1];
+    const auto p0c1 = can_charged1(s, pms, 0);
+    const auto p1c1 = can_charged1(s, pms, 1);
+    const auto p1ca1 = pms[1][s->active[1]].ca1;
+    const auto p0c2 = can_charged2(s, pms, 0);
+    const auto p1c2 = can_charged2(s, pms, 1);
+    const auto p1ca2 = pms[1][s->active[1]].ca2;
+    // p0 tries its charged moves with all of p1's moves (3 combos/path)
+    if(p0c1){
+      bottomhalf_p0charged(r, 1, ca1);
     }else{
-      dom = handle_dual_kos(s, pms, r);
+      domb[0][1] = true;
     }
-  }else if(!hp1){
-    dom = handle_one_ko(s, pms, r, 1);
-  }else{
-    // handle_*_ko{s}() called through to tophalf(), so we only do this if we
-    // didn't take one of those paths.
-    uint32_t h;
-    int ret = check_cache(*s, r, &h, &dom);
-    if(ret){
-      // there are nine combinations of moves we might need check from the
-      // six (2x3) moves in play. a player is dominant if any of their moves
-      // are dominant, but we need track the moves individually until th end.
-      bool domb[2][TEAMSIZE]{};
-      const auto sh0 = s->shields[0];
-      const auto sh1 = s->shields[1];
-      const auto p0c1 = can_charged1(s, pms, 0);
-      const auto p1c1 = can_charged1(s, pms, 1);
-      const auto p1ca1 = pms[1][s->active[1]].ca1;
-      const auto p0c2 = can_charged2(s, pms, 0);
-      const auto p1c2 = can_charged2(s, pms, 1);
-      const auto p1ca2 = pms[1][s->active[1]].ca2;
-      // p0 tries its charged moves with all of p1's moves (3 combos/path)
-      if(p0c1){
-        bottomhalf_p0charged(r, 1, ca1);
-      }else{
-        domb[0][1] = true;
-      }
-      if(p0c2){
-        bottomhalf_p0charged(r, 2, ca2);
-      }else{
-        domb[0][2] = true;
-      }
-      // now we have p1 try its charged moves against p0's fast move
-      if(p1c1){ // now p1c1 and p0 fast, if p1c1 can happen
-        simulstate scopy{*s};
-        dom_takeup(domb[0][0], domb[1][1],
-            bottomhalf_charged_fast, &scopy, pms, r, 1, p1ca1, sh0);
-      }else{
-        domb[1][1] = true;
-      }
-      if(p1c2){ // now p1c2 and p0 fast, if p1c2 can happen
-        simulstate scopy{*s};
-        dom_takeup(domb[0][0], domb[1][2],
-            bottomhalf_charged_fast, &scopy, pms, r, 1, p1ca2, sh0);
-      }else{
-        domb[1][2] = true;
-      }
-      // always handle the fast-fast case
-      dom_takeup(domb[0][0], domb[1][0], bottomhalf_allfast, s, pms, r);
-      // check all six moves to see if either player was dominant
-      dom = dom_determine(domb);
-      if(ret < 0){
-        update_cache(r, h, dom);
-      }
-    } // cache hit, skip the subtree
-  }
+    if(p0c2){
+      bottomhalf_p0charged(r, 2, ca2);
+    }else{
+      domb[0][2] = true;
+    }
+    // now we have p1 try its charged moves against p0's fast move
+    if(p1c1){ // now p1c1 and p0 fast, if p1c1 can happen
+      simulstate scopy{*s};
+      dom_takeup(domb[0][0], domb[1][1],
+          bottomhalf_charged_fast, &scopy, pms, r, 1, p1ca1, sh0);
+    }else{
+      domb[1][1] = true;
+    }
+    if(p1c2){ // now p1c2 and p0 fast, if p1c2 can happen
+      simulstate scopy{*s};
+      dom_takeup(domb[0][0], domb[1][2],
+          bottomhalf_charged_fast, &scopy, pms, r, 1, p1ca2, sh0);
+    }else{
+      domb[1][2] = true;
+    }
+    // always handle the fast-fast case
+    dom_takeup(domb[0][0], domb[1][0], bottomhalf_allfast, s, pms, r);
+    // check all six moves to see if either player was dominant
+    dom = dom_determine(domb);
+    if(ret < 0){
+      update_cache(r, h, dom);
+    }
+  } // cache hit, skip the subtree
   --s->ticks;
 //std::cerr << s->ticks << "] " << dom << std::endl;
   return dom;
