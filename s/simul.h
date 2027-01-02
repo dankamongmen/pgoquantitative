@@ -69,7 +69,8 @@ struct simulstate { // dynamic elements
   static constexpr uint8_t UNIQUE_CRAMORANT_BASE = 0x3; // non-cramorant is 00 in lsb
   static constexpr uint8_t UNIQUE_AEGISLASH_SHIELD = 0x4;
   static constexpr uint8_t UNIQUE_AEGISLASH_SWORD = 0x8;
-  static constexpr uint8_t UNIQUE_MORPEKO_HANGRY = 0x10;
+  static constexpr uint8_t UNIQUE_MORPEKO_BASE = 0x10;
+  static constexpr uint8_t UNIQUE_MORPEKO_HANGRY = 0x20;
 
   void init_unique_byte(const pmonstate pms, int p){
     const auto *pm = activemon(pms, p);
@@ -77,6 +78,8 @@ struct simulstate { // dynamic elements
       unique[p] = UNIQUE_AEGISLASH_SHIELD;
     }else if(pm->s.s->name == "Cramorant"){
       unique[p] = UNIQUE_CRAMORANT_BASE;
+    }else if(pm->s.s->name == "Morpeko"){
+      unique[p] = UNIQUE_MORPEKO_BASE;
     }else{
       unique[p] = 0;
     }
@@ -140,6 +143,24 @@ struct simulstate { // dynamic elements
         unique[p] = UNIQUE_CRAMORANT_GORGING;
       }
     }
+  }
+
+  bool is_morpeko_baseform(int p) const {
+    return unique[p] & UNIQUE_MORPEKO_BASE;
+  }
+
+  bool is_morpeko_hangry(int p) const {
+    return unique[p] & UNIQUE_MORPEKO_HANGRY;
+  }
+
+  void become_morpeko_baseform(int p){
+    unique[p] &= ~UNIQUE_MORPEKO_HANGRY;
+    unique[p] |= UNIQUE_MORPEKO_BASE;
+  }
+
+  void become_morpeko_hangry(int p){
+    unique[p] &= ~UNIQUE_MORPEKO_BASE;
+    unique[p] |= UNIQUE_MORPEKO_HANGRY;
   }
 
   // damage inflicted by player p on player other_player(p) including buffs

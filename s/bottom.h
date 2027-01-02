@@ -31,6 +31,14 @@ void inflict_effect(simulstate *s, int p, const attack *a, int op){
 inline bool throw_charged_move(simulstate *s, const pmonstate pms, int p,
                                const attack *a, bool oshield){
   assert(charged_attack_p(*a));
+  if(s->is_morpeko_hangry(p)){
+    if(a == &ATK_Aura_Wheel){
+      a = &ATK_Aura_Wheel_Dark;
+    }
+    s->become_morpeko_baseform(p);
+  }else if(s->is_morpeko_baseform(p)){
+    s->become_morpeko_hangry(p);
+  }
   if(s->is_aegislash_shield(p)){
     s->become_aegislash_sword(p);
   }

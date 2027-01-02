@@ -376,6 +376,9 @@ static const attack ATK_Aura_Sphere{ "Aura Sphere", TYPE_FIGHTING, 80, -40, 0, 0
 	100, 50, 4, };
 static const attack ATK_Aura_Wheel{ "Aura Wheel", TYPE_ELECTRIC, 100, -45, 0, 1000, 0, 0, 0, 1, 0, 0, 0,
 	100, 50, 5, };
+// used by Morpeko when in Hangry mode
+static const attack ATK_Aura_Wheel_Dark{ "Aura Wheel", TYPE_DARK, 100, -45, 0, 1000, 0, 0, 0, 1, 0, 0, 0,
+	100, 50, 5, };
 static const attack ATK_Aurora_Beam{ "Aurora Beam", TYPE_ICE, 80, -60, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	80, 50, 7, };
 static const attack ATK_Avalanche{ "Avalanche", TYPE_ICE, 90, -45, 0, 0, 0, 0, 0, 0, 0, 0, 0,

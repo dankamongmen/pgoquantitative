@@ -737,6 +737,8 @@ bool test_simul(){
       { "Skeledirge", &ATK_Incinerate, &ATK_Blast_Burn, &ATK_Shadow_Ball, 49549, }, -1, },
     { { "Clodsire", &ATK_Poison_Sting, &ATK_Megahorn, nullptr, 1507686, },
       { "Sawk", &ATK_Low_Kick, &ATK_Focus_Blast, nullptr, 816321, }, -1, },
+    { { "Morpeko", &ATK_Thunder_Shock, &ATK_Aura_Wheel, &ATK_Psychic_Fangs, 22134216, },
+      { "Jellicent", &ATK_Hex, &ATK_Surf, &ATK_Shadow_Ball, 4554539, }, -1, },
   };
   for(const auto &t : tests){
     auto s = lookup_species(t.p1.n);
